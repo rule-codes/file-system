@@ -1,0 +1,134 @@
+public import Kernel
+
+extension File.System {
+
+    public enum Delete {}
+}
+
+extension File.System.Delete {
+
+    public static func delete(
+        at path: borrowing File.Path,
+        recursive: Bool = false
+    ) throws(Error) {
+
+        let stats: Kernel.File.Stats
+        do throws(Kernel.File.Stats.Error) {
+            stats = try lstat(path)
+        } catch {
+            throw .stat(error)
+        }
+
+        if case .link = stats.type {
+
+            try unlink(at: path)
+            return
+        }
+
+        let isDirectory = stats.type == .directory
+
+        if isDirectory {
+            if recursive {
+                try deleteRecursive(at: path)
+            } else {
+
+                try rmdir(at: path)
+            }
+        } else {
+
+            try unlink(at: path)
+        }
+    }
+
+    @usableFromInline
+    internal static func lstat(
+        _ path: File.Path
+    ) throws(Kernel.File.Stats.Error) -> Kernel.File.Stats {
+        try Kernel.File.Stats.lget(path: path.view)
+    }
+
+    @usableFromInline
+    internal static func unlink(at path: File.Path) throws(Error) {
+        do throws(Kernel.File.Delete.Error) {
+            try remove(path)
+        } catch {
+            #if os(Windows)
+                guard case .permission = error, clearReadOnly(path) else { throw .unlink(error) }
+                do throws(Kernel.File.Delete.Error) {
+                    try remove(path)
+                } catch {
+                    throw .unlink(error)
+                }
+            #else
+                throw .unlink(error)
+            #endif
+        }
+    }
+
+    private static func remove(_ path: File.Path) throws(Kernel.File.Delete.Error) {
+        try Kernel.File.Delete.delete(path.view)
+    }
+
+    #if os(Windows)
+        private static func clearReadOnly(_ path: File.Path) -> Bool {
+            do throws(Kernel.File.Attributes.Error) {
+                try Kernel.File.Attributes.set(Kernel.File.Permissions(rawValue: 0o600), at: path.view)
+                return true
+            } catch {
+                return false
+            }
+        }
+    #endif
+
+    @usableFromInline
+    internal static func rmdir(at path: File.Path) throws(Error) {
+        do throws(Kernel.Directory.Remove.Error) {
+            try Kernel.Directory.Remove.remove(path.view)
+        } catch {
+            throw .rmdir(error)
+        }
+    }
+
+    @usableFromInline
+    internal static func deleteRecursive(
+        at path: File.Path
+    ) throws(Error) {
+
+        let stream: Kernel.Directory.Stream
+        do throws(Kernel.Directory.Error) {
+            stream = try Kernel.Directory.open(at: path.view)
+        } catch {
+            throw .directory(error)
+        }
+        do {
+            defer { stream.close() }
+
+            while true {
+                let entry: Kernel.Directory.Entry?
+                do throws(Kernel.Directory.Error) {
+                    entry = try stream.next()
+                } catch {
+                    throw .directory(error)
+                }
+
+                guard let entry else {
+                    break
+                }
+
+                if entry.isDotOrDotDot {
+                    continue
+                }
+
+                let childPath = path / File.Name(from: entry).entryComponent
+
+                if case .directory = entry.type {
+                    try deleteRecursive(at: childPath)
+                } else {
+                    try unlink(at: childPath)
+                }
+            }
+        }
+
+        try rmdir(at: path)
+    }
+}

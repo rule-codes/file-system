@@ -1,0 +1,36 @@
+public import Path
+
+extension File.System.Canonical {
+
+    public enum Error: Swift.Error, Sendable, Equatable {
+
+        case resolution(Path::Path.Canonical.Error)
+    }
+}
+
+extension File.System.Canonical.Error {
+
+    public var isNotFound: Bool {
+        if case .resolution(.path(.notFound)) = self {
+            return true
+        }
+        return false
+    }
+
+    public var isLoop: Bool {
+        if case .resolution(.path(.loop)) = self {
+            return true
+        }
+        return false
+    }
+}
+
+extension File.System.Canonical.Error: CustomStringConvertible {
+
+    public var description: Swift.String {
+        switch self {
+        case .resolution(let error):
+            return "Path canonicalization failed: \(error)"
+        }
+    }
+}

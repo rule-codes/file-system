@@ -1,0 +1,165 @@
+import Testing
+
+@testable import File_System_Core
+
+enum `File.Path.Temporary Tests` {}
+
+extension `File.Path.Temporary Tests` {
+    @Suite
+    struct Test {
+    }
+}
+
+extension `File.Path.Temporary Tests`.Test {
+    @Suite struct Deterministic {}
+
+    @Suite struct Sibling {}
+
+    @Suite struct Unique {}
+}
+
+extension `File.Path.Temporary Tests`.Test.Sibling {
+    @Test
+    func `Path has requested parent prefix and suffix`() throws {
+        let destination = File.Path("/work/Packages/swift-example")
+
+        let temporary = try File.Path.Temporary.sibling(
+            of: destination,
+            prefix: ".workspace-swift-example-",
+            suffix: ".clone"
+        )
+
+        #expect(temporary.parent == destination.parent)
+        let component = try #require(temporary.components.last)
+        #expect(component.string.hasPrefix(".workspace-swift-example-"))
+        #expect(component.string.hasSuffix(".clone"))
+    }
+
+    @Test
+    func `Successive paths are distinct`() throws {
+        let destination = File.Path("/work/Packages/swift-example")
+
+        let first = try File.Path.Temporary.sibling(of: destination, prefix: ".workspace-")
+        let second = try File.Path.Temporary.sibling(of: destination, prefix: ".workspace-")
+
+        #expect(first != second)
+    }
+}
+
+extension `File.Path.Temporary Tests`.Test.Deterministic {
+    @Test
+    func `Same triple produces same path`() throws {
+        let first = try File.Path.Temporary.deterministic(
+            prefix: "swift-cohort-",
+            key: "https://example.com/Lint.swift",
+            suffix: ".tmp"
+        )
+        let second = try File.Path.Temporary.deterministic(
+            prefix: "swift-cohort-",
+            key: "https://example.com/Lint.swift",
+            suffix: ".tmp"
+        )
+        #expect(first.description == second.description)
+    }
+
+    @Test
+    func `Distinct keys produce distinct paths`() throws {
+        let pathA = try File.Path.Temporary.deterministic(
+            prefix: "swift-cohort-",
+            key: "https://a.example.com/Lint.swift",
+            suffix: ".tmp"
+        )
+        let pathB = try File.Path.Temporary.deterministic(
+            prefix: "swift-cohort-",
+            key: "https://b.example.com/Lint.swift",
+            suffix: ".tmp"
+        )
+        #expect(pathA.description != pathB.description)
+    }
+
+    @Test
+    func `Path embeds the prefix`() throws {
+        let path = try File.Path.Temporary.deterministic(
+            prefix: "swift-linter-fetch-",
+            key: "anything",
+            suffix: ".tmp"
+        )
+        #expect(path.description.contains("swift-linter-fetch-"))
+    }
+
+    @Test
+    func `Path embeds the suffix`() throws {
+        let path = try File.Path.Temporary.deterministic(
+            prefix: "p-",
+            key: "anything",
+            suffix: ".dat"
+        )
+        #expect(path.description.hasSuffix(".dat"))
+    }
+
+    @Test
+    func `Key with unsafe characters is sanitized`() throws {
+        let path = try File.Path.Temporary.deterministic(
+            prefix: "p-",
+            key: "https://example.com/some/file.swift",
+            suffix: ".tmp"
+        )
+
+        let asString = path.description
+        #expect(asString.contains("https___example.com_some_file.swift"))
+    }
+
+    @Test
+    func `Key with NUL bytes is sanitized`() throws {
+        let path = try File.Path.Temporary.deterministic(
+            prefix: "p-",
+            key: "before\0after",
+            suffix: ".tmp"
+        )
+        #expect(!path.description.contains("\0"))
+    }
+
+    @Test
+    func `Path is rooted at the platform temporary directory`() throws {
+        let path = try File.Path.Temporary.deterministic(
+            prefix: "p-",
+            key: "anything",
+            suffix: ".tmp"
+        )
+
+        let asString = path.description
+        #if os(Windows)
+            #expect(asString.contains("\\p-anything.tmp"))
+
+            let isDriveLetterRooted =
+                asString.count > 1
+                && asString[asString.index(asString.startIndex, offsetBy: 1)] == ":"
+            let isBackslashRooted = asString.hasPrefix("\\")
+            #expect(isDriveLetterRooted || isBackslashRooted)
+        #else
+            #expect(asString.hasPrefix("/"))
+            #expect(asString.contains("/p-anything.tmp"))
+        #endif
+    }
+}
+
+extension `File.Path.Temporary Tests`.Test.Unique {
+    @Test
+    func `Path is in the temporary directory with the prefix and suffix`() throws {
+        let path = try File.Path.Temporary.unique(prefix: "p-", suffix: ".tmp")
+
+        let directory = try File.Path.Temporary.directory
+        #expect(path.description.hasPrefix(directory.description))
+        let component = try #require(path.components.last)
+        #expect(component.string.hasPrefix("p-"))
+        #expect(component.string.hasSuffix(".tmp"))
+    }
+
+    @Test
+    func `Successive paths are distinct`() throws {
+        let first = try File.Path.Temporary.unique(prefix: "p-")
+        let second = try File.Path.Temporary.unique(prefix: "p-")
+
+        #expect(first != second)
+    }
+}

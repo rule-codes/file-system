@@ -1,0 +1,283 @@
+import File_System_Test_Support
+import Kernel
+import Testing
+
+@testable import File_System_Core
+
+enum `File.System.Delete Tests` {}
+
+extension `File.System.Delete Tests` {
+    @Suite
+    struct Test {
+        @Suite struct Unit {}
+        @Suite struct `Edge Case` {}
+        @Suite struct Integration {}
+        @Suite(.serialized) struct Performance {}
+    }
+}
+
+extension `File.System.Delete Tests`.Test.Unit {
+
+    @Test
+    func `Delete existing file`() throws {
+        try File.Directory.temporary { dir in
+            let filePath = dir.path / "test.txt"
+            try File.System.Write.Atomic.write([Byte](utf8: "test"), to: filePath)
+
+            try File.System.Delete.delete(at: filePath)
+
+            #expect(!File.System.Stat.exists(at: filePath))
+        }
+    }
+
+    @Test
+    func `Delete non-existing file throws pathNotFound`() throws {
+        try File.Directory.temporary { dir in
+            let filePath = dir.path / "non-existing.txt"
+
+            #expect(throws: File.System.Delete.Error.self) {
+                try File.System.Delete.delete(at: filePath)
+            }
+        }
+    }
+
+    @Test
+    func `Delete empty directory`() throws {
+        try File.Directory.temporary { dir in
+            let subdir = dir.path / "subdir"
+            try File.System.Create.Directory.create(at: subdir)
+
+            try File.System.Delete.delete(at: subdir)
+
+            #expect(!File.System.Stat.exists(at: subdir))
+        }
+    }
+
+    @Test
+    func `Delete non-empty directory without recursive throws`() throws {
+        try File.Directory.temporary { dir in
+            let subdir = dir.path / "subdir"
+            try File.System.Create.Directory.create(at: subdir)
+            try File.System.Write.Atomic.write([Byte](utf8: "content"), to: subdir / "file.txt")
+
+            #expect(throws: File.System.Delete.Error.self) {
+                try File.System.Delete.delete(at: subdir)
+            }
+
+            #expect(File.System.Stat.exists(at: subdir))
+        }
+    }
+
+    @Test
+    func `Delete non-empty directory with recursive option`() throws {
+        try File.Directory.temporary { dir in
+
+            let nested = dir.path / "a" / "b" / "c"
+            try File.System.Create.Directory.create(at: nested, createIntermediates: true)
+            try File.System.Write.Atomic.write(
+                [Byte](utf8: "file1"),
+                to: dir.path / "a" / "file1.txt"
+            )
+            try File.System.Write.Atomic.write(
+                [Byte](utf8: "file2"),
+                to: dir.path / "a" / "b" / "file2.txt"
+            )
+
+            let targetDir = dir.path / "a"
+            try File.System.Delete.delete(at: targetDir, recursive: true)
+
+            #expect(!File.System.Stat.exists(at: targetDir))
+        }
+    }
+
+    @Test
+    func `Options default values`() {
+        let _ = File.System.Delete.Options()
+    }
+
+    @Test
+    func `Delete file variant`() throws {
+        try File.Directory.temporary { dir in
+            let filePath = dir.path / "variant.txt"
+            try File.System.Write.Atomic.write([Byte](utf8: "test"), to: filePath)
+
+            try File.System.Delete.delete(at: filePath)
+
+            #expect(!File.System.Stat.exists(at: filePath))
+        }
+    }
+
+    @Test
+    func `Delete directory with options variant`() throws {
+        try File.Directory.temporary { dir in
+            let nested = dir.path / "nested" / "deep"
+            try File.System.Create.Directory.create(at: nested, createIntermediates: true)
+            try File.System.Write.Atomic.write(
+                [Byte](utf8: "content"),
+                to: dir.path / "nested" / "file.txt"
+            )
+
+            let targetDir = dir.path / "nested"
+            try File.System.Delete.delete(at: targetDir, recursive: true)
+
+            #expect(!File.System.Stat.exists(at: targetDir))
+        }
+    }
+
+    @Test
+    func `isNotFound semantic accessor`() throws {
+        try File.Directory.temporary { dir in
+            let missingPath = dir.path / "non-existing.txt"
+
+            do throws(File.System.Delete.Error) {
+                try File.System.Delete.delete(at: missingPath)
+                Issue.record("Expected error for non-existing path")
+            } catch {
+                #expect(error.isNotFound)
+                #expect(!error.isPermissionDenied)
+            }
+        }
+    }
+
+    @Test
+    func `isDirectoryNotEmpty semantic accessor`() throws {
+        try File.Directory.temporary { dir in
+            let subdir = dir.path / "nonempty"
+            try File.System.Create.Directory.create(at: subdir)
+            try File.System.Write.Atomic.write([Byte](utf8: "content"), to: subdir / "file.txt")
+
+            do throws(File.System.Delete.Error) {
+                try File.System.Delete.delete(at: subdir)
+                Issue.record("Expected error for non-empty directory")
+            } catch {
+                #expect(error.isDirectoryNotEmpty)
+            }
+        }
+    }
+
+    @Test
+    func `isDirectory semantic accessor`() {
+
+        let error = File.System.Delete.Error.unlink(.isDirectory)
+        #expect(error.isDirectory)
+        #expect(!error.isNotFound)
+    }
+
+    @Test
+    func `isPermissionDenied semantic accessor`() {
+        let error = File.System.Delete.Error.unlink(.permission)
+        #expect(error.isPermissionDenied)
+        #expect(!error.isNotFound)
+    }
+}
+
+extension `File.System.Delete Tests`.Test.`Edge Case` {
+
+    #if os(Linux) || os(Android)
+        @Test
+        func `Recursive delete removes a child whose name is not valid UTF-8`() throws {
+            try File.Directory.temporary { dir in
+                let parent = dir.path / "parent"
+                try File.System.Create.Directory.create(at: parent)
+                let bytes: [File.Path.Char] = [0xFF]
+                try File.System.Create.Directory.create(at: parent / File.Path(bytes.span))
+                let controlBytes: [File.Path.Char] = [0x61, 0x01]
+                try File.System.Create.Directory.create(at: parent / File.Path(controlBytes.span))
+
+                try File.System.Delete.delete(at: parent, recursive: true)
+
+                #expect(!File.System.Stat.exists(at: parent))
+            }
+        }
+    #endif
+
+    #if !os(Windows)
+        @Test
+        func `Delete symlink to directory leaves target contents intact`() throws {
+            try File.Directory.temporary { dir in
+                let targetDir = dir.path / "target"
+                try File.System.Create.Directory.create(at: targetDir)
+                let targetFile = targetDir / "keep-me.txt"
+                try File.System.Write.Atomic.write(
+                    [Byte](utf8: "preserved"),
+                    to: targetFile
+                )
+
+                let linkPath = dir.path / "link-to-target"
+                try File.System.Link.Symbolic.create(at: linkPath, pointingTo: targetDir)
+
+                try File.System.Delete.delete(at: linkPath, recursive: true)
+
+                #expect(!File.System.Stat.exists(at: linkPath))
+
+                #expect(File.System.Stat.exists(at: targetDir))
+                #expect(File.System.Stat.exists(at: targetFile))
+            }
+        }
+
+        @Test
+        func `Delete symlink to directory without recursive also leaves target intact`() throws {
+            try File.Directory.temporary { dir in
+                let targetDir = dir.path / "target"
+                try File.System.Create.Directory.create(at: targetDir)
+                let targetFile = targetDir / "keep-me.txt"
+                try File.System.Write.Atomic.write(
+                    [Byte](utf8: "preserved"),
+                    to: targetFile
+                )
+
+                let linkPath = dir.path / "link-to-target"
+                try File.System.Link.Symbolic.create(at: linkPath, pointingTo: targetDir)
+
+                try File.System.Delete.delete(at: linkPath)
+
+                #expect(!File.System.Stat.exists(at: linkPath))
+                #expect(File.System.Stat.exists(at: targetDir))
+                #expect(File.System.Stat.exists(at: targetFile))
+            }
+        }
+
+        @Test
+        func `Delete dangling symlink succeeds`() throws {
+            try File.Directory.temporary { dir in
+                let missingTarget = dir.path / "does-not-exist"
+                let linkPath = dir.path / "dangling-link"
+                try File.System.Link.Symbolic.create(at: linkPath, pointingTo: missingTarget)
+
+                try File.System.Delete.delete(at: linkPath)
+
+                #expect(!File.System.Stat.exists(at: linkPath))
+            }
+        }
+
+        @Test
+        func `Recursive delete of tree containing symlinks removes links not targets`() throws {
+            try File.Directory.temporary { dir in
+                let targetDir = dir.path / "outside-target"
+                try File.System.Create.Directory.create(at: targetDir)
+                let targetFile = targetDir / "keep-me.txt"
+                try File.System.Write.Atomic.write(
+                    [Byte](utf8: "preserved"),
+                    to: targetFile
+                )
+
+                let tree = dir.path / "tree"
+                try File.System.Create.Directory.create(at: tree)
+                try File.System.Write.Atomic.write(
+                    [Byte](utf8: "data"),
+                    to: tree / "file.txt"
+                )
+
+                let linkInTree = tree / "link-to-outside"
+                try File.System.Link.Symbolic.create(at: linkInTree, pointingTo: targetDir)
+
+                try File.System.Delete.delete(at: tree, recursive: true)
+
+                #expect(!File.System.Stat.exists(at: tree))
+
+                #expect(File.System.Stat.exists(at: targetDir))
+                #expect(File.System.Stat.exists(at: targetFile))
+            }
+        }
+    #endif
+}
