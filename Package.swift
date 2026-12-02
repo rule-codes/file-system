@@ -27,7 +27,7 @@ let package = Package(
         .package(url: "https://github.com/rule-codes/kernel", branch: "main"),
         .package(url: "https://github.com/rule-codes/strings", branch: "main"),
         .package(url: "https://github.com/rule-codes/io-kernel", branch: "main"),
-        .package(url: "https://github.com/rule-codes/threads", branch: "main"),
+        .package(url: "https://github.com/rule-codes/thread", branch: "main"),
         .package(url: "https://github.com/rule-codes/executors", branch: "main"),
         .package(
             url: "https://github.com/rule-codes/either",
@@ -78,10 +78,10 @@ let package = Package(
                 // Unconditional until SwiftPM resolves mixed trait requests (rule-codes/Issues#123);
                 // the code stays behind #if Watch and #if IO.
                 .product(name: "Executors", package: "executors"),
-                .product(name: "Thread Pool", package: "threads"),
+                .product(name: "Thread Pool", package: "thread"),
                 .product(name: "Glob", package: "glob"),
                 .product(name: "IO Kernel", package: "io-kernel"),
-                .product(name: "Thread Actor", package: "threads"),
+                .product(name: "Thread Actor", package: "thread"),
                 .product(name: "Span", package: "span"),
                 .product(name: "Memory", package: "memory"),
             ]
