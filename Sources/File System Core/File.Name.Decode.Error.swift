@@ -1,4 +1,4 @@
-import Strings
+import ISO_9899_String
 
 extension File.Name.Decode {
 

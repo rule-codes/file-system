@@ -1,5 +1,5 @@
 public import Path
-public import Strings
+public import ISO_9899_String
 
 extension File.Path {
 

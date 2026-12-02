@@ -25,7 +25,7 @@ let package = Package(
     dependencies: [
         .package(url: "https://github.com/rule-codes/environment", branch: "main"),
         .package(url: "https://github.com/rule-codes/kernel", branch: "main"),
-        .package(url: "https://github.com/rule-codes/strings", branch: "main"),
+        .package(url: "https://github.com/rule-codes/iso-9899", branch: "main"),
         .package(url: "https://github.com/rule-codes/io-kernel", branch: "main"),
         .package(url: "https://github.com/rule-codes/thread", branch: "main"),
         .package(url: "https://github.com/rule-codes/executors", branch: "main"),
@@ -61,7 +61,7 @@ let package = Package(
                 .product(name: "Kernel Core", package: "kernel"),
                 .product(name: "Kernel File", package: "kernel", condition: .when(platforms: [.windows])),
                 .product(name: "Path", package: "path"),
-                .product(name: "Strings", package: "strings"),
+                .product(name: "ISO 9899 String", package: "iso-9899"),
                 .product(name: "Either", package: "either"),
                 .product(name: "Binary", package: "binary"),
                 .product(name: "RFC 4648", package: "ietf-rfc-4648"),
