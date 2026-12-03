@@ -75,7 +75,7 @@ let package = Package(
                 .target(name: "File System Core"),
                 .product(name: "Kernel", package: "kernel"),
                 .product(name: "Either", package: "either"),
-                // Unconditional until SwiftPM resolves mixed trait requests (rule-codes/Issues#123);
+                // Unconditional until SwiftPM resolves mixed trait requests (rule-codes/toolchain-issues#1);
                 // the code stays behind #if Watch and #if IO.
                 .product(name: "Executors", package: "executors"),
                 .product(name: "Thread Pool", package: "thread"),
