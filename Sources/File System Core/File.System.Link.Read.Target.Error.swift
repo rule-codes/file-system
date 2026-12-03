@@ -1,5 +1,5 @@
-public import Kernel
 import ISO_9899_String
+public import Kernel
 
 extension File.System.Link.Read.Target {
     public enum Error: Swift.Error, Sendable {

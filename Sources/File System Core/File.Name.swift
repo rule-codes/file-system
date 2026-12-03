@@ -1,7 +1,7 @@
 import Binary
+public import ISO_9899_String
 public import Kernel
 import RFC_4648
-public import ISO_9899_String
 
 extension File {
 

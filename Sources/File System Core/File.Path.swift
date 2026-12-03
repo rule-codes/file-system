@@ -1,7 +1,7 @@
 import Environment
+import ISO_9899_String
 import Kernel
 public import Path
-import ISO_9899_String
 
 extension File {
 
