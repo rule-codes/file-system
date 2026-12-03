@@ -3,13 +3,17 @@
     public import IO_Kernel
     public import Kernel
 
+    #if os(Linux)
+        import Linux_Kernel_IO_Uring
+    #endif
+
     extension IO where Capabilities == File.System.IO.Capabilities {
 
         public static func `default`(
             on executor: Kernel::Kernel.Thread.Executor
         ) -> IO<File.System.IO.Capabilities> {
             #if os(Linux)
-                if Kernel::Kernel.IO.Uring.isSupported {
+                if Linux.Kernel.IO.Uring.isSupported {
                     let proactor: Completion.Actor?
                     do throws(Kernel::Kernel.Completion.Error) {
                         proactor = try Completion.Actor.shared()
