@@ -4,9 +4,9 @@
         public import Thread_Executor
         public import IO_Kernel
         public import Kernel
-        public import Memory
-        public import Span
-        public import Thread_Actor
+        import Memory
+        import Span
+        import Thread_Actor
 
         extension IO where Capabilities == File.System.IO.Capabilities {
 
@@ -27,7 +27,7 @@
                         return try await unsafe output.withUnsafeMutableBufferPointer {
                             buffer,
                             initializedCount async throws(File.System.IO.Error) -> Int in
-                            guard let base = unsafe buffer.baseAddress else {
+                            guard let base = buffer.baseAddress else {
                                 preconditionFailure("an output span with free capacity has a base address")
                             }
                             let descriptor: Kernel::Kernel.Descriptor
@@ -62,7 +62,7 @@
                         guard !bytes.isEmpty else { return 0 }
                         return try await unsafe bytes.withUnsafeBufferPointer {
                             buffer async throws(File.System.IO.Error) -> Int in
-                            guard let base = unsafe buffer.baseAddress else {
+                            guard let base = buffer.baseAddress else {
                                 preconditionFailure("a span with elements has a base address")
                             }
                             let descriptor: Kernel::Kernel.Descriptor
@@ -96,7 +96,7 @@
                     }
                 )
                 let runner = unsafe Self.Runner(
-                    executor: { completion.unownedExecutor },
+                    executor: { unsafe completion.unownedExecutor },
                     shutdown: {}
                 )
                 return IO(capabilities: capabilities, runner: runner)

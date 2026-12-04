@@ -33,7 +33,7 @@
                     permissions: Kernel.File.Permissions(rawValue: 0o644)
                 )
                 defer {
-                    try? try Kernel.File.Delete.delete(path.view)
+                    do throws(Kernel.File.Delete.Error) { try Kernel.File.Delete.delete(path.view) } catch {}
                 }
 
                 let stats = try await io.stat(path)
@@ -51,7 +51,7 @@
                 let pathString = Kernel.Temporary.filePath(prefix: "fs-io-default")
                 let path = try File.Path(pathString)
                 defer {
-                    try? try Kernel.File.Delete.delete(path.view)
+                    do throws(Kernel.File.Delete.Error) { try Kernel.File.Delete.delete(path.view) } catch {}
                 }
                 var fd: Kernel.Descriptor = .invalid
                 fd = try Kernel.File.Open.open(
@@ -77,7 +77,7 @@
                 let pathString = Kernel.Temporary.filePath(prefix: "fs-io-rw")
                 let path = try File.Path(pathString)
                 defer {
-                    try? try Kernel.File.Delete.delete(path.view)
+                    do throws(Kernel.File.Delete.Error) { try Kernel.File.Delete.delete(path.view) } catch {}
                 }
 
                 var fd: Kernel.Descriptor = .invalid

@@ -1,5 +1,4 @@
-import File_System
-public import File_System_Core
+public import File_System
 import Kernel
 
 public func createGlobTestFiles(in directory: File.Directory) throws {

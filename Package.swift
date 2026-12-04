@@ -54,7 +54,7 @@ let package = Package(
     ],
     targets: [
         .target(
-            name: "File System Core",
+            name: "File System",
             dependencies: [
                 .product(name: "Environment", package: "environment"),
                 .product(name: "Kernel", package: "kernel"),
@@ -67,15 +67,7 @@ let package = Package(
                 .product(name: "RFC 4648", package: "ietf-rfc-4648"),
                 .product(name: "ISO 9945 Kernel Time", package: "iso-9945", condition: .when(platforms: [.linux])),
                 .product(name: "Time", package: "time", condition: .when(platforms: [.linux])),
-            ]
-        ),
-        .target(
-            name: "File System",
-            dependencies: [
-                .target(name: "File System Core"),
-                .product(name: "Kernel", package: "kernel"),
                 .product(name: "Linux Kernel IO Uring", package: "linux", condition: .when(platforms: [.linux])),
-                .product(name: "Either", package: "either"),
                 // Unconditional until SwiftPM resolves mixed trait requests (rule-codes/toolchain-issues#1);
                 // the code stays behind #if Watch and #if IO.
                 .product(name: "Thread Executor", package: "thread"),
@@ -90,9 +82,7 @@ let package = Package(
         .target(
             name: "File System Test Support",
             dependencies: [
-                .target(name: "File System Core"),
                 .target(name: "File System"),
-                .product(name: "Kernel", package: "kernel"),
                 .product(name: "Kernel Test Support", package: "kernel"),
             ],
             path: "Tests/Support"
@@ -100,7 +90,7 @@ let package = Package(
         .target(
             name: "File System Foundation Integration",
             dependencies: [
-                .target(name: "File System Core"),
+                .target(name: "File System"),
                 .product(
                     name: "Path Foundation Integration",
                     package: "path",
@@ -120,25 +110,13 @@ let package = Package(
             ]
         ),
         .testTarget(
-            name: "File System Core Tests",
-            dependencies: [
-                .target(name: "File System Core"),
-                .target(name: "File System Test Support"),
-                .product(name: "Kernel", package: "kernel"),
-                .product(name: "ISO 9945 Kernel Time", package: "iso-9945", condition: .when(platforms: [.linux])),
-                .product(name: "Time", package: "time", condition: .when(platforms: [.linux])),
-                .product(
-                    name: "Tagged",
-                    package: "tagged"
-                ),
-            ]
-        ),
-        .testTarget(
             name: "File System Tests",
             dependencies: [
                 .target(name: "File System"),
                 .target(name: "File System Test Support"),
                 .product(name: "Kernel", package: "kernel"),
+                .product(name: "ISO 9945 Kernel Time", package: "iso-9945", condition: .when(platforms: [.linux])),
+                .product(name: "Time", package: "time", condition: .when(platforms: [.linux])),
                 .product(
                     name: "Tagged",
                     package: "tagged"
