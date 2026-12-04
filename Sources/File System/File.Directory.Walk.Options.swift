@@ -36,8 +36,8 @@ extension File.Directory.Walk.Options {
         message: "rewrite: .init(maxDepth: $0.map { Cardinal(UInt(clamping: $0)) }, followSymlinks: $1, includeHidden: $2, onUndecodable: $3)"
     )
     @_disfavoredOverload
-    public init(
-        maxDepth: Int?,
+    public init<Depth: BinaryInteger>(
+        maxDepth: Depth?,
         followSymlinks: Bool = false,
         includeHidden: Bool = true,
         onUndecodable: @escaping @Sendable (File.Directory.Walk.Undecodable.Context) -> File.Directory.Walk.Undecodable.Policy = { _ in

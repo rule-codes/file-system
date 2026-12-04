@@ -34,11 +34,11 @@ extension File.Directory.Walk.Undecodable.Context {
         message: "rewrite: .init(parent: $0, name: $1, type: $2, depth: Cardinal(UInt(clamping: $3)))"
     )
     @_disfavoredOverload
-    public init(
+    public init<Depth: BinaryInteger>(
         parent: File.Path,
         name: File.Name,
         type: File.Directory.Entry.Kind,
-        depth: Int
+        depth: Depth
     ) {
         self.init(parent: parent, name: name, type: type, depth: Cardinal(UInt(clamping: depth)))
     }

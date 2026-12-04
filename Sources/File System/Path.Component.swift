@@ -39,7 +39,7 @@ extension Path.Component {
 
     @available(*, deprecated, message: "rewrite: bounded(to: Cardinal(UInt(clamping: $0)))")
     @_disfavoredOverload
-    public func bounded(to bytes: Int) -> Path.Component? {
+    public func bounded<Bytes: BinaryInteger>(to bytes: Bytes) -> Path.Component? {
         bounded(to: Cardinal(UInt(clamping: bytes)))
     }
 }
@@ -214,7 +214,7 @@ extension Path.Component {
 
     @available(*, deprecated, message: "rewrite: numbered(Cardinal(UInt(clamping: $0)))")
     @_disfavoredOverload
-    public func numbered(_ number: Int) -> Path.Component {
+    public func numbered<Number: BinaryInteger>(_ number: Number) -> Path.Component {
         numbered(Cardinal(UInt(clamping: number)))
     }
 }
