@@ -1,5 +1,5 @@
 #if IO
-    public import Executors
+    public import Thread_Executor
     public import IO_Kernel
     import Thread_Actor
 

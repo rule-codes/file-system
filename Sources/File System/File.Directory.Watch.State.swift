@@ -1,7 +1,7 @@
 #if Watch
     #if os(macOS) || os(iOS) || os(tvOS) || os(watchOS) || os(visionOS)
 
-        import Executors
+        import Thread_Executor
         import Kernel
 
         extension File.Directory.Watch {

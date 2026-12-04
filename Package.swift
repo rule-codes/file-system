@@ -29,7 +29,6 @@ let package = Package(
         .package(url: "https://github.com/rule-codes/iso-9899", branch: "main"),
         .package(url: "https://github.com/rule-codes/io-kernel", branch: "main"),
         .package(url: "https://github.com/rule-codes/thread", branch: "main"),
-        .package(url: "https://github.com/rule-codes/executors", branch: "main"),
         .package(
             url: "https://github.com/rule-codes/either",
             branch: "main"
@@ -79,7 +78,7 @@ let package = Package(
                 .product(name: "Either", package: "either"),
                 // Unconditional until SwiftPM resolves mixed trait requests (rule-codes/toolchain-issues#1);
                 // the code stays behind #if Watch and #if IO.
-                .product(name: "Executors", package: "executors"),
+                .product(name: "Thread Executor", package: "thread"),
                 .product(name: "Thread Pool", package: "thread"),
                 .product(name: "Glob", package: "glob"),
                 .product(name: "IO Kernel", package: "io-kernel"),
