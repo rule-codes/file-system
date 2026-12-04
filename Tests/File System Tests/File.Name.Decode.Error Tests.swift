@@ -38,12 +38,10 @@ extension `File.Name.Decode.Error Tests` {
         func `Decode.Error can be thrown and caught`() {
             let name = File.Name(units: [0x80])
 
-            do {
+            do throws(File.Name.Decode.Error) {
                 throw File.Name.Decode.Error(name: name)
-            } catch let error as File.Name.Decode.Error {
-                #expect(error.name == name)
             } catch {
-                Issue.record("Unexpected error type: \(error)")
+                #expect(error.name == name)
             }
         }
 

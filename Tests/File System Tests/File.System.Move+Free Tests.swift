@@ -1,3 +1,4 @@
+import Either
 import File_System_Test_Support
 import Kernel
 import Testing
@@ -6,12 +7,12 @@ import Testing
 
 extension `File.System.Move Tests`.Test.Unit {
 
-    private static func write(_ text: Swift.String, to path: File.Path) throws {
+    private static func write(_ text: Swift.String, to path: File.Path) throws(File.System.Write.Atomic.Error) {
         let bytes = text.utf8.map(Byte.init(bitPattern:))
         try File.System.Write.Atomic.write(bytes.span, to: path)
     }
 
-    private static func text(at path: File.Path) throws -> Swift.String {
+    private static func text(at path: File.Path) throws(Either<File.System.Read.Full.Error, Never>) -> Swift.String {
         let bytes = try File.System.Read.Full.read(from: path) {
             $0.withUnsafeBytes { unsafe $0.map { $0 } }
         }

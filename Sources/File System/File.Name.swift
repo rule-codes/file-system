@@ -140,6 +140,8 @@ extension File.Name {
 
     /// Runs `body` on the name as UTF-8 bytes, transcoded from UTF-16 on Windows.
     @inlinable
+    // swift-linter:disable:next compound identifier
+    // REASON: the name of the standard library's String.withUTF8(_:), which borrows the same bytes.
     public func withUTF8<R, E: Swift.Error>(
         _ body: ([UInt8]) throws(E) -> R
     ) throws(E) -> R {
@@ -222,8 +224,7 @@ extension File.Name {
         @available(
             *,
             deprecated,
-            message:
-                "Use `withSpan { span in ... }` for cross-platform zero-copy access; the Windows-shaped `withCodeUnits` returning `R?` is superseded by `withSpan`, which returns `R`."
+            message: "Use `withSpan { span in ... }` for cross-platform zero-copy access; the Windows-shaped `withCodeUnits` returning `R?` is superseded by `withSpan`, which returns `R`."
         )
         @inlinable
         public func withCodeUnits<R>(
@@ -235,8 +236,7 @@ extension File.Name {
         @available(
             *,
             deprecated,
-            message:
-                "Use `withSpan { span in ... }` for cross-platform zero-copy access; the Windows-shaped `withCodeUnits` returning `R?` is superseded by `withSpan`, which returns `R`."
+            message: "Use `withSpan { span in ... }` for cross-platform zero-copy access; the Windows-shaped `withCodeUnits` returning `R?` is superseded by `withSpan`, which returns `R`."
         )
         @inlinable
         public func withCodeUnits<R, E: Swift.Error>(

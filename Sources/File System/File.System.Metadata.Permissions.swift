@@ -37,60 +37,6 @@ extension File.System.Metadata.Permissions {
 
 extension File.System.Metadata.Permissions {
 
-    /// One of the three classes POSIX gives a file's permission bits: its owner, its group, and everyone
-    /// else. Each holds a read, a write and an execute bit.
-    public struct Class: Sendable, Equatable, Hashable {
-
-        @usableFromInline
-        internal let shift: UInt16
-
-        @usableFromInline
-        internal init(shift: UInt16) {
-            self.shift = shift
-        }
-
-        /// The class's read bit.
-        @inlinable
-        public var read: File.System.Metadata.Permissions { .init(rawValue: 0o4 << shift) }
-
-        /// The class's write bit.
-        @inlinable
-        public var write: File.System.Metadata.Permissions { .init(rawValue: 0o2 << shift) }
-
-        /// The class's execute bit: search, for a directory.
-        @inlinable
-        public var execute: File.System.Metadata.Permissions { .init(rawValue: 0o1 << shift) }
-
-        /// The class's read, write and execute bits.
-        @inlinable
-        public var all: File.System.Metadata.Permissions { .init(rawValue: 0o7 << shift) }
-    }
-}
-
-extension File.System.Metadata.Permissions {
-
-    /// The permissions a new file or directory gets.
-    public struct Default: Sendable {
-
-        @usableFromInline
-        internal init() {}
-
-        /// `rw-r--r--` (`0o644`).
-        @inlinable
-        public var file: File.System.Metadata.Permissions {
-            [.owner.read, .owner.write, .group.read, .other.read]
-        }
-
-        /// `rwxr-xr-x` (`0o755`).
-        @inlinable
-        public var directory: File.System.Metadata.Permissions {
-            [.owner.all, .group.read, .group.execute, .other.read, .other.execute]
-        }
-    }
-}
-
-extension File.System.Metadata.Permissions {
-
     @available(*, deprecated, renamed: "owner.read")
     public static var ownerRead: Self { owner.read }
     @available(*, deprecated, renamed: "owner.write")

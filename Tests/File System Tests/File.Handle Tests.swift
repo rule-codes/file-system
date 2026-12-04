@@ -244,7 +244,7 @@ extension `File.Handle Tests`.Test.Unit {
             let newPos = try handle.seek(to: 2, from: .current)
             #expect(newPos == 5)
 
-            let readData = try handle.read(count: Cardinal(1))
+            let readData = try handle.read(count: .one)
             #expect(readData == ([6] as [UInt8]).map(Byte.init(bitPattern:)))
             try handle.close()
         }

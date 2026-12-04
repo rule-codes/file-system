@@ -53,7 +53,7 @@ extension `Path.Component Tests`.Bound.`Edge Case` {
     func `nothing fits when the first character is larger than the bound`() {
         let component: Path.Component = "\u{1F600}x"
         #expect(component.bounded(to: Cardinal(3)) == nil)
-        #expect(component.bounded(to: Cardinal(0)) == nil)
+        #expect(component.bounded(to: .zero) == nil)
         #expect(component.bounded(to: Cardinal(4))?.string == "\u{1F600}")
     }
 

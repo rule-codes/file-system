@@ -458,7 +458,13 @@ extension File.System.Write.Streaming {
                 for: resolvedPath
             )
             let fd = try createFile(at: tempPath, exclusive: true)
-            return Context(descriptor: fd, destination: .init(temporary: tempPath, resolved: resolvedPath, parent: parent), durability: atomicOptions.durability, isAtomic: true, strategy: atomicOptions.strategy)
+            return Context(
+                descriptor: fd,
+                destination: .init(temporary: tempPath, resolved: resolvedPath, parent: parent),
+                durability: atomicOptions.durability,
+                isAtomic: true,
+                strategy: atomicOptions.strategy
+            )
 
         case .direct(let directOptions):
             if case .create = directOptions.strategy {

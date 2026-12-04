@@ -1,5 +1,6 @@
 #if os(Linux)
     import File_System_Test_Support
+    import Either
     import ISO_9945_Kernel_Time
     import Kernel
     import Testing
@@ -22,7 +23,7 @@
 
     extension File.System.Trash.Test.Unit {
 
-        private static func text(at path: File.Path) throws -> Swift.String {
+        private static func text(at path: File.Path) throws(Either<File.System.Read.Full.Error, Never>) -> Swift.String {
             let bytes = try File.System.Read.Full.read(from: path) { $0.withUnsafeBytes { unsafe $0.map { $0 } } }
             return Swift.String(decoding: bytes, as: UTF8.self)
         }

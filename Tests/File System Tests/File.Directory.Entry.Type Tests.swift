@@ -16,22 +16,26 @@ struct `File.Directory.Entry.Kind Tests` {
 
         @Test
         func `rawValue for .file`() {
-            #expect(File.Directory.Entry.Kind.file.rawValue.bitPattern == 0)
+            let raw = File.Directory.Entry.Kind.file.rawValue
+            #expect(raw.bitPattern == 0)
         }
 
         @Test
         func `rawValue for .directory`() {
-            #expect(File.Directory.Entry.Kind.directory.rawValue.bitPattern == 1)
+            let raw = File.Directory.Entry.Kind.directory.rawValue
+            #expect(raw.bitPattern == 1)
         }
 
         @Test
         func `rawValue for .symbolicLink`() {
-            #expect(File.Directory.Entry.Kind.symbolicLink.rawValue.bitPattern == 2)
+            let raw = File.Directory.Entry.Kind.symbolicLink.rawValue
+            #expect(raw.bitPattern == 2)
         }
 
         @Test
         func `rawValue for .other`() {
-            #expect(File.Directory.Entry.Kind.other.rawValue.bitPattern == 3)
+            let raw = File.Directory.Entry.Kind.other.rawValue
+            #expect(raw.bitPattern == 3)
         }
 
         @Test

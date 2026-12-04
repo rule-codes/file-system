@@ -23,7 +23,7 @@ import Testing
         func `Walk directory with files`() throws {
             try File.Directory.temporary { dir in
 
-                for i in 0..<3 {
+                try (0..<3).forEach { i in
                     let filePath = try dir.path.appending("file\(i).txt")
                     try File.System.Write.Atomic.write([Byte(UInt8(i))], to: filePath)
                 }
@@ -130,7 +130,7 @@ import Testing
                 var currentPath = dir.path
                 let depth = 10
 
-                for i in 0..<depth {
+                try (0..<depth).forEach { i in
                     let component = try File.Path.Component("level\(i)")
                     currentPath = currentPath.appending(component)
                     try File.System.Create.Directory.create(at: currentPath)

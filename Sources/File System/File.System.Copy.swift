@@ -66,7 +66,7 @@ extension File.System.Copy {
             }
 
             do throws(File.System.Delete.Error) {
-                try File.System.Delete.delete(at: destination, contents: true ? .deleted : .kept)
+                try File.System.Delete.delete(at: destination, contents: .deleted)
             } catch {
                 throw .operation("Failed to remove existing destination: \(error)")
             }
@@ -83,7 +83,7 @@ extension File.System.Copy {
             if !success {
 
                 do throws(File.System.Delete.Error) {
-                    try File.System.Delete.delete(at: destination, contents: true ? .deleted : .kept)
+                    try File.System.Delete.delete(at: destination, contents: .deleted)
                 } catch {
 
                 }

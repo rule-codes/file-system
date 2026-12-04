@@ -33,8 +33,7 @@ extension File.Directory.Walk.Options {
     @available(
         *,
         deprecated,
-        message:
-            "rewrite: .init(maxDepth: $0.map { Cardinal(UInt(clamping: $0)) }, followSymlinks: $1, includeHidden: $2, onUndecodable: $3)"
+        message: "rewrite: .init(maxDepth: $0.map { Cardinal(UInt(clamping: $0)) }, followSymlinks: $1, includeHidden: $2, onUndecodable: $3)"
     )
     @_disfavoredOverload
     public init(

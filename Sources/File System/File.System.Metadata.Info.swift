@@ -45,33 +45,10 @@ extension File.System.Metadata {
 
 extension File.System.Metadata.Info {
 
-    /// The three times a file system keeps for a file.
-    public struct Time: Sendable {
-
-        /// When the file's data was last read (`st_atime`).
-        public let access: Kernel.Time
-
-        /// When the file's data was last written (`st_mtime`).
-        public let modification: Kernel.Time
-
-        /// When the file's data or metadata last changed (`st_ctime`).
-        public let change: Kernel.Time
-
-        public init(access: Kernel.Time, modification: Kernel.Time, change: Kernel.Time) {
-            self.access = access
-            self.modification = modification
-            self.change = change
-        }
-    }
-}
-
-extension File.System.Metadata.Info {
-
     @available(
         *,
         deprecated,
-        message:
-            "rewrite: .init(size: $0, permissions: $1, owner: $2, time: .init(access: $3, modification: $4, change: $5), type: $6, inode: $7, device: $8, linkCount: $9)"
+        message: "rewrite: .init(size: $0, permissions: $1, owner: $2, time: .init(access: $3, modification: $4, change: $5), type: $6, inode: $7, device: $8, linkCount: $9)"
     )
     public init(
         size: Kernel.File.Size,

@@ -18,9 +18,9 @@
 
     extension File.Ubiquitous {
 
-        /// Follows a container's Documents through a metadata query on a serial queue of its own.
         // swift-linter:disable:next unchecked sendable without reason
         // REASON: query, observations and last change only on `queue`, a serial OperationQueue.
+        /// Follows a container's Documents through a metadata query on a serial queue of its own.
         final class Observer: @unchecked Sendable {
             let queue: OperationQueue
             let identifier: Swift.String?

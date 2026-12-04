@@ -19,37 +19,44 @@ struct `File.System.Metadata.Kind Tests` {
 
         @Test
         func `rawValue for .regular`() {
-            #expect(File.System.Metadata.Kind.regular.rawValue.bitPattern == 0)
+            let raw = File.System.Metadata.Kind.regular.rawValue
+            #expect(raw.bitPattern == 0)
         }
 
         @Test
         func `rawValue for .directory`() {
-            #expect(File.System.Metadata.Kind.directory.rawValue.bitPattern == 1)
+            let raw = File.System.Metadata.Kind.directory.rawValue
+            #expect(raw.bitPattern == 1)
         }
 
         @Test
         func `rawValue for .symbolicLink`() {
-            #expect(File.System.Metadata.Kind.symbolicLink.rawValue.bitPattern == 2)
+            let raw = File.System.Metadata.Kind.symbolicLink.rawValue
+            #expect(raw.bitPattern == 2)
         }
 
         @Test
         func `rawValue for .blockDevice`() {
-            #expect(File.System.Metadata.Kind.blockDevice.rawValue.bitPattern == 3)
+            let raw = File.System.Metadata.Kind.blockDevice.rawValue
+            #expect(raw.bitPattern == 3)
         }
 
         @Test
         func `rawValue for .characterDevice`() {
-            #expect(File.System.Metadata.Kind.characterDevice.rawValue.bitPattern == 4)
+            let raw = File.System.Metadata.Kind.characterDevice.rawValue
+            #expect(raw.bitPattern == 4)
         }
 
         @Test
         func `rawValue for .fifo`() {
-            #expect(File.System.Metadata.Kind.fifo.rawValue.bitPattern == 5)
+            let raw = File.System.Metadata.Kind.fifo.rawValue
+            #expect(raw.bitPattern == 5)
         }
 
         @Test
         func `rawValue for .socket`() {
-            #expect(File.System.Metadata.Kind.socket.rawValue.bitPattern == 6)
+            let raw = File.System.Metadata.Kind.socket.rawValue
+            #expect(raw.bitPattern == 6)
         }
 
         @Test

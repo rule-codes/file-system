@@ -160,7 +160,6 @@ extension Path.Component {
 
 #endif
 
-
 #if !os(Windows)
     extension Path.Component {
 

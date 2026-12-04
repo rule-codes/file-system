@@ -79,8 +79,8 @@ extension File.System.Write.Atomic {
             do throws(Error) {
                 try write(bytes, to: candidate, intermediates: intermediates, options: options)
                 return candidate
-            } catch where error.isDestinationExists {
-                number = number + .one
+            } catch  where error.isDestinationExists {
+                number += .one
             }
         }
     }

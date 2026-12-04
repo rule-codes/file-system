@@ -21,7 +21,7 @@ extension `File.System.Copy.Recursive Tests` {
                 try File.System.Copy.recursive(from: sourcePath, to: destPath)
 
                 #expect(File.System.Stat.exists(at: destPath))
-                #expect((try? File.System.Stat.info(at: destPath))?.type == .directory)
+                #expect(try File.System.Stat.info(at: destPath).type == .directory)
             }
         }
 
@@ -59,7 +59,7 @@ extension `File.System.Copy.Recursive Tests` {
                 let dirA = sourcePath / "a"
                 let dirB = dirA / "b"
 
-                try File.System.Create.Directory.create(at: dirB, intermediates: true ? .created : .required)
+                try File.System.Create.Directory.create(at: dirB, intermediates: .created)
 
                 let filePath = dirB / "c.txt"
                 let fileBytes = ([10, 20, 30] as [UInt8]).map(Byte.init(bitPattern:))
@@ -208,7 +208,7 @@ extension `File.System.Copy.Recursive Tests` {
 
                 try File.System.Create.Directory.create(at: sourcePath)
 
-                for i in 0..<10 {
+                try (0..<10).forEach { i in
                     let filePath = try sourcePath.appending("file\(i).txt")
                     let bytes: [Byte] = [Byte(UInt8(i))]
                     try File.System.Write.Atomic.write(bytes.span, to: filePath)
@@ -216,7 +216,7 @@ extension `File.System.Copy.Recursive Tests` {
 
                 try File.System.Copy.recursive(from: sourcePath, to: destPath)
 
-                for i in 0..<10 {
+                try (0..<10).forEach { i in
                     let filePath = try destPath.appending("file\(i).txt")
                     #expect(File.System.Stat.exists(at: filePath))
                     let data = try File.System.Read.Full.read(from: filePath) {
@@ -257,7 +257,7 @@ extension `File.System.Copy.Recursive Tests` {
                     currentPath = currentPath.appending(component)
                 }
 
-                try File.System.Create.Directory.create(at: currentPath, intermediates: true ? .created : .required)
+                try File.System.Create.Directory.create(at: currentPath, intermediates: .created)
                 let currentBytes = ([42] as [UInt8]).map(Byte.init(bitPattern:))
                 try File.System.Write.Atomic.write(currentBytes.span, to: currentPath / "file.txt")
 

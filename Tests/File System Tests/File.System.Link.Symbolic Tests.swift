@@ -32,7 +32,7 @@ extension `File.System.Link.Symbolic Tests` {
 
                 #expect(File.System.Stat.exists(at: linkPath))
 
-                let info = try File.System.Stat.info(at: linkPath, links: false ? .followed : .unfollowed)
+                let info = try File.System.Stat.info(at: linkPath, links: .unfollowed)
                 #expect(info.type == .symbolicLink)
             }
         }
@@ -46,7 +46,7 @@ extension `File.System.Link.Symbolic Tests` {
                 let linkPath = dir.path / "link"
                 try File.System.Link.Symbolic.create(at: linkPath, pointingTo: targetPath)
 
-                let info = try File.System.Stat.info(at: linkPath, links: false ? .followed : .unfollowed)
+                let info = try File.System.Stat.info(at: linkPath, links: .unfollowed)
                 #expect(info.type == .symbolicLink)
             }
         }
@@ -76,7 +76,7 @@ extension `File.System.Link.Symbolic Tests` {
 
                 try File.System.Link.Symbolic.create(at: linkPath, pointingTo: targetPath)
 
-                let info = try File.System.Stat.info(at: linkPath, links: false ? .followed : .unfollowed)
+                let info = try File.System.Stat.info(at: linkPath, links: .unfollowed)
                 #expect(info.type == .symbolicLink)
             }
         }

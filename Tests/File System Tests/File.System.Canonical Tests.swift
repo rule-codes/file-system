@@ -71,7 +71,7 @@ extension `File.System.Canonical Tests`.Test.Unit {
                     pointer throws(Kernel.Directory.Create.Error) in
                     let path = unsafe Path.Borrowed(
                         pointer.baseAddress!,
-                        count: pointer.count - 1
+                        count: pointer.endIndex - 1
                     )
                     try Kernel.Directory.Create.create(path)
                 }
@@ -80,7 +80,7 @@ extension `File.System.Canonical Tests`.Test.Unit {
                         pointer throws(Kernel.Directory.Remove.Error) in
                         let path = unsafe Path.Borrowed(
                             pointer.baseAddress!,
-                            count: pointer.count - 1
+                            count: pointer.endIndex - 1
                         )
                         try Kernel.Directory.Remove.remove(path)
                     }
@@ -91,7 +91,7 @@ extension `File.System.Canonical Tests`.Test.Unit {
                     targetPointer throws(Kernel.Link.Symbolic.Error) in
                     let target = unsafe Path.Borrowed(
                         targetPointer.baseAddress!,
-                        count: targetPointer.count - 1
+                        count: targetPointer.endIndex - 1
                     )
                     try Kernel.Link.Symbolic.create(target: target, at: link.view)
                 }

@@ -31,8 +31,8 @@ extension File.System {
             let info = trash / "info"
             do throws(File.System.Create.Directory.Error) {
                 let options = File.System.Create.Directory.Options(permissions: .init(rawValue: 0o700))
-                try File.System.Create.Directory.create(at: files, intermediates: true ? .created : .required, options: options)
-                try File.System.Create.Directory.create(at: info, intermediates: true ? .created : .required, options: options)
+                try File.System.Create.Directory.create(at: files, intermediates: .created, options: options)
+                try File.System.Create.Directory.create(at: info, intermediates: .created, options: options)
             } catch {
                 throw .denied
             }
@@ -44,7 +44,7 @@ extension File.System {
                 do throws(File.System.Write.Atomic.Error) {
                     try File.System.Write.Atomic.write(entry.span, to: recorded, options: .init(strategy: .noClobber))
                 } catch  where error.isDestinationExists {
-                    number = number + .one
+                    number += .one
                     continue
                 } catch {
                     throw .denied
@@ -58,7 +58,7 @@ extension File.System {
                         try File.System.Delete.delete(at: recorded)
                     } catch {}
                     if error.isDestinationExists {
-                        number = number + .one
+                        number += .one
                         continue
                     }
                     if error.isSourceNotFound { throw .missing }

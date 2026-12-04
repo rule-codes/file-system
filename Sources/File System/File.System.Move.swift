@@ -58,7 +58,7 @@ extension File.System.Move {
                 throw .copy(error)
             }
             do throws(File.System.Delete.Error) {
-                try File.System.Delete.delete(at: source, contents: true ? .deleted : .kept)
+                try File.System.Delete.delete(at: source, contents: .deleted)
             } catch {
                 throw .cleanup(cleanupError(error))
             }
@@ -134,7 +134,7 @@ extension File.System.Move {
                 try move(from: source, to: candidate)
                 return candidate
             } catch  where error.isDestinationExists {
-                number = number + .one
+                number += .one
             }
         }
     }
