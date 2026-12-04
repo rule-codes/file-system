@@ -73,7 +73,7 @@ extension `File.System.Delete Tests`.Test.Unit {
         try File.Directory.temporary { dir in
 
             let nested = dir.path / "a" / "b" / "c"
-            try File.System.Create.Directory.create(at: nested, createIntermediates: true)
+            try File.System.Create.Directory.create(at: nested, intermediates: true ? .created : .required)
             try File.System.Write.Atomic.write(
                 [Byte](utf8: "file1"),
                 to: dir.path / "a" / "file1.txt"
@@ -84,7 +84,7 @@ extension `File.System.Delete Tests`.Test.Unit {
             )
 
             let targetDir = dir.path / "a"
-            try File.System.Delete.delete(at: targetDir, recursive: true)
+            try File.System.Delete.delete(at: targetDir, contents: true ? .deleted : .kept)
 
             #expect(!File.System.Stat.exists(at: targetDir))
         }
@@ -111,14 +111,14 @@ extension `File.System.Delete Tests`.Test.Unit {
     func `Delete directory with options variant`() throws {
         try File.Directory.temporary { dir in
             let nested = dir.path / "nested" / "deep"
-            try File.System.Create.Directory.create(at: nested, createIntermediates: true)
+            try File.System.Create.Directory.create(at: nested, intermediates: true ? .created : .required)
             try File.System.Write.Atomic.write(
                 [Byte](utf8: "content"),
                 to: dir.path / "nested" / "file.txt"
             )
 
             let targetDir = dir.path / "nested"
-            try File.System.Delete.delete(at: targetDir, recursive: true)
+            try File.System.Delete.delete(at: targetDir, contents: true ? .deleted : .kept)
 
             #expect(!File.System.Stat.exists(at: targetDir))
         }
@@ -184,7 +184,7 @@ extension `File.System.Delete Tests`.Test.`Edge Case` {
                 let controlBytes: [File.Path.Char] = [0x61, 0x01]
                 try File.System.Create.Directory.create(at: parent / File.Path(controlBytes.span))
 
-                try File.System.Delete.delete(at: parent, recursive: true)
+                try File.System.Delete.delete(at: parent, contents: true ? .deleted : .kept)
 
                 #expect(!File.System.Stat.exists(at: parent))
             }
@@ -206,7 +206,7 @@ extension `File.System.Delete Tests`.Test.`Edge Case` {
                 let linkPath = dir.path / "link-to-target"
                 try File.System.Link.Symbolic.create(at: linkPath, pointingTo: targetDir)
 
-                try File.System.Delete.delete(at: linkPath, recursive: true)
+                try File.System.Delete.delete(at: linkPath, contents: true ? .deleted : .kept)
 
                 #expect(!File.System.Stat.exists(at: linkPath))
 
@@ -271,7 +271,7 @@ extension `File.System.Delete Tests`.Test.`Edge Case` {
                 let linkInTree = tree / "link-to-outside"
                 try File.System.Link.Symbolic.create(at: linkInTree, pointingTo: targetDir)
 
-                try File.System.Delete.delete(at: tree, recursive: true)
+                try File.System.Delete.delete(at: tree, contents: true ? .deleted : .kept)
 
                 #expect(!File.System.Stat.exists(at: tree))
 

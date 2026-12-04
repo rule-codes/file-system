@@ -10,10 +10,10 @@ extension File.System.Stat {
     @inlinable
     public static func info(
         at path: borrowing File.Path,
-        followSymlinks: Bool = true
+        links: File.System.Link.Resolution = .followed
     ) throws(Kernel.File.Stats.Error) -> File.System.Metadata.Info {
         let stats =
-            followSymlinks
+            links == .followed
             ? try Kernel.File.Stats.get(path: path.view)
             : try Kernel.File.Stats.lget(path: path.view)
         return makeInfo(from: stats)
@@ -63,11 +63,13 @@ extension File.System.Stat {
 
         return File.System.Metadata.Info(
             size: stats.size,
-            permissions: File.System.Metadata.Permissions(rawValue: stats.permissions.rawValue),
+            permissions: File.System.Metadata.Permissions(stats.permissions),
             owner: File.System.Metadata.Ownership(uid: stats.uid, gid: stats.gid),
-            accessTime: stats.accessTime,
-            modificationTime: stats.modificationTime,
-            changeTime: stats.changeTime,
+            time: File.System.Metadata.Info.Time(
+                access: stats.accessTime,
+                modification: stats.modificationTime,
+                change: stats.changeTime
+            ),
             type: fileType,
             inode: stats.inode,
             device: stats.device,
@@ -101,10 +103,22 @@ extension File.System.Stat {
     public static func isSymlink(at path: borrowing File.Path) -> Bool {
         let info: File.System.Metadata.Info
         do throws(Kernel.File.Stats.Error) {
-            info = try Self.info(at: path, followSymlinks: false)
+            info = try Self.info(at: path, links: .unfollowed)
         } catch {
             return false
         }
         return info.type == .symbolicLink
+    }
+}
+
+extension File.System.Stat {
+
+    @available(*, deprecated, message: "rewrite: info(at: $0, links: $1 ? .followed : .unfollowed)")
+    @inlinable
+    public static func info(
+        at path: borrowing File.Path,
+        followSymlinks: Bool
+    ) throws(Kernel.File.Stats.Error) -> File.System.Metadata.Info {
+        try info(at: path, links: followSymlinks ? .followed : .unfollowed)
     }
 }

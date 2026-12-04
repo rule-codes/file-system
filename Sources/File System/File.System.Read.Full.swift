@@ -23,11 +23,16 @@ extension File.System.Read.Full {
                 permissions: Kernel.File.Permissions(rawValue: 0)
             )
         } catch {
-            if case .platform = error,
-                let found = try? Kernel.File.Stats.get(path: path.view),
-                case .directory = found.type
-            {
-                throw .left(.isDirectory(copy path))
+            if case .platform = error {
+                let found: Kernel.File.Stats?
+                do throws(Kernel.File.Stats.Error) {
+                    found = try Kernel.File.Stats.get(path: path.view)
+                } catch {
+                    found = nil
+                }
+                if case .directory = found?.type {
+                    throw .left(.isDirectory(copy path))
+                }
             }
             throw .left(.open(error))
         }
@@ -81,13 +86,7 @@ extension File.System.Read.Full {
 
         var totalRead = 0
         while totalRead < size {
-            guard let base = buffer.baseAddress else {
-                preconditionFailure("an allocated buffer has a base address")
-            }
-            let slice = unsafe UnsafeMutableRawBufferPointer(
-                start: base.advanced(by: totalRead),
-                count: size - totalRead
-            )
+            let slice = unsafe UnsafeMutableRawBufferPointer(rebasing: buffer[totalRead...])
             do throws(Kernel.IO.Read.Error) {
                 let bytesRead = try unsafe Kernel.IO.Read.pread(
                     descriptor,

@@ -92,7 +92,7 @@ extension `File.System.Stat Tests`.Test.Unit {
                 )
                 try File.System.Link.Symbolic.create(at: linkPath, pointingTo: targetPath)
 
-                let info = try File.System.Stat.info(at: linkPath, followSymlinks: false)
+                let info = try File.System.Stat.info(at: linkPath, links: false ? .followed : .unfollowed)
                 #expect(info.type == .symbolicLink)
             }
         }
@@ -104,7 +104,7 @@ extension `File.System.Stat Tests`.Test.Unit {
             let filePath = dir.path / "test.txt"
             try File.System.Write.Atomic.write([Byte](utf8: "test"), to: filePath)
 
-            let info = try File.System.Stat.info(at: filePath, followSymlinks: false)
+            let info = try File.System.Stat.info(at: filePath, links: false ? .followed : .unfollowed)
             #expect(info.type == .regular)
         }
     }
@@ -115,7 +115,7 @@ extension `File.System.Stat Tests`.Test.Unit {
             let subDir = dir.path / "subdir"
             try File.System.Create.Directory.create(at: subDir)
 
-            let info = try File.System.Stat.info(at: subDir, followSymlinks: false)
+            let info = try File.System.Stat.info(at: subDir, links: false ? .followed : .unfollowed)
             #expect(info.type == .directory)
         }
     }
@@ -213,7 +213,7 @@ extension `File.System.Stat Tests`.Test.Unit {
 
                 try File.System.Link.Symbolic.create(at: linkPath, pointingTo: targetPath)
 
-                let lstatInfo = try File.System.Stat.info(at: linkPath, followSymlinks: false)
+                let lstatInfo = try File.System.Stat.info(at: linkPath, links: false ? .followed : .unfollowed)
                 #expect(lstatInfo.type == .symbolicLink)
 
                 let statInfo = try File.System.Stat.info(at: linkPath)
@@ -240,7 +240,7 @@ extension `File.System.Stat Tests`.Test.Unit {
 
                 try File.System.Link.Symbolic.create(at: linkPath, pointingTo: targetPath)
 
-                let lstatInfo = try File.System.Stat.info(at: linkPath, followSymlinks: false)
+                let lstatInfo = try File.System.Stat.info(at: linkPath, links: false ? .followed : .unfollowed)
 
                 let statInfo = try File.System.Stat.info(at: linkPath)
                 let targetInfo = try File.System.Stat.info(at: targetPath)
@@ -268,7 +268,7 @@ extension `File.System.Stat Tests`.Test.Unit {
             }
             try handle.close()
 
-            let lstatInfo = try File.System.Stat.info(at: filePath, followSymlinks: false)
+            let lstatInfo = try File.System.Stat.info(at: filePath, links: false ? .followed : .unfollowed)
             let statInfo = try File.System.Stat.info(at: filePath)
 
             #expect(lstatInfo.type == statInfo.type)

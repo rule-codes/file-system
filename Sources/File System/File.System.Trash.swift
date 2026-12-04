@@ -31,20 +31,20 @@ extension File.System {
             let info = trash / "info"
             do throws(File.System.Create.Directory.Error) {
                 let options = File.System.Create.Directory.Options(permissions: .init(rawValue: 0o700))
-                try File.System.Create.Directory.create(at: files, options: options, createIntermediates: true)
-                try File.System.Create.Directory.create(at: info, options: options, createIntermediates: true)
+                try File.System.Create.Directory.create(at: files, intermediates: true ? .created : .required, options: options)
+                try File.System.Create.Directory.create(at: info, intermediates: true ? .created : .required, options: options)
             } catch {
                 throw .denied
             }
             let entry = record(path)
-            var number = 1
+            var number: Cardinal = .one
             while true {
                 let numbered = name.numbered(number)
                 let recorded = info / (try component(numbered.string + ".trashinfo"))
                 do throws(File.System.Write.Atomic.Error) {
                     try File.System.Write.Atomic.write(entry.span, to: recorded, options: .init(strategy: .noClobber))
                 } catch  where error.isDestinationExists {
-                    number += 1
+                    number = number + .one
                     continue
                 } catch {
                     throw .denied
@@ -58,7 +58,7 @@ extension File.System {
                         try File.System.Delete.delete(at: recorded)
                     } catch {}
                     if error.isDestinationExists {
-                        number += 1
+                        number = number + .one
                         continue
                     }
                     if error.isSourceNotFound { throw .missing }
@@ -125,7 +125,7 @@ extension File.System {
         /// `instant` as `YYYY-MM-DDThh:mm:ss` in the zone `rule` gives for it.
         static func date(_ instant: Time.Instant, in rule: Time.Zone.Rule) -> Swift.String {
             let offset = rule.offset(at: instant).offset.underlying
-            let magnitude = Swift.Int64(offset.magnitude.value.rawValue)
+            let magnitude = Swift.Int64(Swift.Int(clamping: offset.magnitude.value))
             let seconds = offset.polarity == .negative ? -magnitude : magnitude
             let localSeconds = instant.secondsSinceUnixEpoch + seconds
             let daySeconds: Swift.Int64 = 86_400

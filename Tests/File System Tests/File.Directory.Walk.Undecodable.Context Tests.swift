@@ -21,16 +21,11 @@ extension `File.Directory.Walk.Undecodable.Context Tests` {
         @Test
         func `init stores all properties`() {
             let parent: File.Path = "/tmp/test"
-            let name = File.Name(rawBytes: [0x80, 0x81])
+            let name = File.Name(units: [0x80, 0x81])
             let type: File.Directory.Entry.Kind = .file
-            let depth = 3
+            let depth: Cardinal = 3
 
-            let context = File.Directory.Walk.Undecodable.Context(
-                parent: parent,
-                name: name,
-                type: type,
-                depth: depth
-            )
+            let context = File.Directory.Walk.Undecodable.Context(parent: parent, name: name, type: type, depth: depth)
 
             #expect(context.parent == parent)
             #expect(context.name == name)
@@ -43,7 +38,7 @@ extension `File.Directory.Walk.Undecodable.Context Tests` {
             let parent: File.Path = "/usr/local/bin"
             let context = File.Directory.Walk.Undecodable.Context(
                 parent: parent,
-                name: File.Name(rawBytes: [0x80]),
+                name: File.Name(units: [0x80]),
                 type: .file,
                 depth: 0
             )
@@ -54,7 +49,7 @@ extension `File.Directory.Walk.Undecodable.Context Tests` {
 
         @Test
         func `name property returns the undecodable name`() {
-            let name = File.Name(rawBytes: [0x80, 0x81, 0x82])
+            let name = File.Name(units: [0x80, 0x81, 0x82])
             let context = File.Directory.Walk.Undecodable.Context(
                 parent: "/tmp",
                 name: name,
@@ -67,7 +62,7 @@ extension `File.Directory.Walk.Undecodable.Context Tests` {
 
         @Test
         func `name.debugDescription is accessible for logging`() {
-            let name = File.Name(rawBytes: [0xAB, 0xCD])
+            let name = File.Name(units: [0xAB, 0xCD])
             let context = File.Directory.Walk.Undecodable.Context(
                 parent: "/tmp",
                 name: name,
@@ -82,7 +77,7 @@ extension `File.Directory.Walk.Undecodable.Context Tests` {
 
         @Test
         func `name can be lossy decoded for display`() {
-            let name = File.Name(rawBytes: [0x80])
+            let name = File.Name(units: [0x80])
             let context = File.Directory.Walk.Undecodable.Context(
                 parent: "/tmp",
                 name: name,
@@ -98,7 +93,7 @@ extension `File.Directory.Walk.Undecodable.Context Tests` {
         func `type property returns file`() {
             let context = File.Directory.Walk.Undecodable.Context(
                 parent: "/tmp",
-                name: File.Name(rawBytes: [0x80]),
+                name: File.Name(units: [0x80]),
                 type: .file,
                 depth: 0
             )
@@ -110,7 +105,7 @@ extension `File.Directory.Walk.Undecodable.Context Tests` {
         func `type property returns directory`() {
             let context = File.Directory.Walk.Undecodable.Context(
                 parent: "/tmp",
-                name: File.Name(rawBytes: [0x80]),
+                name: File.Name(units: [0x80]),
                 type: .directory,
                 depth: 0
             )
@@ -122,7 +117,7 @@ extension `File.Directory.Walk.Undecodable.Context Tests` {
         func `type property returns symbolicLink`() {
             let context = File.Directory.Walk.Undecodable.Context(
                 parent: "/tmp",
-                name: File.Name(rawBytes: [0x80]),
+                name: File.Name(units: [0x80]),
                 type: .symbolicLink,
                 depth: 0
             )
@@ -134,7 +129,7 @@ extension `File.Directory.Walk.Undecodable.Context Tests` {
         func `type property returns other`() {
             let context = File.Directory.Walk.Undecodable.Context(
                 parent: "/dev",
-                name: File.Name(rawBytes: [0x80]),
+                name: File.Name(units: [0x80]),
                 type: .other,
                 depth: 0
             )
@@ -146,7 +141,7 @@ extension `File.Directory.Walk.Undecodable.Context Tests` {
         func `depth property returns zero for root directory`() {
             let context = File.Directory.Walk.Undecodable.Context(
                 parent: "/tmp",
-                name: File.Name(rawBytes: [0x80]),
+                name: File.Name(units: [0x80]),
                 type: .file,
                 depth: 0
             )
@@ -158,7 +153,7 @@ extension `File.Directory.Walk.Undecodable.Context Tests` {
         func `depth property returns positive value for nested entries`() {
             let context = File.Directory.Walk.Undecodable.Context(
                 parent: "/tmp/a/b/c",
-                name: File.Name(rawBytes: [0x80]),
+                name: File.Name(units: [0x80]),
                 type: .file,
                 depth: 3
             )
@@ -170,7 +165,7 @@ extension `File.Directory.Walk.Undecodable.Context Tests` {
         func `depth property can be large`() {
             let context = File.Directory.Walk.Undecodable.Context(
                 parent: "/very/deep/path",
-                name: File.Name(rawBytes: [0x80]),
+                name: File.Name(units: [0x80]),
                 type: .file,
                 depth: 100
             )
@@ -181,7 +176,7 @@ extension `File.Directory.Walk.Undecodable.Context Tests` {
         @Test
         func `Context is Sendable`() async {
             let parent: File.Path = "/tmp"
-            let name = File.Name(rawBytes: [0x80])
+            let name = File.Name(units: [0x80])
             let context = File.Directory.Walk.Undecodable.Context(
                 parent: parent,
                 name: name,
@@ -206,7 +201,7 @@ extension `File.Directory.Walk.Undecodable.Context Tests` {
         func `context with root path as parent`() {
             let context = File.Directory.Walk.Undecodable.Context(
                 parent: "/",
-                name: File.Name(rawBytes: [0x80]),
+                name: File.Name(units: [0x80]),
                 type: .file,
                 depth: 0
             )
@@ -218,7 +213,7 @@ extension `File.Directory.Walk.Undecodable.Context Tests` {
         func `context with unicode parent path`() {
             let context = File.Directory.Walk.Undecodable.Context(
                 parent: "/日本語/フォルダ",
-                name: File.Name(rawBytes: [0x80]),
+                name: File.Name(units: [0x80]),
                 type: .file,
                 depth: 2
             )
@@ -231,7 +226,7 @@ extension `File.Directory.Walk.Undecodable.Context Tests` {
 
             let context1 = File.Directory.Walk.Undecodable.Context(
                 parent: "/tmp",
-                name: File.Name(rawBytes: [0x80]),
+                name: File.Name(units: [0x80]),
                 type: .file,
                 depth: 0
             )
@@ -239,7 +234,7 @@ extension `File.Directory.Walk.Undecodable.Context Tests` {
 
             let context2 = File.Directory.Walk.Undecodable.Context(
                 parent: "/tmp",
-                name: File.Name(rawBytes: [0xFF]),
+                name: File.Name(units: [0xFF]),
                 type: .file,
                 depth: 0
             )
@@ -247,7 +242,7 @@ extension `File.Directory.Walk.Undecodable.Context Tests` {
 
             let context3 = File.Directory.Walk.Undecodable.Context(
                 parent: "/tmp",
-                name: File.Name(rawBytes: [0xC0, 0xAF]),
+                name: File.Name(units: [0xC0, 0xAF]),
                 type: .file,
                 depth: 0
             )
@@ -267,7 +262,7 @@ extension `File.Directory.Walk.Undecodable.Context Tests` {
 
             let context = File.Directory.Walk.Undecodable.Context(
                 parent: "/tmp",
-                name: File.Name(rawBytes: [0x80]),
+                name: File.Name(units: [0x80]),
                 type: .directory,
                 depth: 5
             )
@@ -293,7 +288,7 @@ extension `File.Directory.Walk.Undecodable.Context Tests` {
         func `context properties can be destructured`() {
             let context = File.Directory.Walk.Undecodable.Context(
                 parent: "/tmp",
-                name: File.Name(rawBytes: [0x80]),
+                name: File.Name(units: [0x80]),
                 type: .file,
                 depth: 2
             )
@@ -314,13 +309,13 @@ extension `File.Directory.Walk.Undecodable.Context Tests` {
             let contexts = [
                 File.Directory.Walk.Undecodable.Context(
                     parent: "/tmp",
-                    name: File.Name(rawBytes: [0x80]),
+                    name: File.Name(units: [0x80]),
                     type: .file,
                     depth: 0
                 ),
                 File.Directory.Walk.Undecodable.Context(
                     parent: "/var",
-                    name: File.Name(rawBytes: [0x81]),
+                    name: File.Name(units: [0x81]),
                     type: .directory,
                     depth: 1
                 ),

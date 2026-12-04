@@ -11,10 +11,10 @@ extension File.System.Write.Atomic {
     public static func write(
         _ bytes: borrowing Swift.Span<Byte>,
         to path: borrowing File.Path,
-        options: Options = Options(),
-        createIntermediates: Bool = false
+        intermediates: File.System.Intermediates = .required,
+        options: Options = Options()
     ) throws(Error) {
-        try ensureParent(for: path, createIntermediates: createIntermediates)
+        try ensureParent(for: path, intermediates: intermediates)
         try Self.write(bytes, to: path.view, options: options)
     }
 }
@@ -24,12 +24,12 @@ extension File.System.Write.Atomic {
     public static func write<S: Binary.Serializable>(
         _ value: S,
         to path: borrowing File.Path,
-        options: Options = Options(),
-        createIntermediates: Bool = false
+        intermediates: File.System.Intermediates = .required,
+        options: Options = Options()
     ) throws(Error) {
         try S.withSerializedBytes(value) {
             (span: borrowing Swift.Span<Byte>) throws(Error) in
-            try write(span, to: path, options: options, createIntermediates: createIntermediates)
+            try write(span, to: path, intermediates: intermediates, options: options)
         }
     }
 }
@@ -37,12 +37,12 @@ extension File.System.Write.Atomic {
 extension File.System.Write.Atomic {
     private static func ensureParent(
         for path: borrowing File.Path,
-        createIntermediates: Bool
+        intermediates: File.System.Intermediates
     ) throws(Error) {
-        guard createIntermediates else { return }
+        guard intermediates == .created else { return }
         let parent = path.parentOrSelf
         do throws(File.System.Parent.Check.Error) {
-            try File.System.Parent.Check.verify(parent, createIntermediates: true)
+            try File.System.Parent.Check.verify(parent, intermediates: .created)
         } catch {
             throw .parentVerificationFailed(
                 path: parent,
@@ -64,24 +64,98 @@ extension File.System.Write.Atomic {
     public static func free(
         _ bytes: borrowing Swift.Span<Byte>,
         to path: File.Path,
-        options: Options = Options(),
-        createIntermediates: Bool = false
+        intermediates: File.System.Intermediates = .required,
+        options: Options = Options()
     ) throws(Error) -> File.Path {
         var options = options
         options.strategy = .noClobber
         guard let folder = path.parent, let name = path.components.last else {
-            try write(bytes, to: path, options: options, createIntermediates: createIntermediates)
+            try write(bytes, to: path, intermediates: intermediates, options: options)
             return path
         }
-        var number = 1
+        var number: Cardinal = .one
         while true {
             let candidate = folder / name.numbered(number)
             do throws(Error) {
-                try write(bytes, to: candidate, options: options, createIntermediates: createIntermediates)
+                try write(bytes, to: candidate, intermediates: intermediates, options: options)
                 return candidate
-            } catch  where error.isDestinationExists {
-                number += 1
+            } catch where error.isDestinationExists {
+                number = number + .one
             }
         }
+    }
+}
+
+extension File.System.Write.Atomic {
+
+    @available(*, deprecated, message: "rewrite: write($0, to: $1, intermediates: $2 ? .created : .required)")
+    public static func write(
+        _ bytes: borrowing Swift.Span<Byte>,
+        to path: borrowing File.Path,
+        createIntermediates: Bool
+    ) throws(Error) {
+        try write(bytes, to: path, intermediates: createIntermediates ? .created : .required)
+    }
+
+    @available(
+        *,
+        deprecated,
+        message: "rewrite: write($0, to: $1, intermediates: $3 ? .created : .required, options: $2)"
+    )
+    public static func write(
+        _ bytes: borrowing Swift.Span<Byte>,
+        to path: borrowing File.Path,
+        options: Options,
+        createIntermediates: Bool
+    ) throws(Error) {
+        try write(bytes, to: path, intermediates: createIntermediates ? .created : .required, options: options)
+    }
+
+    @available(*, deprecated, message: "rewrite: write($0, to: $1, intermediates: $2 ? .created : .required)")
+    public static func write<S: Binary.Serializable>(
+        _ value: S,
+        to path: borrowing File.Path,
+        createIntermediates: Bool
+    ) throws(Error) {
+        try write(value, to: path, intermediates: createIntermediates ? .created : .required)
+    }
+
+    @available(
+        *,
+        deprecated,
+        message: "rewrite: write($0, to: $1, intermediates: $3 ? .created : .required, options: $2)"
+    )
+    public static func write<S: Binary.Serializable>(
+        _ value: S,
+        to path: borrowing File.Path,
+        options: Options,
+        createIntermediates: Bool
+    ) throws(Error) {
+        try write(value, to: path, intermediates: createIntermediates ? .created : .required, options: options)
+    }
+
+    @available(*, deprecated, message: "rewrite: free($0, to: $1, intermediates: $2 ? .created : .required)")
+    @discardableResult
+    public static func free(
+        _ bytes: borrowing Swift.Span<Byte>,
+        to path: File.Path,
+        createIntermediates: Bool
+    ) throws(Error) -> File.Path {
+        try free(bytes, to: path, intermediates: createIntermediates ? .created : .required)
+    }
+
+    @available(
+        *,
+        deprecated,
+        message: "rewrite: free($0, to: $1, intermediates: $3 ? .created : .required, options: $2)"
+    )
+    @discardableResult
+    public static func free(
+        _ bytes: borrowing Swift.Span<Byte>,
+        to path: File.Path,
+        options: Options,
+        createIntermediates: Bool
+    ) throws(Error) -> File.Path {
+        try free(bytes, to: path, intermediates: createIntermediates ? .created : .required, options: options)
     }
 }

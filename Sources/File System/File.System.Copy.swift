@@ -66,10 +66,7 @@ extension File.System.Copy {
             }
 
             do throws(File.System.Delete.Error) {
-                try File.System.Delete.delete(
-                    at: destination,
-                    recursive: true
-                )
+                try File.System.Delete.delete(at: destination, contents: true ? .deleted : .kept)
             } catch {
                 throw .operation("Failed to remove existing destination: \(error)")
             }
@@ -86,10 +83,7 @@ extension File.System.Copy {
             if !success {
 
                 do throws(File.System.Delete.Error) {
-                    try File.System.Delete.delete(
-                        at: destination,
-                        recursive: true
-                    )
+                    try File.System.Delete.delete(at: destination, contents: true ? .deleted : .kept)
                 } catch {
 
                 }
@@ -233,10 +227,7 @@ extension File.System.Copy {
             }
 
             do throws(Kernel.File.Attributes.Error) {
-                let kernelPermissions = Kernel.File.Permissions(
-                    rawValue: sourceInfo.permissions.rawValue
-                )
-                try Kernel.File.Attributes.set(kernelPermissions, at: destination.view)
+                try Kernel.File.Attributes.set(sourceInfo.permissions.kernel, at: destination.view)
             } catch {
 
             }
@@ -258,8 +249,8 @@ extension File.System.Copy {
 
             do throws(Kernel.File.Times.Error) {
                 try Kernel.File.Times.set(
-                    access: sourceInfo.accessTime,
-                    modification: sourceInfo.modificationTime,
+                    access: sourceInfo.time.access,
+                    modification: sourceInfo.time.modification,
                     at: destination.view
                 )
             } catch {

@@ -184,7 +184,7 @@ extension `File.Directory.Walk Tests` {
             let options = File.Directory.Walk.Options()
             let context = File.Directory.Walk.Undecodable.Context(
                 parent: "/tmp",
-                name: File.Name(rawBytes: [0x80]),
+                name: File.Name(units: [0x80]),
                 type: .file,
                 depth: 0
             )
@@ -205,7 +205,7 @@ extension `File.Directory.Walk Tests` {
             )
             let context = File.Directory.Walk.Undecodable.Context(
                 parent: "/tmp",
-                name: File.Name(rawBytes: [0x80]),
+                name: File.Name(units: [0x80]),
                 type: .file,
                 depth: 0
             )
@@ -226,7 +226,7 @@ extension `File.Directory.Walk Tests` {
             )
             let context = File.Directory.Walk.Undecodable.Context(
                 parent: "/tmp",
-                name: File.Name(rawBytes: [0x80]),
+                name: File.Name(units: [0x80]),
                 type: .directory,
                 depth: 2
             )
@@ -255,7 +255,7 @@ extension `File.Directory.Walk Tests` {
 
             let shallowFile = File.Directory.Walk.Undecodable.Context(
                 parent: "/tmp",
-                name: File.Name(rawBytes: [0x80]),
+                name: File.Name(units: [0x80]),
                 type: .file,
                 depth: 1
             )
@@ -269,7 +269,7 @@ extension `File.Directory.Walk Tests` {
 
             let deepDir = File.Directory.Walk.Undecodable.Context(
                 parent: "/a/b/c",
-                name: File.Name(rawBytes: [0x80]),
+                name: File.Name(units: [0x80]),
                 type: .directory,
                 depth: 3
             )
@@ -326,7 +326,7 @@ extension `File.Directory.Walk Tests` {
         @Test
         func `Error.undecodableEntry description`() {
             let parent: File.Path = "/test/dir"
-            let name = File.Name(rawBytes: [0x80, 0x81])
+            let name = File.Name(units: [0x80, 0x81])
             let error = File.Directory.Walk.Error.undecodableEntry(parent: parent, name: name)
             #expect(error.description.contains("Undecodable entry"))
             #expect(error.description.contains("/test/dir"))
@@ -335,7 +335,7 @@ extension `File.Directory.Walk Tests` {
         @Test
         func `Error.undecodableEntry is Equatable`() {
             let parent: File.Path = "/test"
-            let name = File.Name(rawBytes: [0x80])
+            let name = File.Name(units: [0x80])
 
             let error1 = File.Directory.Walk.Error.undecodableEntry(parent: parent, name: name)
             let error2 = File.Directory.Walk.Error.undecodableEntry(parent: parent, name: name)

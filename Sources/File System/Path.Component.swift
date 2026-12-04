@@ -1,3 +1,4 @@
+public import ISO_9899_String
 public import Kernel
 public import Path
 
@@ -16,7 +17,8 @@ extension Path.Component {
     /// A component that already fits comes back unchanged. The cut keeps the characters as they are,
     /// so a cut name may end in a space or a dot: a caller that prefers to cut at a word does so on the
     /// result, then makes it portable again with ``init(cleaning:)``.
-    public func bounded(to bytes: Int = Path.Component.limit) -> Path.Component? {
+    public func bounded(to bytes: Cardinal = Cardinal(UInt(Path.Component.limit))) -> Path.Component? {
+        let bytes = Int(clamping: bytes)
         let text = string
         guard text.utf8.count > bytes else {
             return self
@@ -33,6 +35,12 @@ extension Path.Component {
             return nil
         }
         return Path.Component(unchecked: Swift.String(text[..<end]))
+    }
+
+    @available(*, deprecated, message: "rewrite: bounded(to: Cardinal(UInt(clamping: $0)))")
+    @_disfavoredOverload
+    public func bounded(to bytes: Int) -> Path.Component? {
+        bounded(to: Cardinal(UInt(clamping: bytes)))
     }
 }
 
@@ -151,3 +159,63 @@ extension Path.Component {
     }
 
 #endif
+
+
+#if !os(Windows)
+    extension Path.Component {
+
+        @inlinable
+        public init<Bytes: Swift.Sequence>(utf8 bytes: Bytes) throws(Path::Path.Component.Error)
+        where Bytes.Element == UInt8 {
+
+            var collected: [UInt8] = []
+            for byte in bytes {
+
+                if byte == 0x2F || byte == 0x00 {
+                    throw .containsPathSeparator
+                }
+                collected.append(byte)
+            }
+
+            guard !collected.isEmpty else { throw .empty }
+
+            guard let string = Swift.String.strictUTF8(collected) else {
+                throw .invalidUTF8
+            }
+
+            try self.init(string)
+        }
+
+        @inlinable
+        public init(utf8 buffer: UnsafeBufferPointer<UInt8>) throws(Path::Path.Component.Error) {
+            guard !buffer.isEmpty else { throw .empty }
+
+            if unsafe buffer.contains(where: { $0 == 0x2F || $0 == 0x00 }) {
+                throw .containsPathSeparator
+            }
+
+            guard let string = unsafe Swift.String.strictUTF8(Array(buffer)) else {
+                throw .invalidUTF8
+            }
+
+            try self.init(string)
+        }
+    }
+#endif
+
+extension Path.Component {
+
+    /// This name with `number` after its stem, as Finder numbers a copy: `Report 2.pdf` for `Report.pdf`, `Report 2`
+    /// for `Report`. Number 1, and any number below it, is the name itself.
+    public func numbered(_ number: Cardinal) -> Path.Component {
+        guard number > .one else { return self }
+        let suffix = self.extension.map { "." + $0.string } ?? ""
+        return Path.Component(unchecked: "\(stem.string) \(Int(clamping: number))\(suffix)")
+    }
+
+    @available(*, deprecated, message: "rewrite: numbered(Cardinal(UInt(clamping: $0)))")
+    @_disfavoredOverload
+    public func numbered(_ number: Int) -> Path.Component {
+        numbered(Cardinal(UInt(clamping: number)))
+    }
+}

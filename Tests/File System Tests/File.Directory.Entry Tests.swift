@@ -22,7 +22,7 @@ extension `File.Directory.Entry Tests` {
         @Test
         func `init with all properties`() throws {
             let parent: File.Path = "/tmp"
-            let name = File.Name(rawBytes: Array("testfile.txt".utf8))
+            let name = File.Name(units: Array("testfile.txt".utf8))
             let entry = File.Directory.Entry(
                 name: name,
                 parent: parent,
@@ -37,7 +37,7 @@ extension `File.Directory.Entry Tests` {
         @Test
         func `init with directory type`() {
             let parent: File.Path = "/tmp"
-            let name = File.Name(rawBytes: Array("mydir".utf8))
+            let name = File.Name(units: Array("mydir".utf8))
             let entry = File.Directory.Entry(
                 name: name,
                 parent: parent,
@@ -51,7 +51,7 @@ extension `File.Directory.Entry Tests` {
         @Test
         func `init with symbolic link type`() {
             let parent: File.Path = "/tmp"
-            let name = File.Name(rawBytes: Array("mylink".utf8))
+            let name = File.Name(units: Array("mylink".utf8))
             let entry = File.Directory.Entry(
                 name: name,
                 parent: parent,
@@ -65,7 +65,7 @@ extension `File.Directory.Entry Tests` {
         @Test
         func `init with other type`() {
             let parent: File.Path = "/dev"
-            let name = File.Name(rawBytes: Array("null".utf8))
+            let name = File.Name(units: Array("null".utf8))
             let entry = File.Directory.Entry(
                 name: name,
                 parent: parent,
@@ -79,7 +79,7 @@ extension `File.Directory.Entry Tests` {
         @Test
         func `path is computed from parent and name`() throws {
             let parent: File.Path = "/usr/local/bin"
-            let name = File.Name(rawBytes: Array("test".utf8))
+            let name = File.Name(units: Array("test".utf8))
             let entry = File.Directory.Entry(
                 name: name,
                 parent: parent,
@@ -93,21 +93,21 @@ extension `File.Directory.Entry Tests` {
         @Test
         func `pathIfValid returns path for valid entry`() {
             let parent: File.Path = "/tmp"
-            let name = File.Name(rawBytes: Array("valid.txt".utf8))
+            let name = File.Name(units: Array("valid.txt".utf8))
             let entry = File.Directory.Entry(
                 name: name,
                 parent: parent,
                 type: .file
             )
 
-            #expect(entry.pathIfValid != nil)
-            #expect(entry.pathIfValid == "/tmp/valid.txt")
+            #expect(entry.validPath != nil)
+            #expect(entry.validPath == "/tmp/valid.txt")
         }
 
         @Test
         func `parent is accessible`() {
             let parent: File.Path = "/tmp"
-            let name = File.Name(rawBytes: Array("file.txt".utf8))
+            let name = File.Name(units: Array("file.txt".utf8))
             let entry = File.Directory.Entry(
                 name: name,
                 parent: parent,
@@ -122,7 +122,7 @@ extension `File.Directory.Entry Tests` {
         @Test
         func `entry with name containing spaces`() throws {
             let parent: File.Path = "/tmp"
-            let name = File.Name(rawBytes: Array("my file.txt".utf8))
+            let name = File.Name(units: Array("my file.txt".utf8))
             let entry = File.Directory.Entry(
                 name: name,
                 parent: parent,
@@ -137,7 +137,7 @@ extension `File.Directory.Entry Tests` {
         func `entry with unicode name`() throws {
             let parent: File.Path = "/tmp"
 
-            let name = File.Name(rawBytes: Array("日本語ファイル.txt".utf8))
+            let name = File.Name(units: Array("日本語ファイル.txt".utf8))
             let entry = File.Directory.Entry(
                 name: name,
                 parent: parent,
@@ -151,7 +151,7 @@ extension `File.Directory.Entry Tests` {
         @Test
         func `entry with hidden file name`() {
             let parent: File.Path = "/tmp"
-            let name = File.Name(rawBytes: Array(".hidden".utf8))
+            let name = File.Name(units: Array(".hidden".utf8))
             let entry = File.Directory.Entry(
                 name: name,
                 parent: parent,
@@ -165,7 +165,7 @@ extension `File.Directory.Entry Tests` {
         @Test
         func `Entry is Sendable`() async {
             let parent: File.Path = "/tmp"
-            let name = File.Name(rawBytes: Array("file.txt".utf8))
+            let name = File.Name(units: Array("file.txt".utf8))
             let entry = File.Directory.Entry(
                 name: name,
                 parent: parent,
@@ -173,7 +173,7 @@ extension `File.Directory.Entry Tests` {
             )
 
             let result = await Task {
-                (entry.name, entry.pathIfValid, entry.type)
+                (entry.name, entry.validPath, entry.type)
             }.value
 
             let decodedName: Swift.String? = Swift.String(result.0)
@@ -185,7 +185,7 @@ extension `File.Directory.Entry Tests` {
         @Test
         func `Entry with undecodable name`() {
             let parent: File.Path = "/tmp"
-            let name = File.Name(rawBytes: [0x80, 0x81, 0x82])
+            let name = File.Name(units: [0x80, 0x81, 0x82])
             let entry = File.Directory.Entry(
                 name: name,
                 parent: parent,
@@ -196,7 +196,7 @@ extension `File.Directory.Entry Tests` {
 
             #expect(Swift.String(lossy: entry.name).contains("\u{FFFD}"))
 
-            #expect(entry.pathIfValid == nil)
+            #expect(entry.validPath == nil)
 
             #expect(throws: File.Path.Component.Error.self) {
                 _ = try entry.path()
@@ -211,17 +211,17 @@ extension `File.Directory.Entry Tests` {
 
             let entries: [File.Directory.Entry] = [
                 File.Directory.Entry(
-                    name: File.Name(rawBytes: Array("file1.txt".utf8)),
+                    name: File.Name(units: Array("file1.txt".utf8)),
                     parent: parent,
                     type: .file
                 ),
                 File.Directory.Entry(
-                    name: File.Name(rawBytes: Array("dir".utf8)),
+                    name: File.Name(units: Array("dir".utf8)),
                     parent: parent,
                     type: .directory
                 ),
                 File.Directory.Entry(
-                    name: File.Name(rawBytes: [0x80]),
+                    name: File.Name(units: [0x80]),
                     parent: parent,
                     type: .file
                 ),
@@ -232,7 +232,7 @@ extension `File.Directory.Entry Tests` {
             let filesCount = entries.filter { $0.type == .file }.count
             #expect(filesCount == 2)
 
-            let withPath = entries.compactMap { $0.pathIfValid }
+            let withPath = entries.compactMap { $0.validPath }
             #expect(withPath.count == 2)
         }
     }

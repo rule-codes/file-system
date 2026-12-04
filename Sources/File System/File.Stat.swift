@@ -56,16 +56,31 @@ extension File.Stat {
         }
     }
 
+    /// The metadata of the file, or `nil` when nothing is at its path.
     @inlinable
-    public func ifExists(followSymlinks: Bool = true) throws(Kernel.File.Stats.Error) -> File.System.Metadata.Info? {
+    public func existing(
+        links: File.System.Link.Resolution = .followed
+    ) throws(Kernel.File.Stats.Error) -> File.System.Metadata.Info? {
         do throws(Kernel.File.Stats.Error) {
-            return try File.System.Stat.info(at: path, followSymlinks: followSymlinks)
+            return try File.System.Stat.info(at: path, links: links)
         } catch {
             if case .platform(let p) = error, p.code.isNotFound {
                 return nil
             }
             throw error
         }
+    }
+
+    @available(*, deprecated, renamed: "existing()")
+    @inlinable
+    public func ifExists() throws(Kernel.File.Stats.Error) -> File.System.Metadata.Info? {
+        try existing()
+    }
+
+    @available(*, deprecated, message: "rewrite: existing(links: $0 ? .followed : .unfollowed)")
+    @inlinable
+    public func ifExists(followSymlinks: Bool) throws(Kernel.File.Stats.Error) -> File.System.Metadata.Info? {
+        try existing(links: followSymlinks ? .followed : .unfollowed)
     }
 
     @inlinable

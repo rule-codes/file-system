@@ -3,11 +3,6 @@ import ISO_9899_String
 import Kernel
 public import Path
 
-extension File {
-
-    public typealias Path = Path::Path
-}
-
 extension File.Path {
 
     @usableFromInline

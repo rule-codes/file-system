@@ -72,14 +72,9 @@ extension File.System.Write {
 
         var written = 0
 
-        try span.withUnsafeBufferPointer { buffer throws(Self.Error) in
-            guard let base = buffer.baseAddress else { return }
-
+        try span.withUnsafeBytes { buffer throws(Self.Error) in
             while written < total {
-                let slice = unsafe UnsafeRawBufferPointer(
-                    start: base.advanced(by: written),
-                    count: total - written
-                )
+                let slice = unsafe UnsafeRawBufferPointer(rebasing: buffer[written...])
 
                 do {
                     let rc = unsafe try Kernel.IO.Write.write(fd, from: slice)
@@ -121,15 +116,10 @@ extension File.System.Write {
         let total = buffer.count
         if total == 0 { return }
 
-        guard let base = buffer.baseAddress else { return }
-
         var written = 0
 
         while written < total {
-            let slice = unsafe UnsafeRawBufferPointer(
-                start: base.advanced(by: written),
-                count: total - written
-            )
+            let slice = unsafe UnsafeRawBufferPointer(rebasing: buffer[written...])
 
             do {
                 let rc = unsafe try Kernel.IO.Write.write(fd, from: slice)

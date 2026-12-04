@@ -19,13 +19,16 @@
 
         /// Downloads the file at `path` from iCloud, returning once it is on this device.
         ///
-        /// - Parameter limit: How long to wait for the download.
+        /// - Parameters:
+        ///   - limit: How long to wait for the download.
+        ///   - clock: The clock the wait is measured and slept on.
         /// - Throws: ``File/Ubiquitous/Error/unavailable`` when the download cannot start,
         ///   ``File/Ubiquitous/Error/timeout`` when it is not done within `limit`, and
         ///   ``File/Ubiquitous/Error/cancelled`` when the task is cancelled while waiting.
         public static func download(
             _ path: File.Path,
-            limit: Duration = .seconds(120)
+            limit: Duration = .seconds(120),
+            clock: some Clock<Duration> = ContinuousClock()
         ) async throws(File.Ubiquitous.Error) {
             var url = URL(path)
             guard !local(url) else { return }
@@ -36,13 +39,16 @@
             } catch {
                 throw .unavailable
             }
-            let clock = ContinuousClock()
             let deadline = clock.now.advanced(by: limit)
             while !local(url) {
                 guard clock.now < deadline else { throw .timeout }
-                // swift-linter:disable:next try optional
-                // REASON: Task.sleep throws untyped CancellationError, its only failure; a cancelled wait is cancelled.
-                guard (try? await Task.sleep(for: .milliseconds(250))) != nil else { throw .cancelled }
+                // swift-linter:disable:next do throws for typed catch
+                // REASON: Clock.sleep throws untyped CancellationError, its only failure; a cancelled wait is cancelled.
+                do {
+                    try await clock.sleep(for: .milliseconds(250))
+                } catch {
+                    throw .cancelled
+                }
                 url.removeAllCachedResourceValues()
             }
         }
@@ -89,7 +95,7 @@
 
         /// Keeps every version iCloud holds in conflict with the file at `path`, so no device's change is lost: a
         /// version with other bytes is written beside the file under the first free name, as
-        /// ``File/System/Write/Atomic/free(_:to:options:createIntermediates:)`` gives (`Report 2.pdf`); one with the
+        /// ``File/System/Write/Atomic/free(_:to:intermediates:options:)`` gives (`Report 2.pdf`); one with the
         /// same bytes needs nothing. Each version kept is marked resolved, and once every one is, iCloud drops them.
         ///
         /// - Returns: The copies written beside the file.

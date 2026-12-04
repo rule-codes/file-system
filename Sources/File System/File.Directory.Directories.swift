@@ -17,7 +17,7 @@ extension File.Directory.Directories {
     public func callAsFunction() throws(File.Directory.Contents.Error) -> [File.Directory] {
         try File.Directory.Contents.list(at: File.Directory(path))
             .filter { $0.type == .directory }
-            .compactMap { $0.pathIfValid.map { File.Directory($0) } }
+            .compactMap { $0.validPath.map { File.Directory($0) } }
     }
 }
 
@@ -45,7 +45,7 @@ extension File.Directory {
             return try await pool.run { () throws(File.Directory.Contents.Error) in
                 try File.Directory.Contents.list(at: File.Directory(path))
                     .filter { $0.type == .directory }
-                    .compactMap { $0.pathIfValid.map { File.Directory($0) } }
+                    .compactMap { $0.validPath.map { File.Directory($0) } }
             }
         }
     }

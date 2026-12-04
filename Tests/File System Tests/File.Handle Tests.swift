@@ -119,7 +119,7 @@ extension `File.Handle Tests`.Test.Unit {
             try File.System.Write.Atomic.write(content.span, to: filePath)
 
             var handle = try File.Handle.open(filePath, mode: .read)
-            let readData = try handle.read(count: 5)
+            let readData = try handle.read(count: Cardinal(5))
             #expect(readData == content)
             try handle.close()
         }
@@ -134,10 +134,10 @@ extension `File.Handle Tests`.Test.Unit {
 
             var handle = try File.Handle.open(filePath, mode: .read)
 
-            let firstPart = try handle.read(count: 5)
+            let firstPart = try handle.read(count: Cardinal(5))
             #expect(firstPart == ([1, 2, 3, 4, 5] as [UInt8]).map(Byte.init(bitPattern:)))
 
-            let secondPart = try handle.read(count: 5)
+            let secondPart = try handle.read(count: Cardinal(5))
             #expect(secondPart == ([6, 7, 8, 9, 10] as [UInt8]).map(Byte.init(bitPattern:)))
             try handle.close()
         }
@@ -152,8 +152,8 @@ extension `File.Handle Tests`.Test.Unit {
 
             var handle = try File.Handle.open(filePath, mode: .read)
 
-            _ = try handle.read(count: 3)
-            let atEOF = try handle.read(count: 10)
+            _ = try handle.read(count: Cardinal(3))
+            let atEOF = try handle.read(count: Cardinal(10))
             #expect(atEOF.isEmpty)
             try handle.close()
         }
@@ -168,7 +168,7 @@ extension `File.Handle Tests`.Test.Unit {
 
             var handle = try File.Handle.open(filePath, mode: .read)
 
-            let readData = try handle.read(count: 100)
+            let readData = try handle.read(count: Cardinal(100))
             #expect(readData == content)
             try handle.close()
         }
@@ -225,7 +225,7 @@ extension `File.Handle Tests`.Test.Unit {
             let newPos = try handle.seek(to: 5, from: .start)
             #expect(newPos == 5)
 
-            let readData = try handle.read(count: 3)
+            let readData = try handle.read(count: Cardinal(3))
             #expect(readData == ([6, 7, 8] as [UInt8]).map(Byte.init(bitPattern:)))
             try handle.close()
         }
@@ -240,11 +240,11 @@ extension `File.Handle Tests`.Test.Unit {
 
             var handle = try File.Handle.open(filePath, mode: .read)
 
-            _ = try handle.read(count: 3)
+            _ = try handle.read(count: Cardinal(3))
             let newPos = try handle.seek(to: 2, from: .current)
             #expect(newPos == 5)
 
-            let readData = try handle.read(count: 1)
+            let readData = try handle.read(count: Cardinal(1))
             #expect(readData == ([6] as [UInt8]).map(Byte.init(bitPattern:)))
             try handle.close()
         }
@@ -262,7 +262,7 @@ extension `File.Handle Tests`.Test.Unit {
             let newPos = try handle.seek(to: -3, from: .end)
             #expect(newPos == 7)
 
-            let readData = try handle.read(count: 3)
+            let readData = try handle.read(count: Cardinal(3))
             #expect(readData == ([8, 9, 10] as [UInt8]).map(Byte.init(bitPattern:)))
             try handle.close()
         }
@@ -279,7 +279,7 @@ extension `File.Handle Tests`.Test.Unit {
 
             let pos1 = try handle.seek(to: 0, from: .current)
             #expect(pos1 == 0)
-            _ = try handle.read(count: 3)
+            _ = try handle.read(count: Cardinal(3))
             let pos2 = try handle.seek(to: 0, from: .current)
             #expect(pos2 == 3)
             try handle.close()
@@ -415,7 +415,7 @@ extension `File.Handle Tests`.Test.Unit {
 
             let data = [Byte](repeating: Byte(bitPattern: 0xAB), count: 10_000)
             try data.withUnsafeBytes { buffer in
-                unsafe try handle.pwriteAll(buffer, at: 0)
+                unsafe try handle.pwrite(all: buffer, at: 0)
             }
 
             try handle.close()
@@ -440,7 +440,7 @@ extension `File.Handle Tests`.Test.Unit {
 
             let data: [Byte] = ([1, 2, 3, 4, 5] as [UInt8]).map(Byte.init(bitPattern:))
             try data.withUnsafeBytes { buffer in
-                unsafe try handle.pwriteAll(buffer, at: 50)
+                unsafe try handle.pwrite(all: buffer, at: 50)
             }
 
             try handle.close()

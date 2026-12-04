@@ -58,7 +58,7 @@ extension File.System.Move {
                 throw .copy(error)
             }
             do throws(File.System.Delete.Error) {
-                try File.System.Delete.delete(at: source, recursive: true)
+                try File.System.Delete.delete(at: source, contents: true ? .deleted : .kept)
             } catch {
                 throw .cleanup(cleanupError(error))
             }
@@ -126,7 +126,7 @@ extension File.System.Move {
             try move(from: source, to: destination)
             return destination
         }
-        var number = 1
+        var number: Cardinal = .one
         while true {
             let candidate = folder / name.numbered(number)
             guard candidate != source else { return candidate }
@@ -134,7 +134,7 @@ extension File.System.Move {
                 try move(from: source, to: candidate)
                 return candidate
             } catch  where error.isDestinationExists {
-                number += 1
+                number = number + .one
             }
         }
     }

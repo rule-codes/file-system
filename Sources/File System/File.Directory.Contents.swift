@@ -175,8 +175,8 @@ extension File.Directory.Contents {
     public static func names(
         at directory: File.Directory
     ) throws(Self.Error) -> [File.Name] {
-        let (iterator, handle) = try makeIterator(at: directory)
-        defer { closeIterator(handle) }
+        let (iterator, handle) = try iterator(at: directory)
+        defer { close(handle) }
 
         var names: [File.Name] = []
         var iter = iterator
@@ -184,7 +184,7 @@ extension File.Directory.Contents {
             names.append(name)
         }
 
-        if let error = iteratorError(for: iter, directory: directory) {
+        if let error = error(for: iter, directory: directory) {
             throw error
         }
 

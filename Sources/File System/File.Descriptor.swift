@@ -16,6 +16,13 @@ extension File {
 
 extension File.Descriptor {
 
+    /// The kernel's descriptor this file descriptor holds.
+    @inlinable
+    public var kernel: Kernel.Descriptor {
+        _read { yield _descriptor }
+    }
+
+    @available(*, deprecated, renamed: "kernel")
     @inlinable
     public var kernelDescriptor: Kernel.Descriptor {
         _read { yield _descriptor }
@@ -23,8 +30,13 @@ extension File.Descriptor {
 
     #if os(Windows)
 
-        public var rawHandle: Kernel.Descriptor.RawValue {
+        public var rawValue: Kernel.Descriptor.RawValue {
             _descriptor._rawValue
+        }
+
+        @available(*, deprecated, renamed: "rawValue")
+        public var rawHandle: Kernel.Descriptor.RawValue {
+            rawValue
         }
     #else
 

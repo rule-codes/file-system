@@ -33,7 +33,7 @@ extension File.Temporary {
         let dirPath = base.path / dirName
 
         try File.System.Create.Directory.create(at: dirPath)
-        defer { try? File.System.Delete.delete(at: dirPath, recursive: true) }
+        defer { try? File.System.Delete.delete(at: dirPath, contents: true ? .deleted : .kept) }
 
         let fileName = try File.Path.Component("\(prefix)-\(File.Directory.Temporary.randomID()).\(ext)" as Swift.String)
         let filePath = dirPath / fileName
@@ -50,7 +50,7 @@ extension File.Temporary {
         let dirPath = base.path / dirName
 
         try File.System.Create.Directory.create(at: dirPath)
-        defer { try? File.System.Delete.delete(at: dirPath, recursive: true) }
+        defer { try? File.System.Delete.delete(at: dirPath, contents: true ? .deleted : .kept) }
 
         let fileName = try File.Path.Component("\(prefix)-\(File.Directory.Temporary.randomID()).\(ext)" as Swift.String)
         let filePath = dirPath / fileName

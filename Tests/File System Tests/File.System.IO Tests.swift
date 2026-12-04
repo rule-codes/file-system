@@ -90,7 +90,7 @@
 
                 let payload: [Byte] = ([0xDE, 0xAD, 0xBE, 0xEF] as [UInt8]).map(Byte.init(bitPattern:))
                 let written = try await io.write(to: fd, from: payload.span)
-                #expect(written == payload.count)
+                #expect(Int(clamping: written) == payload.count)
 
                 let stats = try await io.stat(path)
                 #expect(stats.size.underlying == UInt64(payload.count))

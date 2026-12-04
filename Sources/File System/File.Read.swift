@@ -36,8 +36,9 @@ extension File.Read {
         try File.System.Read.Range.bytes(at: path, from: offset, count: count)
     }
 
+    /// The bytes of the file, or `nil` when nothing is at its path.
     @inlinable
-    public func ifExists() throws(File.System.Read.Full.Error) -> [Byte]? {
+    public func existing() throws(File.System.Read.Full.Error) -> [Byte]? {
         do throws(File.System.Read.Full.Error) {
             return try File.System.Read.Full.bytes(at: path)
         } catch {
@@ -46,6 +47,12 @@ extension File.Read {
             }
             throw error
         }
+    }
+
+    @available(*, deprecated, renamed: "existing()")
+    @inlinable
+    public func ifExists() throws(File.System.Read.Full.Error) -> [Byte]? {
+        try existing()
     }
 }
 

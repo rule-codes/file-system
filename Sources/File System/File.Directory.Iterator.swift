@@ -90,7 +90,7 @@ extension File.Directory.Iterator {
                 name: name,
                 parent: _basePath,
                 type: .other
-            ).pathIfValid
+            ).validPath
         else {
             return .other
         }

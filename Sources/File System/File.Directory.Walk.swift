@@ -47,15 +47,15 @@ extension File.Directory.Walk {
         body: (File.Directory.Entry) throws(E) -> File.Directory.Walk.Control
     ) throws(Either<File.Directory.Walk.Error, E>) {
         var bodyError: E?
-        var visited: Set<InodeKey> = []
+        var visited: Set<Identity> = []
         var stopped = false
         do throws(File.Directory.Walk.Error) {
             try Self.walkCallback(
                 at: File.Directory(path),
-                options: options,
-                depth: 0,
+                depth: .zero,
                 visited: &visited,
                 stopped: &stopped,
+                options: options,
                 body: { entry in
                     do throws(E) {
                         return try body(entry)
@@ -79,7 +79,7 @@ extension File.Directory.Walk {
     ) throws(File.Directory.Walk.Error) {
         do throws(Either<File.Directory.Walk.Error, Never>) {
             try iterate(options: options) { entry in
-                guard entry.type == .file, let path = entry.pathIfValid else {
+                guard entry.type == .file, let path = entry.validPath else {
                     return .continue
                 }
                 return body(File(path))
@@ -96,7 +96,7 @@ extension File.Directory.Walk {
     ) throws(File.Directory.Walk.Error) {
         do throws(Either<File.Directory.Walk.Error, Never>) {
             try iterate(options: options) { entry in
-                guard entry.type == .directory, let path = entry.pathIfValid else {
+                guard entry.type == .directory, let path = entry.validPath else {
                     return .continue
                 }
                 return body(File.Directory(path))
@@ -112,10 +112,10 @@ extension File.Directory.Walk {
     @usableFromInline
     internal static func walkCallback(
         at directory: File.Directory,
-        options: Options,
-        depth: Int,
-        visited: inout Set<InodeKey>,
+        depth: Cardinal,
+        visited: inout Set<Identity>,
         stopped: inout Bool,
+        options: Options,
         body: (File.Directory.Entry) -> File.Directory.Walk.Control
     ) throws(File.Directory.Walk.Error) {
 
@@ -128,7 +128,7 @@ extension File.Directory.Walk {
         }
 
         if options.followSymlinks {
-            if let key = getInodeKey(at: directory.path) {
+            if let key = identity(at: directory.path) {
                 let (inserted, _) = visited.insert(key)
                 if !inserted {
                     return
@@ -145,7 +145,7 @@ extension File.Directory.Walk {
                     return .continue
                 }
 
-                if let entryPath = entry.pathIfValid {
+                if let entryPath = entry.validPath {
 
                     switch body(entry) {
                     case .continue:
@@ -164,10 +164,10 @@ extension File.Directory.Walk {
                         do throws(File.Directory.Walk.Error) {
                             try walkCallback(
                                 at: subdir,
-                                options: options,
-                                depth: depth + 1,
+                                depth: depth + .one,
                                 visited: &visited,
                                 stopped: &stopped,
+                                options: options,
                                 body: body
                             )
                         } catch {
@@ -191,10 +191,10 @@ extension File.Directory.Walk {
                             do throws(File.Directory.Walk.Error) {
                                 try walkCallback(
                                     at: subdir,
-                                    options: options,
-                                    depth: depth + 1,
+                                    depth: depth + .one,
                                     visited: &visited,
                                     stopped: &stopped,
+                                    options: options,
                                     body: body
                                 )
                             } catch {
@@ -263,13 +263,13 @@ extension File.Directory.Walk {
 extension File.Directory.Walk {
 
     @usableFromInline
-    internal static func getInodeKey(at path: File.Path) -> InodeKey? {
+    internal static func identity(at path: File.Path) -> Identity? {
         let info: File.System.Metadata.Info
         do throws(Kernel.File.Stats.Error) {
             info = try File.System.Stat.info(at: path)
         } catch {
             return nil
         }
-        return InodeKey(device: info.device, inode: info.inode)
+        return Identity(device: info.device, inode: info.inode)
     }
 }

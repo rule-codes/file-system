@@ -1,3 +1,5 @@
+public import Kernel
+
 extension File.Directory.Walk.Undecodable {
 
     public struct Context: Sendable {
@@ -8,18 +10,36 @@ extension File.Directory.Walk.Undecodable {
 
         public let type: File.Directory.Entry.Kind
 
-        public let depth: Int
+        public let depth: Cardinal
 
         public init(
             parent: File.Path,
             name: File.Name,
             type: File.Directory.Entry.Kind,
-            depth: Int
+            depth: Cardinal
         ) {
             self.parent = parent
             self.name = name
             self.type = type
             self.depth = depth
         }
+    }
+}
+
+extension File.Directory.Walk.Undecodable.Context {
+
+    @available(
+        *,
+        deprecated,
+        message: "rewrite: .init(parent: $0, name: $1, type: $2, depth: Cardinal(UInt(clamping: $3)))"
+    )
+    @_disfavoredOverload
+    public init(
+        parent: File.Path,
+        name: File.Name,
+        type: File.Directory.Entry.Kind,
+        depth: Int
+    ) {
+        self.init(parent: parent, name: name, type: type, depth: Cardinal(UInt(clamping: depth)))
     }
 }

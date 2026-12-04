@@ -105,7 +105,7 @@ extension File.System.Write.Append {
                 path: path.view,
                 mode: .write,
                 options: [.create, .append],
-                permissions: Kernel.File.Permissions(rawValue: options.permissions?.rawValue ?? 0o644)
+                permissions: (options.permissions ?? File.System.Metadata.Permissions.default.file).kernel
             )
         } catch {
             throw .open(error)
@@ -124,10 +124,7 @@ extension File.System.Write.Append {
     ) throws(Self.Error) {
         var totalWritten = 0
         while totalWritten < buffer.count {
-            let slice = unsafe UnsafeRawBufferPointer(
-                start: buffer.baseAddress?.advanced(by: totalWritten),
-                count: buffer.count - totalWritten
-            )
+            let slice = unsafe UnsafeRawBufferPointer(rebasing: buffer[totalWritten...])
             let written: Int
             do throws(Kernel.IO.Write.Error) {
                 written = try unsafe Kernel.IO.Write.write(descriptor, from: slice)

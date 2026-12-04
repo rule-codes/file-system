@@ -59,10 +59,7 @@ extension `File.System.Copy.Recursive Tests` {
                 let dirA = sourcePath / "a"
                 let dirB = dirA / "b"
 
-                try File.System.Create.Directory.create(
-                    at: dirB,
-                    createIntermediates: true
-                )
+                try File.System.Create.Directory.create(at: dirB, intermediates: true ? .created : .required)
 
                 let filePath = dirB / "c.txt"
                 let fileBytes = ([10, 20, 30] as [UInt8]).map(Byte.init(bitPattern:))
@@ -260,10 +257,7 @@ extension `File.System.Copy.Recursive Tests` {
                     currentPath = currentPath.appending(component)
                 }
 
-                try File.System.Create.Directory.create(
-                    at: currentPath,
-                    createIntermediates: true
-                )
+                try File.System.Create.Directory.create(at: currentPath, intermediates: true ? .created : .required)
                 let currentBytes = ([42] as [UInt8]).map(Byte.init(bitPattern:))
                 try File.System.Write.Atomic.write(currentBytes.span, to: currentPath / "file.txt")
 

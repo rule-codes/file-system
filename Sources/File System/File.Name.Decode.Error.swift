@@ -21,6 +21,6 @@ extension File.Name.Decode.Error: CustomStringConvertible {
 extension File.Name.Decode.Error {
 
     public var debugRawBytes: Swift.String {
-        name.rawBytes.platformNativeHex(uppercase: true)
+        name.units.platformNativeHex(uppercase: true)
     }
 }

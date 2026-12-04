@@ -44,7 +44,7 @@ extension `File.Directory.Walk.Undecodable Tests` {
         func `Context type is accessible through Undecodable namespace`() {
 
             let parent: File.Path = "/tmp"
-            let name = File.Name(rawBytes: [0x80])
+            let name = File.Name(units: [0x80])
             let context = File.Directory.Walk.Undecodable.Context(
                 parent: parent,
                 name: name,

@@ -20,23 +20,23 @@ extension `File.System.Metadata.Permissions Tests`.Test.Unit {
 
     @Test
     func `Owner permission values`() {
-        #expect(File.System.Metadata.Permissions.ownerRead.rawValue == 0o400)
-        #expect(File.System.Metadata.Permissions.ownerWrite.rawValue == 0o200)
-        #expect(File.System.Metadata.Permissions.ownerExecute.rawValue == 0o100)
+        #expect(File.System.Metadata.Permissions.owner.read.rawValue == 0o400)
+        #expect(File.System.Metadata.Permissions.owner.write.rawValue == 0o200)
+        #expect(File.System.Metadata.Permissions.owner.execute.rawValue == 0o100)
     }
 
     @Test
     func `Group permission values`() {
-        #expect(File.System.Metadata.Permissions.groupRead.rawValue == 0o040)
-        #expect(File.System.Metadata.Permissions.groupWrite.rawValue == 0o020)
-        #expect(File.System.Metadata.Permissions.groupExecute.rawValue == 0o010)
+        #expect(File.System.Metadata.Permissions.group.read.rawValue == 0o040)
+        #expect(File.System.Metadata.Permissions.group.write.rawValue == 0o020)
+        #expect(File.System.Metadata.Permissions.group.execute.rawValue == 0o010)
     }
 
     @Test
     func `Other permission values`() {
-        #expect(File.System.Metadata.Permissions.otherRead.rawValue == 0o004)
-        #expect(File.System.Metadata.Permissions.otherWrite.rawValue == 0o002)
-        #expect(File.System.Metadata.Permissions.otherExecute.rawValue == 0o001)
+        #expect(File.System.Metadata.Permissions.other.read.rawValue == 0o004)
+        #expect(File.System.Metadata.Permissions.other.write.rawValue == 0o002)
+        #expect(File.System.Metadata.Permissions.other.execute.rawValue == 0o001)
     }
 
     @Test
@@ -48,44 +48,44 @@ extension `File.System.Metadata.Permissions Tests`.Test.Unit {
 
     @Test
     func `Combined permission values`() {
-        let ownerAll = File.System.Metadata.Permissions.ownerAll
-        #expect(ownerAll.contains(.ownerRead))
-        #expect(ownerAll.contains(.ownerWrite))
-        #expect(ownerAll.contains(.ownerExecute))
+        let ownerAll = File.System.Metadata.Permissions.owner.all
+        #expect(ownerAll.contains(.owner.read))
+        #expect(ownerAll.contains(.owner.write))
+        #expect(ownerAll.contains(.owner.execute))
 
-        let groupAll = File.System.Metadata.Permissions.groupAll
-        #expect(groupAll.contains(.groupRead))
-        #expect(groupAll.contains(.groupWrite))
-        #expect(groupAll.contains(.groupExecute))
+        let groupAll = File.System.Metadata.Permissions.group.all
+        #expect(groupAll.contains(.group.read))
+        #expect(groupAll.contains(.group.write))
+        #expect(groupAll.contains(.group.execute))
 
-        let otherAll = File.System.Metadata.Permissions.otherAll
-        #expect(otherAll.contains(.otherRead))
-        #expect(otherAll.contains(.otherWrite))
-        #expect(otherAll.contains(.otherExecute))
+        let otherAll = File.System.Metadata.Permissions.other.all
+        #expect(otherAll.contains(.other.read))
+        #expect(otherAll.contains(.other.write))
+        #expect(otherAll.contains(.other.execute))
     }
 
     @Test
     func `Default file permissions (644)`() {
-        let defaultFile = File.System.Metadata.Permissions.defaultFile
-        #expect(defaultFile.contains(.ownerRead))
-        #expect(defaultFile.contains(.ownerWrite))
-        #expect(!defaultFile.contains(.ownerExecute))
-        #expect(defaultFile.contains(.groupRead))
-        #expect(!defaultFile.contains(.groupWrite))
-        #expect(defaultFile.contains(.otherRead))
-        #expect(!defaultFile.contains(.otherWrite))
+        let defaultFile = File.System.Metadata.Permissions.default.file
+        #expect(defaultFile.contains(.owner.read))
+        #expect(defaultFile.contains(.owner.write))
+        #expect(!defaultFile.contains(.owner.execute))
+        #expect(defaultFile.contains(.group.read))
+        #expect(!defaultFile.contains(.group.write))
+        #expect(defaultFile.contains(.other.read))
+        #expect(!defaultFile.contains(.other.write))
     }
 
     @Test
     func `Default directory permissions (755)`() {
-        let defaultDir = File.System.Metadata.Permissions.defaultDirectory
-        #expect(defaultDir.contains(.ownerRead))
-        #expect(defaultDir.contains(.ownerWrite))
-        #expect(defaultDir.contains(.ownerExecute))
-        #expect(defaultDir.contains(.groupRead))
-        #expect(defaultDir.contains(.groupExecute))
-        #expect(defaultDir.contains(.otherRead))
-        #expect(defaultDir.contains(.otherExecute))
+        let defaultDir = File.System.Metadata.Permissions.default.directory
+        #expect(defaultDir.contains(.owner.read))
+        #expect(defaultDir.contains(.owner.write))
+        #expect(defaultDir.contains(.owner.execute))
+        #expect(defaultDir.contains(.group.read))
+        #expect(defaultDir.contains(.group.execute))
+        #expect(defaultDir.contains(.other.read))
+        #expect(defaultDir.contains(.other.execute))
     }
 
     @Test
@@ -109,17 +109,17 @@ extension `File.System.Metadata.Permissions Tests`.Test.Unit {
                 try File.System.Write.Atomic.write([], to: filePath)
 
                 let newPerms: File.System.Metadata.Permissions = [
-                    .ownerRead, .ownerWrite, .groupRead,
+                    .owner.read, .owner.write, .group.read,
                 ]
 
                 try File.System.Metadata.Permissions.set(newPerms, at: filePath)
 
                 let readBack = try File.System.Metadata.Permissions(at: filePath)
-                #expect(readBack.contains(.ownerRead))
-                #expect(readBack.contains(.ownerWrite))
-                #expect(readBack.contains(.groupRead))
-                #expect(!readBack.contains(.groupWrite))
-                #expect(!readBack.contains(.otherRead))
+                #expect(readBack.contains(.owner.read))
+                #expect(readBack.contains(.owner.write))
+                #expect(readBack.contains(.group.read))
+                #expect(!readBack.contains(.group.write))
+                #expect(!readBack.contains(.other.read))
             }
         }
 
@@ -130,21 +130,21 @@ extension `File.System.Metadata.Permissions Tests`.Test.Unit {
                 try File.System.Write.Atomic.write([], to: filePath)
 
                 let testPerms: File.System.Metadata.Permissions = [
-                    .ownerRead, .ownerWrite, .ownerExecute,
-                    .groupRead,
-                    .otherRead,
+                    .owner.read, .owner.write, .owner.execute,
+                    .group.read,
+                    .other.read,
                 ]
 
                 try File.System.Metadata.Permissions.set(testPerms, at: filePath)
                 let readBack = try File.System.Metadata.Permissions(at: filePath)
 
-                #expect(readBack.contains(.ownerRead))
-                #expect(readBack.contains(.ownerWrite))
-                #expect(readBack.contains(.ownerExecute))
-                #expect(readBack.contains(.groupRead))
-                #expect(!readBack.contains(.groupWrite))
-                #expect(readBack.contains(.otherRead))
-                #expect(!readBack.contains(.otherWrite))
+                #expect(readBack.contains(.owner.read))
+                #expect(readBack.contains(.owner.write))
+                #expect(readBack.contains(.owner.execute))
+                #expect(readBack.contains(.group.read))
+                #expect(!readBack.contains(.group.write))
+                #expect(readBack.contains(.other.read))
+                #expect(!readBack.contains(.other.write))
             }
         }
 
@@ -168,7 +168,7 @@ extension `File.System.Metadata.Permissions Tests`.Test.Unit {
                 let nonExistent = try dir.path.appending("non-existent-\(Int.random(in: (0..<Int.max))).tmp")
 
                 do throws(File.System.Metadata.Permissions.Error) {
-                    try File.System.Metadata.Permissions.set(.defaultFile, at: nonExistent)
+                    try File.System.Metadata.Permissions.set(.default.file, at: nonExistent)
                     Issue.record("Expected error for non-existent file")
                 } catch {
                     #expect(error.isNotFound)
@@ -200,29 +200,29 @@ extension `File.System.Metadata.Permissions Tests`.Test.Unit {
 
     @Test
     func `Permissions OptionSet union`() {
-        let perms1: File.System.Metadata.Permissions = [.ownerRead]
-        let perms2: File.System.Metadata.Permissions = [.ownerWrite]
+        let perms1: File.System.Metadata.Permissions = [.owner.read]
+        let perms2: File.System.Metadata.Permissions = [.owner.write]
         let union = perms1.union(perms2)
 
-        #expect(union.contains(.ownerRead))
-        #expect(union.contains(.ownerWrite))
+        #expect(union.contains(.owner.read))
+        #expect(union.contains(.owner.write))
     }
 
     @Test
     func `Permissions OptionSet intersection`() {
-        let perms1: File.System.Metadata.Permissions = [.ownerRead, .ownerWrite]
-        let perms2: File.System.Metadata.Permissions = [.ownerWrite, .ownerExecute]
+        let perms1: File.System.Metadata.Permissions = [.owner.read, .owner.write]
+        let perms2: File.System.Metadata.Permissions = [.owner.write, .owner.execute]
         let intersection = perms1.intersection(perms2)
 
-        #expect(!intersection.contains(.ownerRead))
-        #expect(intersection.contains(.ownerWrite))
-        #expect(!intersection.contains(.ownerExecute))
+        #expect(!intersection.contains(.owner.read))
+        #expect(intersection.contains(.owner.write))
+        #expect(!intersection.contains(.owner.execute))
     }
 
     @Test
     func `Permissions isEmpty`() {
         let empty: File.System.Metadata.Permissions = []
-        let notEmpty: File.System.Metadata.Permissions = [.ownerRead]
+        let notEmpty: File.System.Metadata.Permissions = [.owner.read]
 
         #expect(empty.isEmpty)
         #expect(!notEmpty.isEmpty)
@@ -231,28 +231,28 @@ extension `File.System.Metadata.Permissions Tests`.Test.Unit {
     @Test
     func `Executable permissions (755)`() {
         let executable = File.System.Metadata.Permissions.executable
-        #expect(executable.contains(.ownerRead))
-        #expect(executable.contains(.ownerWrite))
-        #expect(executable.contains(.ownerExecute))
-        #expect(executable.contains(.groupRead))
-        #expect(executable.contains(.groupExecute))
-        #expect(executable.contains(.otherRead))
-        #expect(executable.contains(.otherExecute))
-        #expect(!executable.contains(.groupWrite))
-        #expect(!executable.contains(.otherWrite))
+        #expect(executable.contains(.owner.read))
+        #expect(executable.contains(.owner.write))
+        #expect(executable.contains(.owner.execute))
+        #expect(executable.contains(.group.read))
+        #expect(executable.contains(.group.execute))
+        #expect(executable.contains(.other.read))
+        #expect(executable.contains(.other.execute))
+        #expect(!executable.contains(.group.write))
+        #expect(!executable.contains(.other.write))
     }
 
     @Test
     func `Binary.Serializable - serialize produces correct bytes`() {
         var buffer: [Byte] = []
-        File.System.Metadata.Permissions.serialize(.ownerRead, into: &buffer)
+        File.System.Metadata.Permissions.serialize(.owner.read, into: &buffer)
 
         #expect(buffer.count == 2)
     }
 
     @Test
     func `Permissions is Sendable`() async {
-        let perms: File.System.Metadata.Permissions = [.ownerRead, .ownerWrite]
+        let perms: File.System.Metadata.Permissions = [.owner.read, .owner.write]
 
         let result = await Task {
             perms
@@ -274,25 +274,25 @@ extension `File.System.Metadata.Permissions Tests`.Test.Unit {
 
     @Test
     func `setuid with executable`() {
-        let perms: File.System.Metadata.Permissions = [.setuid, .ownerExecute]
+        let perms: File.System.Metadata.Permissions = [.setuid, .owner.execute]
         #expect(perms.contains(.setuid))
-        #expect(perms.contains(.ownerExecute))
+        #expect(perms.contains(.owner.execute))
         #expect(perms.rawValue == 0o4100)
     }
 
     @Test
     func `setgid with group execute`() {
-        let perms: File.System.Metadata.Permissions = [.setgid, .groupExecute]
+        let perms: File.System.Metadata.Permissions = [.setgid, .group.execute]
         #expect(perms.contains(.setgid))
-        #expect(perms.contains(.groupExecute))
+        #expect(perms.contains(.group.execute))
         #expect(perms.rawValue == 0o2010)
     }
 
     @Test
     func `sticky bit with other execute`() {
-        let perms: File.System.Metadata.Permissions = [.sticky, .otherExecute]
+        let perms: File.System.Metadata.Permissions = [.sticky, .other.execute]
         #expect(perms.contains(.sticky))
-        #expect(perms.contains(.otherExecute))
+        #expect(perms.contains(.other.execute))
         #expect(perms.rawValue == 0o1001)
     }
 
@@ -305,56 +305,56 @@ extension `File.System.Metadata.Permissions Tests`.Test.Unit {
     @Test
     func `common permission patterns`() {
 
-        let all: File.System.Metadata.Permissions = [.ownerAll, .groupAll, .otherAll]
+        let all: File.System.Metadata.Permissions = [.owner.all, .group.all, .other.all]
         #expect(all.rawValue == 0o777)
 
         let file: File.System.Metadata.Permissions = [
-            .ownerRead, .ownerWrite, .groupRead, .otherRead,
+            .owner.read, .owner.write, .group.read, .other.read,
         ]
         #expect(file.rawValue == 0o644)
 
         let dir: File.System.Metadata.Permissions = [
-            .ownerAll, .groupRead, .groupExecute, .otherRead, .otherExecute,
+            .owner.all, .group.read, .group.execute, .other.read, .other.execute,
         ]
         #expect(dir.rawValue == 0o755)
 
-        let privateFile: File.System.Metadata.Permissions = [.ownerRead, .ownerWrite]
+        let privateFile: File.System.Metadata.Permissions = [.owner.read, .owner.write]
         #expect(privateFile.rawValue == 0o600)
 
-        let privateDir: File.System.Metadata.Permissions = [.ownerAll]
+        let privateDir: File.System.Metadata.Permissions = [.owner.all]
         #expect(privateDir.rawValue == 0o700)
     }
 
     @Test
     func `rawValue init and access`() {
         let perms = File.System.Metadata.Permissions(rawValue: 0o755)
-        #expect(perms.contains(.ownerRead))
-        #expect(perms.contains(.ownerWrite))
-        #expect(perms.contains(.ownerExecute))
-        #expect(perms.contains(.groupRead))
-        #expect(perms.contains(.groupExecute))
-        #expect(perms.contains(.otherRead))
-        #expect(perms.contains(.otherExecute))
+        #expect(perms.contains(.owner.read))
+        #expect(perms.contains(.owner.write))
+        #expect(perms.contains(.owner.execute))
+        #expect(perms.contains(.group.read))
+        #expect(perms.contains(.group.execute))
+        #expect(perms.contains(.other.read))
+        #expect(perms.contains(.other.execute))
     }
 
     @Test
     func `symmetric difference`() {
-        let perms1: File.System.Metadata.Permissions = [.ownerRead, .ownerWrite]
-        let perms2: File.System.Metadata.Permissions = [.ownerWrite, .ownerExecute]
+        let perms1: File.System.Metadata.Permissions = [.owner.read, .owner.write]
+        let perms2: File.System.Metadata.Permissions = [.owner.write, .owner.execute]
         let diff = perms1.symmetricDifference(perms2)
 
-        #expect(diff.contains(.ownerRead))
-        #expect(!diff.contains(.ownerWrite))
-        #expect(diff.contains(.ownerExecute))
+        #expect(diff.contains(.owner.read))
+        #expect(!diff.contains(.owner.write))
+        #expect(diff.contains(.owner.execute))
     }
 
     @Test
     func `insert and remove`() {
-        var perms: File.System.Metadata.Permissions = [.ownerRead]
-        perms.insert(.ownerWrite)
-        #expect(perms.contains(.ownerWrite))
+        var perms: File.System.Metadata.Permissions = [.owner.read]
+        perms.insert(.owner.write)
+        #expect(perms.contains(.owner.write))
 
-        perms.remove(.ownerRead)
-        #expect(!perms.contains(.ownerRead))
+        perms.remove(.owner.read)
+        #expect(!perms.contains(.owner.read))
     }
 }

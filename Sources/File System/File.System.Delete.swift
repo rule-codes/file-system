@@ -9,7 +9,7 @@ extension File.System.Delete {
 
     public static func delete(
         at path: borrowing File.Path,
-        recursive: Bool = false
+        contents: Contents = .kept
     ) throws(Error) {
 
         let stats: Kernel.File.Stats
@@ -28,7 +28,7 @@ extension File.System.Delete {
         let isDirectory = stats.type == .directory
 
         if isDirectory {
-            if recursive {
+            if contents == .deleted {
                 try deleteRecursive(at: path)
             } else {
 
@@ -130,5 +130,16 @@ extension File.System.Delete {
         }
 
         try rmdir(at: path)
+    }
+}
+
+extension File.System.Delete {
+
+    @available(*, deprecated, message: "rewrite: delete(at: $0, contents: $1 ? .deleted : .kept)")
+    public static func delete(
+        at path: borrowing File.Path,
+        recursive: Bool
+    ) throws(Error) {
+        try delete(at: path, contents: recursive ? .deleted : .kept)
     }
 }

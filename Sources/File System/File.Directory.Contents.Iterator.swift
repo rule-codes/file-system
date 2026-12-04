@@ -38,9 +38,10 @@ extension File.Directory.Contents.Iterator {
 
 extension File.Directory.Contents {
 
-    public static func makeIterator(
+    /// An iterator over the names in `directory`, and the handle that closes its stream.
+    public static func iterator(
         at directory: File.Directory
-    ) throws(Self.Error) -> (iterator: Iterator, handle: IteratorHandle) {
+    ) throws(Self.Error) -> (iterator: Iterator, handle: Iterator.Handle) {
         let stream: Kernel.Directory.Stream
         do throws(Kernel.Directory.Error) {
             stream = try Kernel.Directory.open(at: directory.path.view)
@@ -48,15 +49,17 @@ extension File.Directory.Contents {
             throw mapKernelError(error, path: directory.path)
         }
 
-        let handle = IteratorHandle(stream: stream)
+        let handle = Iterator.Handle(stream: stream)
         return (Iterator(stream: stream), handle)
     }
 
-    public static func closeIterator(_ handle: IteratorHandle) {
+    /// Closes the stream of an iterator that ``iterator(at:)`` made.
+    public static func close(_ handle: Iterator.Handle) {
         handle.stream.close()
     }
 
-    public static func iteratorError(
+    /// The error that stopped `iterator`, or `nil` when it ended at the end of `directory`.
+    public static func error(
         for iterator: Iterator,
         directory: File.Directory
     ) -> File.Directory.Contents.Error? {
@@ -84,5 +87,28 @@ extension File.Directory.Contents {
         default:
             return .readFailed(errno: 0, message: "\(error)")
         }
+    }
+}
+
+extension File.Directory.Contents {
+
+    @available(*, deprecated, renamed: "iterator(at:)")
+    public static func makeIterator(
+        at directory: File.Directory
+    ) throws(Self.Error) -> (iterator: Iterator, handle: Iterator.Handle) {
+        try iterator(at: directory)
+    }
+
+    @available(*, deprecated, renamed: "close(_:)")
+    public static func closeIterator(_ handle: Iterator.Handle) {
+        close(handle)
+    }
+
+    @available(*, deprecated, renamed: "error(for:directory:)")
+    public static func iteratorError(
+        for iterator: Iterator,
+        directory: File.Directory
+    ) -> File.Directory.Contents.Error? {
+        error(for: iterator, directory: directory)
     }
 }

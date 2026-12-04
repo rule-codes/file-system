@@ -36,15 +36,16 @@ extension File.Handle {
         return File.Handle(descriptor: descriptor, mode: mode, path: copy path)
     }
 
+    /// Reads at most `count` bytes from the current position; fewer at the end of the file.
     @inlinable
-    public mutating func read(count: Int) throws(Kernel.IO.Read.Error) -> [Byte] {
-        guard count > 0 else { return [] }
+    public mutating func read(count: Cardinal) throws(Kernel.IO.Read.Error) -> [Byte] {
+        guard count > .zero else { return [] }
 
-        let rawBuffer = UnsafeMutableRawBufferPointer.allocate(byteCount: count, alignment: 1)
+        let rawBuffer = UnsafeMutableRawBufferPointer.allocate(byteCount: Int(clamping: count), alignment: 1)
         defer { unsafe rawBuffer.deallocate() }
 
         let bytesRead = try unsafe Kernel.IO.Read.read(
-            _descriptor.kernelDescriptor,
+            _descriptor.kernel,
             into: rawBuffer
         )
 
@@ -52,12 +53,35 @@ extension File.Handle {
             .map(Byte.init(bitPattern:))
     }
 
+    /// Reads into `buffer` from the current position, and returns how many bytes it read.
+    @inlinable
+    public mutating func read(
+        into buffer: UnsafeMutableRawBufferPointer
+    ) throws(Kernel.IO.Read.Error) -> Cardinal {
+        guard unsafe !buffer.isEmpty else { return .zero }
+        let read = try unsafe Kernel.IO.Read.read(_descriptor.kernel, into: buffer)
+        return Cardinal(UInt(read))
+    }
+
+    @available(*, deprecated, message: "rewrite: read(count: Cardinal(UInt(clamping: $0)))")
+    @_disfavoredOverload
+    @inlinable
+    public mutating func read(count: Int) throws(Kernel.IO.Read.Error) -> [Byte] {
+        try read(count: Cardinal(UInt(clamping: count)))
+    }
+
+    @available(
+        *,
+        deprecated,
+        message: "read(into:) returns a Cardinal; where an Int is needed, convert it with Int(clamping:)"
+    )
+    @_disfavoredOverload
     @inlinable
     public mutating func read(
         into buffer: UnsafeMutableRawBufferPointer
     ) throws(Kernel.IO.Read.Error) -> Int {
-        guard unsafe !buffer.isEmpty else { return 0 }
-        return try unsafe Kernel.IO.Read.read(_descriptor.kernelDescriptor, into: buffer)
+        let read: Cardinal = try unsafe read(into: buffer)
+        return Int(clamping: read)
     }
 
     @inlinable
@@ -75,14 +99,11 @@ extension File.Handle {
     ) throws(File.Handle.Error) {
         var totalWritten = 0
         while totalWritten < buffer.count {
-            let remaining = unsafe UnsafeRawBufferPointer(
-                start: buffer.baseAddress?.advanced(by: totalWritten),
-                count: buffer.count - totalWritten
-            )
+            let remaining = unsafe UnsafeRawBufferPointer(rebasing: buffer[totalWritten...])
             let written: Int
             do throws(Kernel.IO.Write.Error) {
                 written = try unsafe Kernel.IO.Write.write(
-                    _descriptor.kernelDescriptor,
+                    _descriptor.kernel,
                     from: remaining
                 )
             } catch {
@@ -105,7 +126,7 @@ extension File.Handle {
 
         do throws(Kernel.IO.Write.Error) {
             return try unsafe Kernel.IO.Write.pwrite(
-                _descriptor.kernelDescriptor,
+                _descriptor.kernel,
                 from: buffer,
                 at: Kernel.File.Offset(offset)
             )
@@ -114,7 +135,7 @@ extension File.Handle {
             #if !os(Windows)
                 if case .platform(let p) = error, p.code == .ESPIPE, offset == 0 {
                     return try unsafe Kernel.IO.Write.write(
-                        _descriptor.kernelDescriptor,
+                        _descriptor.kernel,
                         from: buffer
                     )
                 }
@@ -124,8 +145,8 @@ extension File.Handle {
     }
 
     @usableFromInline
-    package mutating func pwriteAll(
-        _ buffer: UnsafeRawBufferPointer,
+    package mutating func pwrite(
+        all buffer: UnsafeRawBufferPointer,
         at offset: Int64
     ) throws(File.Handle.Error) {
         guard unsafe !buffer.isEmpty else { return }
@@ -134,10 +155,7 @@ extension File.Handle {
         var currentOffset = offset
 
         while totalWritten < buffer.count {
-            let remaining = unsafe UnsafeRawBufferPointer(
-                start: buffer.baseAddress?.advanced(by: totalWritten),
-                count: buffer.count - totalWritten
-            )
+            let remaining = unsafe UnsafeRawBufferPointer(rebasing: buffer[totalWritten...])
             let written: Int
             do throws(Kernel.IO.Write.Error) {
                 written = try unsafe pwrite(remaining, at: currentOffset)
@@ -160,7 +178,7 @@ extension File.Handle {
         from whence: Kernel.File.Seek.Whence = .start
     ) throws(Kernel.File.Seek.Error) -> Int64 {
         try Kernel.File.Seek.seek(
-            _descriptor.kernelDescriptor,
+            _descriptor.kernel,
             offset: offset,
             whence: whence
         )
@@ -168,7 +186,7 @@ extension File.Handle {
 
     @inlinable
     public mutating func sync() throws(Kernel.File.Flush.Error) {
-        try Kernel.File.Flush.flush(_descriptor.kernelDescriptor)
+        try Kernel.File.Flush.flush(_descriptor.kernel)
     }
 
     @inlinable

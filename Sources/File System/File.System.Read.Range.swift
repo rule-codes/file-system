@@ -33,10 +33,7 @@ extension File.System.Read.Range {
 
         var total = 0
         while total < count {
-            guard let base = buffer.baseAddress else {
-                preconditionFailure("an allocated buffer has a base address")
-            }
-            let slice = unsafe UnsafeMutableRawBufferPointer(start: base.advanced(by: total), count: count - total)
+            let slice = unsafe UnsafeMutableRawBufferPointer(rebasing: buffer[total...])
             do throws(Kernel.IO.Read.Error) {
                 let read = try unsafe Kernel.IO.Read.pread(
                     descriptor,

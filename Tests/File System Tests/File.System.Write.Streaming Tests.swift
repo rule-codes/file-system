@@ -356,7 +356,7 @@ extension `File.System.Write.Streaming Tests`.Test.Integration {
             try File.Directory.temporary { dir in
                 let filePath = dir.path / "kept.txt"
                 try File.System.Write.Streaming.write(byteChunks([1, 2, 3]), to: filePath)
-                let restricted: File.System.Metadata.Permissions = [.ownerRead, .ownerWrite]
+                let restricted: File.System.Metadata.Permissions = [.owner.read, .owner.write]
                 try File.System.Metadata.Permissions.set(restricted, at: filePath)
 
                 try File.System.Write.Streaming.write(byteChunks([4, 5, 6]), to: filePath)
@@ -371,11 +371,7 @@ extension `File.System.Write.Streaming Tests`.Test.Integration {
         try File.Directory.temporary { dir in
             let nested = dir.path / "subdir" / "file.txt"
 
-            try File.System.Write.Streaming.write(
-                byteChunks([1, 2, 3]),
-                to: nested,
-                createIntermediates: true
-            )
+            try File.System.Write.Streaming.write(byteChunks([1, 2, 3]), to: nested, intermediates: true ? .created : .required)
 
             let readData = try File.System.Read.Full.read(from: nested) {
                 $0.withUnsafeBytes { unsafe $0.map(Byte.init(bitPattern:)) }
@@ -385,11 +381,11 @@ extension `File.System.Write.Streaming Tests`.Test.Integration {
             let parentPath = dir.path / "subdir"
             let permissions = try File.System.Metadata.Permissions(at: parentPath)
             #expect(
-                permissions.contains(.ownerExecute),
+                permissions.contains(.owner.execute),
                 "Created directory must have owner execute bit for traversal"
             )
             #expect(
-                permissions.contains(.ownerRead),
+                permissions.contains(.owner.read),
                 "Created directory must have owner read bit for listing"
             )
         }
@@ -401,8 +397,8 @@ extension `File.System.Write.Streaming Tests`.Test.Integration {
             let first = dir.path / "newdir" / "first.txt"
             let second = dir.path / "newdir" / "second.txt"
 
-            try File.System.Write.Streaming.write(byteChunks([1]), to: first, createIntermediates: true)
-            try File.System.Write.Streaming.write(byteChunks([2]), to: second, createIntermediates: true)
+            try File.System.Write.Streaming.write(byteChunks([1]), to: first, intermediates: true ? .created : .required)
+            try File.System.Write.Streaming.write(byteChunks([2]), to: second, intermediates: true ? .created : .required)
 
             let firstData = try File.System.Read.Full.read(from: first) {
                 $0.withUnsafeBytes { unsafe $0.map(Byte.init(bitPattern:)) }
@@ -420,11 +416,7 @@ extension `File.System.Write.Streaming Tests`.Test.Integration {
         try File.Directory.temporary { dir in
             let nested = dir.path / "a" / "b" / "c" / "file.txt"
 
-            try File.System.Write.Streaming.write(
-                byteChunks([1, 2, 3]),
-                to: nested,
-                createIntermediates: true
-            )
+            try File.System.Write.Streaming.write(byteChunks([1, 2, 3]), to: nested, intermediates: true ? .created : .required)
 
             let readData = try File.System.Read.Full.read(from: nested) {
                 $0.withUnsafeBytes { unsafe $0.map(Byte.init(bitPattern:)) }
@@ -453,7 +445,7 @@ extension `File.System.Write.Streaming Tests`.Test.Integration {
             try File.System.Write.Streaming.write(byteChunks([1]), to: existingFile)
 
             let newFile = subdir / "new.txt"
-            try File.System.Write.Streaming.write(byteChunks([2]), to: newFile, createIntermediates: true)
+            try File.System.Write.Streaming.write(byteChunks([2]), to: newFile, intermediates: true ? .created : .required)
 
             let oldData = try File.System.Read.Full.read(from: existingFile) {
                 $0.withUnsafeBytes { unsafe $0.map(Byte.init(bitPattern:)) }
@@ -474,12 +466,7 @@ extension `File.System.Write.Streaming Tests`.Test.Integration {
                 commit: .atomic(.init(strategy: .noClobber))
             )
 
-            try File.System.Write.Streaming.write(
-                byteChunks([1, 2, 3]),
-                to: nested,
-                options: options,
-                createIntermediates: true
-            )
+            try File.System.Write.Streaming.write(byteChunks([1, 2, 3]), to: nested, intermediates: true ? .created : .required, options: options)
 
             let readData = try File.System.Read.Full.read(from: nested) {
                 $0.withUnsafeBytes { unsafe $0.map(Byte.init(bitPattern:)) }
@@ -503,12 +490,7 @@ extension `File.System.Write.Streaming Tests`.Test.Integration {
 
             for (options, name) in configurations {
                 let nested = dir.path / name / "file.txt"
-                try File.System.Write.Streaming.write(
-                    byteChunks([1]),
-                    to: nested,
-                    options: options,
-                    createIntermediates: true
-                )
+                try File.System.Write.Streaming.write(byteChunks([1]), to: nested, intermediates: true ? .created : .required, options: options)
 
                 let readData = try File.System.Read.Full.read(from: nested) {
                     $0.withUnsafeBytes { unsafe $0.map(Byte.init(bitPattern:)) }

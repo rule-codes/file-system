@@ -9,15 +9,12 @@ extension File.System.Create.Directory {
 
     public static func create(
         at path: borrowing File.Path,
-        options: Options = .init(),
-        createIntermediates: Bool = false
+        intermediates: File.System.Intermediates = .required,
+        options: Options = .init()
     ) throws(Self.Error) {
-        let permissions = Kernel.File.Permissions(
-            rawValue: options.permissions?.rawValue
-                ?? File.System.Metadata.Permissions.defaultDirectory.rawValue
-        )
+        let permissions = (options.permissions ?? File.System.Metadata.Permissions.default.directory).kernel
 
-        if createIntermediates {
+        if intermediates == .created {
             try Self.createIntermediates(at: path, permissions: permissions)
         } else {
             try mkdir(at: path, permissions: permissions)
@@ -75,5 +72,29 @@ extension File.System.Create.Directory {
             }
             throw .mkdir(error)
         }
+    }
+}
+
+extension File.System.Create.Directory {
+
+    @available(*, deprecated, message: "rewrite: create(at: $0, intermediates: $1 ? .created : .required)")
+    public static func create(
+        at path: borrowing File.Path,
+        createIntermediates: Bool
+    ) throws(Self.Error) {
+        try create(at: path, intermediates: createIntermediates ? .created : .required)
+    }
+
+    @available(
+        *,
+        deprecated,
+        message: "rewrite: create(at: $0, intermediates: $2 ? .created : .required, options: $1)"
+    )
+    public static func create(
+        at path: borrowing File.Path,
+        options: Options,
+        createIntermediates: Bool
+    ) throws(Self.Error) {
+        try create(at: path, intermediates: createIntermediates ? .created : .required, options: options)
     }
 }

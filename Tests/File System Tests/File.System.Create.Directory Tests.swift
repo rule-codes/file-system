@@ -57,7 +57,7 @@ extension `File.System.Create.Directory Tests`.Test.Unit {
     func `Create directory with createIntermediates`() throws {
         try File.Directory.temporary { dir in
             let nestedPath = dir.path / "a" / "b" / "c"
-            try File.System.Create.Directory.create(at: nestedPath, createIntermediates: true)
+            try File.System.Create.Directory.create(at: nestedPath, intermediates: true ? .created : .required)
 
             #expect(File.System.Stat.exists(at: nestedPath))
             #expect(File.System.Stat.exists(at: dir.path / "a"))
@@ -81,7 +81,7 @@ extension `File.System.Create.Directory Tests`.Test.Unit {
         try File.Directory.temporary { dir in
             let testDir = dir.path / "test-dir"
             let permissions: File.System.Metadata.Permissions = [
-                .ownerRead, .ownerWrite, .ownerExecute,
+                .owner.read, .owner.write, .owner.execute,
             ]
             let options = File.System.Create.Directory.Options(permissions: permissions)
             try File.System.Create.Directory.create(at: testDir, options: options)
@@ -99,7 +99,7 @@ extension `File.System.Create.Directory Tests`.Test.Unit {
 
     @Test
     func `Options custom values`() {
-        let permissions: File.System.Metadata.Permissions = [.ownerRead, .ownerWrite]
+        let permissions: File.System.Metadata.Permissions = [.owner.read, .owner.write]
         let options = File.System.Create.Directory.Options(
             permissions: permissions
         )
@@ -120,7 +120,7 @@ extension `File.System.Create.Directory Tests`.Test.Unit {
     func `Create directory with options variant`() throws {
         try File.Directory.temporary { dir in
             let nestedPath = dir.path / "nested" / "dir"
-            try File.System.Create.Directory.create(at: nestedPath, createIntermediates: true)
+            try File.System.Create.Directory.create(at: nestedPath, intermediates: true ? .created : .required)
 
             #expect(File.System.Stat.exists(at: nestedPath))
         }

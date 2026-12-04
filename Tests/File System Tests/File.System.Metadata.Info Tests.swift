@@ -22,20 +22,9 @@ extension `File.System.Metadata.Info Tests`.Test.Unit {
     func `Info initialization`() throws {
         let now = try Kernel.Time(secondsSinceUnixEpoch: 1_702_900_000, nanosecondFraction: 0)
         let ownership = File.System.Metadata.Ownership(uid: 501, gid: 20)
-        let permissions: File.System.Metadata.Permissions = .defaultFile
+        let permissions: File.System.Metadata.Permissions = .default.file
 
-        let info = File.System.Metadata.Info(
-            size: 1024,
-            permissions: permissions,
-            owner: ownership,
-            accessTime: now,
-            modificationTime: now,
-            changeTime: now,
-            type: .regular,
-            inode: 12345,
-            device: 1,
-            linkCount: 1
-        )
+        let info = File.System.Metadata.Info(size: 1024, permissions: permissions, owner: ownership, time: .init(access: now, modification: now, change: now), type: .regular, inode: 12345, device: 1, linkCount: 1)
 
         #expect(info.size == 1024)
         #expect(info.permissions == permissions)
@@ -104,31 +93,9 @@ extension `File.System.Metadata.Info Tests`.Test.Unit {
         let now = try Kernel.Time(secondsSinceUnixEpoch: 1_702_900_000, nanosecondFraction: 0)
         let ownership = File.System.Metadata.Ownership(uid: 0, gid: 0)
 
-        let smallFile = File.System.Metadata.Info(
-            size: 100,
-            permissions: .defaultFile,
-            owner: ownership,
-            accessTime: now,
-            modificationTime: now,
-            changeTime: now,
-            type: .regular,
-            inode: 1,
-            device: 1,
-            linkCount: 1
-        )
+        let smallFile = File.System.Metadata.Info(size: 100, permissions: .default.file, owner: ownership, time: .init(access: now, modification: now, change: now), type: .regular, inode: 1, device: 1, linkCount: 1)
 
-        let largeFile = File.System.Metadata.Info(
-            size: 1_000_000_000,
-            permissions: .defaultFile,
-            owner: ownership,
-            accessTime: now,
-            modificationTime: now,
-            changeTime: now,
-            type: .regular,
-            inode: 2,
-            device: 1,
-            linkCount: 1
-        )
+        let largeFile = File.System.Metadata.Info(size: 1_000_000_000, permissions: .default.file, owner: ownership, time: .init(access: now, modification: now, change: now), type: .regular, inode: 2, device: 1, linkCount: 1)
 
         #expect(smallFile.size == 100)
         #expect(largeFile.size == 1_000_000_000)
@@ -139,31 +106,9 @@ extension `File.System.Metadata.Info Tests`.Test.Unit {
         let now = try Kernel.Time(secondsSinceUnixEpoch: 1_702_900_000, nanosecondFraction: 0)
         let ownership = File.System.Metadata.Ownership(uid: 0, gid: 0)
 
-        let singleLink = File.System.Metadata.Info(
-            size: 100,
-            permissions: .defaultFile,
-            owner: ownership,
-            accessTime: now,
-            modificationTime: now,
-            changeTime: now,
-            type: .regular,
-            inode: 1,
-            device: 1,
-            linkCount: 1
-        )
+        let singleLink = File.System.Metadata.Info(size: 100, permissions: .default.file, owner: ownership, time: .init(access: now, modification: now, change: now), type: .regular, inode: 1, device: 1, linkCount: 1)
 
-        let multipleLinks = File.System.Metadata.Info(
-            size: 100,
-            permissions: .defaultFile,
-            owner: ownership,
-            accessTime: now,
-            modificationTime: now,
-            changeTime: now,
-            type: .regular,
-            inode: 1,
-            device: 1,
-            linkCount: 5
-        )
+        let multipleLinks = File.System.Metadata.Info(size: 100, permissions: .default.file, owner: ownership, time: .init(access: now, modification: now, change: now), type: .regular, inode: 1, device: 1, linkCount: 5)
 
         #expect(singleLink.linkCount == 1)
         #expect(multipleLinks.linkCount == 5)
@@ -174,31 +119,9 @@ extension `File.System.Metadata.Info Tests`.Test.Unit {
         let now = try Kernel.Time(secondsSinceUnixEpoch: 1_702_900_000, nanosecondFraction: 0)
         let ownership = File.System.Metadata.Ownership(uid: 0, gid: 0)
 
-        let file1 = File.System.Metadata.Info(
-            size: 100,
-            permissions: .defaultFile,
-            owner: ownership,
-            accessTime: now,
-            modificationTime: now,
-            changeTime: now,
-            type: .regular,
-            inode: 12345,
-            device: 1,
-            linkCount: 1
-        )
+        let file1 = File.System.Metadata.Info(size: 100, permissions: .default.file, owner: ownership, time: .init(access: now, modification: now, change: now), type: .regular, inode: 12345, device: 1, linkCount: 1)
 
-        let file2 = File.System.Metadata.Info(
-            size: 100,
-            permissions: .defaultFile,
-            owner: ownership,
-            accessTime: now,
-            modificationTime: now,
-            changeTime: now,
-            type: .regular,
-            inode: 67890,
-            device: 1,
-            linkCount: 1
-        )
+        let file2 = File.System.Metadata.Info(size: 100, permissions: .default.file, owner: ownership, time: .init(access: now, modification: now, change: now), type: .regular, inode: 67890, device: 1, linkCount: 1)
 
         #expect(file1.inode != file2.inode)
     }
@@ -208,18 +131,7 @@ extension `File.System.Metadata.Info Tests`.Test.Unit {
         let now = try Kernel.Time(secondsSinceUnixEpoch: 1_702_900_000, nanosecondFraction: 0)
         let ownership = File.System.Metadata.Ownership(uid: 501, gid: 20)
 
-        let info = File.System.Metadata.Info(
-            size: 1024,
-            permissions: .defaultFile,
-            owner: ownership,
-            accessTime: now,
-            modificationTime: now,
-            changeTime: now,
-            type: .regular,
-            inode: 12345,
-            device: 1,
-            linkCount: 1
-        )
+        let info = File.System.Metadata.Info(size: 1024, permissions: .default.file, owner: ownership, time: .init(access: now, modification: now, change: now), type: .regular, inode: 12345, device: 1, linkCount: 1)
 
         await Task {
             #expect(info.size == 1024)

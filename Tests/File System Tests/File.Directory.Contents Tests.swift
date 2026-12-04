@@ -125,7 +125,7 @@ extension `File.Directory.Contents Tests`.Test.Unit {
 
             let expectedSuffix: File.Path = "test.txt"
             #expect(
-                entry.pathIfValid?.components.last.map { Swift.String($0) }
+                entry.validPath?.components.last.map { Swift.String($0) }
                     == expectedSuffix.components.last.map { Swift.String($0) }
             )
         }

@@ -55,12 +55,12 @@ extension `File.System Tests`.Test.Unit {
 
         private func cleanup(_ path: Swift.String) {
             if let filePath = try? File.Path(path) {
-                try? File.System.Delete.delete(at: filePath, recursive: true)
+                try? File.System.Delete.delete(at: filePath, contents: true ? .deleted : .kept)
             }
         }
 
         private func cleanupPath(_ path: File.Path) {
-            try? File.System.Delete.delete(at: path, recursive: true)
+            try? File.System.Delete.delete(at: path, contents: true ? .deleted : .kept)
         }
 
         @Test
@@ -368,7 +368,7 @@ extension `File.System Tests`.Test.Unit {
             try File.System.Link.Symbolic.create(at: linkPath, pointingTo: targetPath)
 
             #expect(
-                (try? File.System.Stat.info(at: linkPath, followSymlinks: false))?.type
+                (try? File.System.Stat.info(at: linkPath, links: false ? .followed : .unfollowed))?.type
                     == .symbolicLink
             )
 
@@ -376,7 +376,7 @@ extension `File.System Tests`.Test.Unit {
                 _ = try File.System.Stat.info(at: linkPath)
             }
 
-            let info = try File.System.Stat.info(at: linkPath, followSymlinks: false)
+            let info = try File.System.Stat.info(at: linkPath, links: false ? .followed : .unfollowed)
             #expect(info.type == .symbolicLink)
         }
 
@@ -393,11 +393,11 @@ extension `File.System Tests`.Test.Unit {
             try File.System.Link.Symbolic.create(at: linkB, pointingTo: linkA)
 
             #expect(
-                (try? File.System.Stat.info(at: linkA, followSymlinks: false))?.type
+                (try? File.System.Stat.info(at: linkA, links: false ? .followed : .unfollowed))?.type
                     == .symbolicLink
             )
             #expect(
-                (try? File.System.Stat.info(at: linkB, followSymlinks: false))?.type
+                (try? File.System.Stat.info(at: linkB, links: false ? .followed : .unfollowed))?.type
                     == .symbolicLink
             )
 
@@ -414,7 +414,7 @@ extension `File.System Tests`.Test.Unit {
             try File.System.Link.Symbolic.create(at: linkPath, pointingTo: linkPath)
 
             #expect(
-                (try? File.System.Stat.info(at: linkPath, followSymlinks: false))?.type
+                (try? File.System.Stat.info(at: linkPath, links: false ? .followed : .unfollowed))?.type
                     == .symbolicLink
             )
 
@@ -438,7 +438,7 @@ extension `File.System Tests`.Test.Unit {
         @Test
         func `Delete non-empty directory fails without recursive`() throws {
             let dir = try File.Path(createTempPath())
-            defer { try? File.System.Delete.delete(at: dir, recursive: true) }
+            defer { try? File.System.Delete.delete(at: dir, contents: true ? .deleted : .kept) }
 
             try File.System.Create.Directory.create(at: dir)
 
@@ -551,7 +551,7 @@ extension `File.System Tests`.Test.Unit {
                     unsafe try handle.read(into: ptr)
                 }
                 if bytesRead == 0 { break }
-                allRead.append(contentsOf: buffer[..<bytesRead])
+                allRead.append(contentsOf: buffer[..<Int(clamping: bytesRead)])
             }
 
             try handle.close()

@@ -265,7 +265,7 @@ extension `File.System.Move Tests`.Test.Unit {
 
                 #expect(refused)
                 #expect(File.System.Stat.exists(at: sourcePath))
-                let destInfo = try File.System.Stat.info(at: destPath, followSymlinks: false)
+                let destInfo = try File.System.Stat.info(at: destPath, links: false ? .followed : .unfollowed)
                 #expect(destInfo.type == .symbolicLink)
             }
         }
@@ -279,7 +279,7 @@ extension `File.System.Move Tests`.Test.Integration {
         try File.Directory.temporary { dir in
             let sourcePath = dir.path / "source"
             let destPath = dir.path / "dest"
-            try File.System.Create.Directory.create(at: sourcePath / "nested", createIntermediates: true)
+            try File.System.Create.Directory.create(at: sourcePath / "nested", intermediates: true ? .created : .required)
             let fileBytes = ([1, 2, 3] as [UInt8]).map(Byte.init(bitPattern:))
             try File.System.Write.Atomic.write(fileBytes.span, to: sourcePath / "nested" / "file.bin")
 

@@ -22,21 +22,21 @@ extension `File.Name.Decode.Error Tests` {
 
         @Test
         func `init stores the undecodable name`() {
-            let name = File.Name(rawBytes: [0x80, 0x81, 0x82])
+            let name = File.Name(units: [0x80, 0x81, 0x82])
             let error = File.Name.Decode.Error(name: name)
             #expect(error.name == name)
         }
 
         @Test
         func `Decode.Error conforms to Swift.Error`() {
-            let name = File.Name(rawBytes: [0x80])
+            let name = File.Name(units: [0x80])
             let error: any Swift.Error = File.Name.Decode.Error(name: name)
             #expect(error is File.Name.Decode.Error)
         }
 
         @Test
         func `Decode.Error can be thrown and caught`() {
-            let name = File.Name(rawBytes: [0x80])
+            let name = File.Name(units: [0x80])
 
             do {
                 throw File.Name.Decode.Error(name: name)
@@ -49,7 +49,7 @@ extension `File.Name.Decode.Error Tests` {
 
         @Test
         func `Decode.Error is Equatable - same name`() {
-            let name = File.Name(rawBytes: [0x80, 0x81])
+            let name = File.Name(units: [0x80, 0x81])
             let error1 = File.Name.Decode.Error(name: name)
             let error2 = File.Name.Decode.Error(name: name)
             #expect(error1 == error2)
@@ -57,8 +57,8 @@ extension `File.Name.Decode.Error Tests` {
 
         @Test
         func `Decode.Error is Equatable - different names`() {
-            let name1 = File.Name(rawBytes: [0x80])
-            let name2 = File.Name(rawBytes: [0x81])
+            let name1 = File.Name(units: [0x80])
+            let name2 = File.Name(units: [0x81])
             let error1 = File.Name.Decode.Error(name: name1)
             let error2 = File.Name.Decode.Error(name: name2)
             #expect(error1 != error2)
@@ -66,7 +66,7 @@ extension `File.Name.Decode.Error Tests` {
 
         @Test
         func `Decode.Error is Sendable`() async {
-            let name = File.Name(rawBytes: [0x80])
+            let name = File.Name(units: [0x80])
             let error = File.Name.Decode.Error(name: name)
 
             let result = await Task {
@@ -78,7 +78,7 @@ extension `File.Name.Decode.Error Tests` {
 
         @Test
         func `description includes debug description of name`() {
-            let name = File.Name(rawBytes: [0x80, 0x81])
+            let name = File.Name(units: [0x80, 0x81])
             let error = File.Name.Decode.Error(name: name)
 
             #expect(error.description.contains("File.Name.Decode.Error"))
@@ -87,7 +87,7 @@ extension `File.Name.Decode.Error Tests` {
         @Test
         func `description for valid UTF-8 name shows name`() {
 
-            let name = File.Name(rawBytes: Array("valid".utf8))
+            let name = File.Name(units: Array("valid".utf8))
             let error = File.Name.Decode.Error(name: name)
 
             #expect(error.description.contains("File.Name.Decode.Error"))
@@ -96,7 +96,7 @@ extension `File.Name.Decode.Error Tests` {
 
         @Test
         func `debugRawBytes returns hex-encoded bytes`() {
-            let name = File.Name(rawBytes: [0x80, 0x81, 0x82])
+            let name = File.Name(units: [0x80, 0x81, 0x82])
             let error = File.Name.Decode.Error(name: name)
 
             let hex = error.debugRawBytes
@@ -108,7 +108,7 @@ extension `File.Name.Decode.Error Tests` {
 
         @Test
         func `debugRawBytes is uppercase`() {
-            let name = File.Name(rawBytes: [0xAB, 0xCD])
+            let name = File.Name(units: [0xAB, 0xCD])
             let error = File.Name.Decode.Error(name: name)
 
             let hex = error.debugRawBytes
@@ -118,7 +118,7 @@ extension `File.Name.Decode.Error Tests` {
 
         @Test
         func `debugRawBytes for valid ASCII shows hex`() {
-            let name = File.Name(rawBytes: [0x41, 0x42])
+            let name = File.Name(units: [0x41, 0x42])
             let error = File.Name.Decode.Error(name: name)
 
             let hex = error.debugRawBytes
@@ -128,7 +128,7 @@ extension `File.Name.Decode.Error Tests` {
 
         @Test
         func `debugRawBytes for empty name returns empty string`() {
-            let name = File.Name(rawBytes: [])
+            let name = File.Name(units: [])
             let error = File.Name.Decode.Error(name: name)
 
             let hex = error.debugRawBytes
@@ -140,7 +140,7 @@ extension `File.Name.Decode.Error Tests` {
 
         @Test
         func `error with single invalid byte`() {
-            let name = File.Name(rawBytes: [0xFF])
+            let name = File.Name(units: [0xFF])
             let error = File.Name.Decode.Error(name: name)
 
             #expect(error.debugRawBytes == "FF")
@@ -149,7 +149,7 @@ extension `File.Name.Decode.Error Tests` {
         @Test
         func `error with long sequence of invalid bytes`() {
             let bytes: [UInt8] = Array(repeating: 0x80, count: 100)
-            let name = File.Name(rawBytes: bytes)
+            let name = File.Name(units: bytes)
             let error = File.Name.Decode.Error(name: name)
 
             let hex = error.debugRawBytes
@@ -160,7 +160,7 @@ extension `File.Name.Decode.Error Tests` {
         @Test
         func `error preserves exact byte sequence`() {
             let bytes: [UInt8] = [0x00, 0x7F, 0x80, 0xFF]
-            let name = File.Name(rawBytes: bytes)
+            let name = File.Name(units: bytes)
             let error = File.Name.Decode.Error(name: name)
 
             #expect(error.name == name)
@@ -172,7 +172,7 @@ extension `File.Name.Decode.Error Tests` {
 
         @Test
         func `error can be used in Result type`() {
-            let name = File.Name(rawBytes: [0x80])
+            let name = File.Name(units: [0x80])
             let result: Result<Swift.String, File.Name.Decode.Error> = .failure(
                 File.Name.Decode.Error(name: name)
             )
@@ -188,7 +188,7 @@ extension `File.Name.Decode.Error Tests` {
 
         @Test
         func `error can be boxed in existential`() {
-            let name = File.Name(rawBytes: [0x80])
+            let name = File.Name(units: [0x80])
             let error: any Swift.Error = File.Name.Decode.Error(name: name)
 
             if let decodeError = error as? File.Name.Decode.Error {
