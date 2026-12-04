@@ -9,19 +9,6 @@
         public enum Move {}
     }
 
-    extension File.Ubiquitous.Move {
-
-        /// Why a coordinated move did not happen.
-        public enum Error: Swift.Error, Sendable {
-
-            /// The file coordinator refused the move, or gave a location that is not a path.
-            case coordination
-
-            /// The move itself failed.
-            case move(File.System.Move.Error)
-        }
-    }
-
     extension File.Ubiquitous {
 
         /// Moves `source` to `destination`, or to the first free name beside it as ``File/System/Move/free(from:to:)``
