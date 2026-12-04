@@ -11,7 +11,7 @@
         extension IO where Capabilities == File.System.IO.Capabilities {
 
             public static func completions(
-                on completion: Completion.Actor,
+                on completion: Kernel::Kernel.Completion.Actor,
                 blockingOn executor: Kernel::Kernel.Thread.Executor
             ) -> IO<File.System.IO.Capabilities> {
                 let thread = Kernel::Kernel.Thread.Actor(executor: executor)
@@ -38,13 +38,13 @@
                             }
                             let address = unsafe Memory.Address(base + initializedCount)
                             let length = Memory.Address.Count(UInt(buffer.count - initializedCount))
-                            do throws(Completion.Failure) {
+                            do throws(Kernel::Kernel.Completion.Failure) {
                                 let count = try await completion.submit(
                                     .read(address: address, length: length, offset: nil),
                                     descriptor: consume descriptor
-                                ) { event throws(Completion.Failure) in
+                                ) { event throws(Kernel::Kernel.Completion.Failure) in
                                     if let error = event.result.failure {
-                                        throw error.completionFailure
+                                        throw Kernel::Kernel.Completion.Failure(error)
                                     }
                                     guard let value = event.result.value else {
                                         preconditionFailure("a successful completion carries a value")
@@ -73,13 +73,13 @@
                             }
                             let address = unsafe Memory.Address(base)
                             let length = Memory.Address.Count(UInt(buffer.count))
-                            do throws(Completion.Failure) {
+                            do throws(Kernel::Kernel.Completion.Failure) {
                                 return try await completion.submit(
                                     .write(address: address, length: length, offset: nil),
                                     descriptor: consume descriptor
-                                ) { event throws(Completion.Failure) in
+                                ) { event throws(Kernel::Kernel.Completion.Failure) in
                                     if let error = event.result.failure {
-                                        throw error.completionFailure
+                                        throw Kernel::Kernel.Completion.Failure(error)
                                     }
                                     guard let value = event.result.value else {
                                         preconditionFailure("a successful completion carries a value")

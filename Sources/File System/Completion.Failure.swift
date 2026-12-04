@@ -2,8 +2,9 @@
     #if !os(Windows)
 
         public import IO_Kernel
+        public import Kernel
 
-        extension Completion.Failure {
+        extension Kernel::Kernel.Completion.Failure {
 
             @usableFromInline
             var fileSystemError: File.System.IO.Error {

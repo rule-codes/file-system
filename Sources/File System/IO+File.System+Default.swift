@@ -14,9 +14,9 @@
         ) -> IO<File.System.IO.Capabilities> {
             #if os(Linux)
                 if Linux.Kernel.IO.Uring.isSupported {
-                    let proactor: Completion.Actor?
+                    let proactor: Kernel::Kernel.Completion.Actor?
                     do throws(Kernel::Kernel.Completion.Error) {
-                        proactor = try Completion.Actor.shared()
+                        proactor = try Kernel::Kernel.Completion.Actor.shared()
                     } catch {
                         proactor = nil
                     }
