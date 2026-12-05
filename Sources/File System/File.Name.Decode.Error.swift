@@ -1,4 +1,5 @@
 import ISO_9899_String
+import String_ASCII
 
 extension File.Name.Decode {
 
@@ -21,6 +22,6 @@ extension File.Name.Decode.Error: CustomStringConvertible {
 extension File.Name.Decode.Error {
 
     public var debugRawBytes: Swift.String {
-        name.units.platformNativeHex(uppercase: true)
+        name.units.hexadecimal()
     }
 }

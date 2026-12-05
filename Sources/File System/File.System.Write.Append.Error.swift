@@ -101,12 +101,7 @@ extension File.System.Write.Append {
 
         var descriptor: Kernel.Descriptor = .invalid
         do throws(Kernel.File.Open.Error) {
-            descriptor = try Kernel.File.Open.open(
-                path: path.view,
-                mode: .write,
-                options: [.create, .append],
-                permissions: (options.permissions ?? File.System.Metadata.Permissions.default.file).kernel
-            )
+            descriptor = try Kernel.File.Open.open(path: path.view, mode: .write, permissions: (options.permissions ?? File.System.Metadata.Permissions.default.file).kernel, options: [.create, .append])
         } catch {
             throw .open(error)
         }

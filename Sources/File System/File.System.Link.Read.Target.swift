@@ -71,7 +71,7 @@ extension File.System.Link.Read.Target {
         }
 
         do throws(Kernel.Link.Symbolic.Error) {
-            let target = try Kernel.Link.Symbolic.readTarget(at: path.view)
+            let target = try Kernel.Link.Symbolic.target(at: path.view)
             return File.Path(copying: target.view)
         } catch {
             throw .readlink(error)

@@ -65,7 +65,7 @@ extension File.System.Stat {
             size: stats.size,
             permissions: File.System.Metadata.Permissions(stats.permissions),
             owner: File.System.Metadata.Ownership(uid: stats.uid, gid: stats.gid),
-            time: File.System.Metadata.Info.Time(
+            times: File.System.Metadata.Info.Times(
                 access: stats.accessTime,
                 modification: stats.modificationTime,
                 change: stats.changeTime

@@ -479,13 +479,13 @@ extension `File.System.Write.Streaming Tests`.Test.Integration {
     func `createIntermediates is independent of Options`() throws {
         try File.Directory.temporary { dir in
 
-            let configurations: [(File.System.Write.Streaming.Options, File.Path.Component)] = [
-                (.init(commit: .atomic(.init(durability: .full))), "atomic-full"),
+            let configurations: [(File.System.Write.Streaming.Options, File.Path.Component)] = try [
+                (.init(commit: .atomic(.init(durability: .full))), File.Path.Component("atomic-full")),
                 (
                     .init(commit: .atomic(.init(strategy: .noClobber, durability: .dataOnly))),
-                    "atomic-noClobber-dataOnly"
+                    File.Path.Component("atomic-noClobber-dataOnly")
                 ),
-                (.init(commit: .direct(.init(strategy: .truncate))), "direct-truncate"),
+                (.init(commit: .direct(.init(strategy: .truncate))), File.Path.Component("direct-truncate")),
             ]
 
             for (options, name) in configurations {

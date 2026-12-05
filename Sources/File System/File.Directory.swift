@@ -40,7 +40,7 @@ extension File.Directory {
     }
 
     public var name: File.Path.Component {
-        path.components.last ?? "."
+        path.components.last ?? File.Path.Component(unchecked: ".")
     }
 
     public func appending(_ component: File.Path.Component) -> File.Directory {

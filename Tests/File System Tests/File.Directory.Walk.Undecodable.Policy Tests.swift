@@ -5,6 +5,12 @@ import Testing
 
 enum `File.Directory.Walk.Undecodable.Policy Tests` {}
 
+/// Returns `value` through a call the compiler does not fold, so that each switch below tests its cases.
+@inline(never)
+private func opaque<Value>(_ value: Value) -> Value {
+    value
+}
+
 extension `File.Directory.Walk.Undecodable.Policy Tests` {
     @Suite
     struct Test {
@@ -19,7 +25,7 @@ extension `File.Directory.Walk.Undecodable.Policy Tests`.Test.Unit {
 
     @Test
     func `skip case exists`() {
-        let policy: File.Directory.Walk.Undecodable.Policy = .skip
+        let policy: File.Directory.Walk.Undecodable.Policy = opaque(.skip)
         switch policy {
         case .skip:
             #expect(Bool(true))
@@ -31,7 +37,7 @@ extension `File.Directory.Walk.Undecodable.Policy Tests`.Test.Unit {
 
     @Test
     func `emit case exists`() {
-        let policy: File.Directory.Walk.Undecodable.Policy = .emit
+        let policy: File.Directory.Walk.Undecodable.Policy = opaque(.emit)
         switch policy {
         case .emit:
             #expect(Bool(true))
@@ -43,7 +49,7 @@ extension `File.Directory.Walk.Undecodable.Policy Tests`.Test.Unit {
 
     @Test
     func `stopAndThrow case exists`() {
-        let policy: File.Directory.Walk.Undecodable.Policy = .stopAndThrow
+        let policy: File.Directory.Walk.Undecodable.Policy = opaque(.stopAndThrow)
         switch policy {
         case .stopAndThrow:
             #expect(Bool(true))
@@ -55,9 +61,9 @@ extension `File.Directory.Walk.Undecodable.Policy Tests`.Test.Unit {
 
     @Test
     func `all three cases are distinct`() {
-        let skip: File.Directory.Walk.Undecodable.Policy = .skip
-        let emit: File.Directory.Walk.Undecodable.Policy = .emit
-        let stop: File.Directory.Walk.Undecodable.Policy = .stopAndThrow
+        let skip: File.Directory.Walk.Undecodable.Policy = opaque(.skip)
+        let emit: File.Directory.Walk.Undecodable.Policy = opaque(.emit)
+        let stop: File.Directory.Walk.Undecodable.Policy = opaque(.stopAndThrow)
 
         var matchCount = 0
 

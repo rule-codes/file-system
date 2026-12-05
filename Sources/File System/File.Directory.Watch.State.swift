@@ -143,7 +143,7 @@
 
                 var present: Set<File.Path> = []
                 for entry in entries where entry.type == .directory && admits(entry) {
-                    guard let child = entry.pathIfValid else { continue }
+                    guard let child = entry.validPath else { continue }
                     present.insert(child)
                     if ids[child] == nil {
                         try watch(subtree: child)
@@ -168,7 +168,7 @@
                     throw .list(path, error)
                 }
                 for entry in entries where entry.type == .directory && admits(entry) {
-                    guard let child = entry.pathIfValid, ids[child] == nil else { continue }
+                    guard let child = entry.validPath, ids[child] == nil else { continue }
                     try watch(subtree: child)
                 }
             }
@@ -182,12 +182,7 @@
 
                 var descriptor: Kernel.Descriptor = .invalid
                 do throws(Kernel.File.Open.Error) {
-                    descriptor = try Kernel.File.Open.open(
-                        path: path.view,
-                        mode: .read,
-                        options: [.eventOnly, .execClose, .noFollow],
-                        permissions: Kernel.File.Permissions(rawValue: 0)
-                    )
+                    descriptor = try Kernel.File.Open.open(path: path.view, mode: .read, permissions: Kernel.File.Permissions(rawValue: 0), options: [.eventOnly, .execClose, .noFollow])
                 } catch {
                     if case .handle(.limit) = error { throw .open(path, error) }
                     guard path == root else { return false }

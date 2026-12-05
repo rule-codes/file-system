@@ -22,16 +22,11 @@
 
                 let io: IO<File.System.IO.Capabilities> = .blocking(on: executor)
 
-                let pathString = Kernel.Temporary.filePath(prefix: "fs-io-test")
+                let pathString = Kernel.Temporary.path(prefix: "fs-io-test")
                 let path = try File.Path(pathString)
 
                 var fd: Kernel.Descriptor = .invalid
-                fd = try Kernel.File.Open.open(
-                    path: path.view,
-                    mode: .readWrite,
-                    options: [.create, .execClose],
-                    permissions: Kernel.File.Permissions(rawValue: 0o644)
-                )
+                fd = try Kernel.File.Open.open(path: path.view, mode: .readWrite, permissions: Kernel.File.Permissions(rawValue: 0o644), options: [.create, .execClose])
                 defer {
                     do throws(Kernel.File.Delete.Error) { try Kernel.File.Delete.delete(path.view) } catch {}
                 }
@@ -48,18 +43,13 @@
                 defer { executor.shutdown() }
                 let io: IO<File.System.IO.Capabilities> = .default(on: executor)
 
-                let pathString = Kernel.Temporary.filePath(prefix: "fs-io-default")
+                let pathString = Kernel.Temporary.path(prefix: "fs-io-default")
                 let path = try File.Path(pathString)
                 defer {
                     do throws(Kernel.File.Delete.Error) { try Kernel.File.Delete.delete(path.view) } catch {}
                 }
                 var fd: Kernel.Descriptor = .invalid
-                fd = try Kernel.File.Open.open(
-                    path: path.view,
-                    mode: .readWrite,
-                    options: [.create, .execClose],
-                    permissions: Kernel.File.Permissions(rawValue: 0o644)
-                )
+                fd = try Kernel.File.Open.open(path: path.view, mode: .readWrite, permissions: Kernel.File.Permissions(rawValue: 0o644), options: [.create, .execClose])
 
                 let stats = try await io.stat(path)
                 #expect(stats.size.underlying == 0)
@@ -74,19 +64,14 @@
 
                 let io: IO<File.System.IO.Capabilities> = .blocking(on: executor)
 
-                let pathString = Kernel.Temporary.filePath(prefix: "fs-io-rw")
+                let pathString = Kernel.Temporary.path(prefix: "fs-io-rw")
                 let path = try File.Path(pathString)
                 defer {
                     do throws(Kernel.File.Delete.Error) { try Kernel.File.Delete.delete(path.view) } catch {}
                 }
 
                 var fd: Kernel.Descriptor = .invalid
-                fd = try Kernel.File.Open.open(
-                    path: path.view,
-                    mode: .readWrite,
-                    options: [.create, .truncate, .execClose],
-                    permissions: Kernel.File.Permissions(rawValue: 0o644)
-                )
+                fd = try Kernel.File.Open.open(path: path.view, mode: .readWrite, permissions: Kernel.File.Permissions(rawValue: 0o644), options: [.create, .truncate, .execClose])
 
                 let payload: [Byte] = ([0xDE, 0xAD, 0xBE, 0xEF] as [UInt8]).map(Byte.init(bitPattern:))
                 let written = try await io.write(to: fd, from: payload.span)

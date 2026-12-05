@@ -13,12 +13,7 @@
             do throws(Kernel.File.Open.Error) {
 
                 var descriptor: Kernel.Descriptor = .invalid
-                descriptor = try Kernel.File.Open.open(
-                    path: path.view,
-                    mode: mode,
-                    options: [.execClose],
-                    permissions: Kernel.File.Permissions(rawValue: 0)
-                )
+                descriptor = try Kernel.File.Open.open(path: path.view, mode: mode, permissions: Kernel.File.Permissions(rawValue: 0), options: [.execClose])
                 return descriptor
             } catch {
                 throw .open(error)

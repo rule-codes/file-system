@@ -149,7 +149,7 @@ extension `File.System.Copy.Recursive Tests` {
         func `Options default values`() {
             let options = File.System.Copy.Options()
             #expect(options.overwrite == false)
-            #expect(options.copyAttributes == true)
+            #expect(options.attributes == true)
             #expect(options.followSymlinks == true)
         }
 
@@ -264,8 +264,8 @@ extension `File.System.Copy.Recursive Tests` {
                 try File.System.Copy.recursive(from: sourcePath, to: destPath)
 
                 var destFile = destPath
-                for component: File.Path.Component in ["1", "2", "3", "4", "5", "file.txt"] {
-                    destFile = destFile.appending(component)
+                for name in ["1", "2", "3", "4", "5", "file.txt"] {
+                    destFile = destFile.appending(try File.Path.Component(name))
                 }
                 #expect(File.System.Stat.exists(at: destFile))
             }

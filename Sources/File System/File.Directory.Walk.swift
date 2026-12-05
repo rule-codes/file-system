@@ -123,7 +123,7 @@ extension File.Directory.Walk {
             return
         }
 
-        if let maxDepth = options.maxDepth, depth > maxDepth {
+        if let limit = options.depth, depth > limit {
             return
         }
 

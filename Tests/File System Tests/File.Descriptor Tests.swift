@@ -21,7 +21,7 @@ extension `File.Descriptor Tests`.Test.Unit {
     @Test
     func `Open file in read mode`() throws {
         try File.Directory.temporary { dir in
-            let file = dir["test.bin"]
+            let file = dir[try File.Path.Component("test.bin")]
             let pathBytes = ([1, 2, 3] as [UInt8]).map(Byte.init(bitPattern:))
             try File.System.Write.Atomic.write(pathBytes.span, to: file.path)
 
@@ -35,7 +35,7 @@ extension `File.Descriptor Tests`.Test.Unit {
     @Test
     func `Open file in write mode`() throws {
         try File.Directory.temporary { dir in
-            let file = dir["test.bin"]
+            let file = dir[try File.Path.Component("test.bin")]
             try File.System.Write.Atomic.write([Byte]().span, to: file.path)
 
             let descriptor = try File.Descriptor.open(file.path, mode: .write)
@@ -48,7 +48,7 @@ extension `File.Descriptor Tests`.Test.Unit {
     @Test
     func `Open file in readWrite mode`() throws {
         try File.Directory.temporary { dir in
-            let file = dir["test.bin"]
+            let file = dir[try File.Path.Component("test.bin")]
             try File.System.Write.Atomic.write([Byte]().span, to: file.path)
 
             let descriptor = try File.Descriptor.open(file.path, mode: .readWrite)
@@ -61,7 +61,7 @@ extension `File.Descriptor Tests`.Test.Unit {
     @Test
     func `Open non-existing file throws error`() throws {
         try File.Directory.temporary { dir in
-            let file = dir["non-existing.txt"]
+            let file = dir[try File.Path.Component("non-existing.txt")]
 
             #expect(throws: Kernel.File.Open.Error.self) {
                 _ = try File.Descriptor.open(file.path, mode: .read)
@@ -72,7 +72,7 @@ extension `File.Descriptor Tests`.Test.Unit {
     @Test
     func `Open with create option creates file`() throws {
         try File.Directory.temporary { dir in
-            let file = dir["new-file.txt"]
+            let file = dir[try File.Path.Component("new-file.txt")]
 
             let descriptor = try File.Descriptor.open(file.path, mode: .write, options: [.create])
             let isValid = descriptor.isValid
@@ -85,7 +85,7 @@ extension `File.Descriptor Tests`.Test.Unit {
     @Test
     func `Open with truncate option truncates file`() throws {
         try File.Directory.temporary { dir in
-            let file = dir["test.bin"]
+            let file = dir[try File.Path.Component("test.bin")]
             let pathBytes = ([1, 2, 3, 4, 5] as [UInt8]).map(Byte.init(bitPattern:))
             try File.System.Write.Atomic.write(pathBytes.span, to: file.path)
 
@@ -101,7 +101,7 @@ extension `File.Descriptor Tests`.Test.Unit {
     @Test
     func `Open with exclusive and create on existing file throws`() throws {
         try File.Directory.temporary { dir in
-            let file = dir["test.bin"]
+            let file = dir[try File.Path.Component("test.bin")]
             try File.System.Write.Atomic.write([Byte]().span, to: file.path)
 
             #expect(throws: Kernel.File.Open.Error.self) {
@@ -117,7 +117,7 @@ extension `File.Descriptor Tests`.Test.Unit {
     @Test
     func `Close makes descriptor invalid`() throws {
         try File.Directory.temporary { dir in
-            let file = dir["test.bin"]
+            let file = dir[try File.Path.Component("test.bin")]
             try File.System.Write.Atomic.write([Byte]().span, to: file.path)
 
             let descriptor = try File.Descriptor.open(file.path, mode: .read)
@@ -131,7 +131,7 @@ extension `File.Descriptor Tests`.Test.Unit {
     @Test
     func `Double close throws alreadyClosed`() throws {
         try File.Directory.temporary { dir in
-            let file = dir["test.bin"]
+            let file = dir[try File.Path.Component("test.bin")]
             try File.System.Write.Atomic.write([Byte]().span, to: file.path)
 
             let descriptor = try File.Descriptor.open(file.path, mode: .read)

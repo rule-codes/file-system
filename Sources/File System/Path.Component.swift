@@ -178,7 +178,7 @@ extension Path.Component {
 
             guard !collected.isEmpty else { throw .empty }
 
-            guard let string = Swift.String.strictUTF8(collected) else {
+            guard let string = Swift.String.strict(utf8: collected) else {
                 throw .invalidUTF8
             }
 
@@ -193,7 +193,7 @@ extension Path.Component {
                 throw .containsPathSeparator
             }
 
-            guard let string = unsafe Swift.String.strictUTF8(Array(buffer)) else {
+            guard let string = unsafe Swift.String.strict(utf8: Array(buffer)) else {
                 throw .invalidUTF8
             }
 

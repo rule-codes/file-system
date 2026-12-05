@@ -15,31 +15,31 @@ extension `Path.Component Tests` {
 extension `Path.Component Tests`.Bound.Unit {
 
     @Test
-    func `a component within the bound comes back unchanged`() {
-        let component: Path.Component = "report.pdf"
+    func `a component within the bound comes back unchanged`() throws {
+        let component: Path.Component = try Path.Component("report.pdf")
         #expect(component.bounded(to: 10) == component)
         #expect(component.bounded() == component)
     }
 
     @Test
-    func `a long component is cut to the byte count`() {
-        let component: Path.Component = "abcdefghij"
+    func `a long component is cut to the byte count`() throws {
+        let component: Path.Component = try Path.Component("abcdefghij")
         #expect(component.bounded(to: 4)?.string == "abcd")
     }
 
     @Test
-    func `the cut never splits a character`() {
+    func `the cut never splits a character`() throws {
         // "é" as one scalar is two UTF-8 bytes; "e" + U+0301 is one character of three bytes.
-        let composed: Path.Component = "ab\u{E9}"
+        let composed: Path.Component = try Path.Component("ab\u{E9}")
         #expect(composed.bounded(to: 3)?.string == "ab")
-        let decomposed: Path.Component = "ab\u{65}\u{301}"
+        let decomposed: Path.Component = try Path.Component("ab\u{65}\u{301}")
         #expect(decomposed.bounded(to: 4)?.string == "ab")
         #expect(decomposed.bounded(to: 5)?.string == "ab\u{65}\u{301}")
     }
 
     @Test
-    func `the default bound is the portable 255 bytes`() {
-        let long = Path.Component(cleaning: Swift.String(repeating: "\u{E9}", count: 200), fallback: "x")
+    func `the default bound is the portable 255 bytes`() throws {
+        let long = try Path.Component(cleaning: Swift.String(repeating: "\u{E9}", count: 200), fallback: Path.Component("x"))
         let bounded = long.bounded()
         #expect(Path.Component.limit == 255)
         #expect(bounded?.string.utf8.count == 254)
@@ -50,16 +50,16 @@ extension `Path.Component Tests`.Bound.Unit {
 extension `Path.Component Tests`.Bound.`Edge Case` {
 
     @Test
-    func `nothing fits when the first character is larger than the bound`() {
-        let component: Path.Component = "\u{1F600}x"
+    func `nothing fits when the first character is larger than the bound`() throws {
+        let component: Path.Component = try Path.Component("\u{1F600}x")
         #expect(component.bounded(to: 3) == nil)
         #expect(component.bounded(to: .zero) == nil)
         #expect(component.bounded(to: 4)?.string == "\u{1F600}")
     }
 
     @Test
-    func `the cut keeps a trailing space for the caller to resolve`() {
-        let component: Path.Component = "ab cd"
+    func `the cut keeps a trailing space for the caller to resolve`() throws {
+        let component: Path.Component = try Path.Component("ab cd")
         #expect(component.bounded(to: 3)?.string == "ab ")
     }
 }

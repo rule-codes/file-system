@@ -5,7 +5,7 @@ extension File {
     }
 
     public var name: File.Path.Component {
-        path.components.last ?? "."
+        path.components.last ?? File.Path.Component(unchecked: ".")
     }
 
     public var `extension`: Path.Extension? {

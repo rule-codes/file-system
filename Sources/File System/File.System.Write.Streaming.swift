@@ -597,12 +597,7 @@ extension File.System.Write.Streaming {
         do throws(Kernel.File.Open.Error) {
 
             var descriptor: Kernel.Descriptor = .invalid
-            descriptor = try Kernel.File.Open.open(
-                path: path.view,
-                mode: .write,
-                options: options,
-                permissions: .standard
-            )
+            descriptor = try Kernel.File.Open.open(path: path.view, mode: .write, permissions: .standard, options: options)
             return descriptor
         } catch {
             throw .fileCreationFailed(

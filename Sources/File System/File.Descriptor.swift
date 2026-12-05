@@ -60,12 +60,7 @@ extension File.Descriptor {
     ) throws(Kernel.File.Open.Error) -> File.Descriptor {
 
         var descriptor: Kernel.Descriptor = .invalid
-        descriptor = try Kernel.File.Open.open(
-            path: path.view,
-            mode: mode,
-            options: options,
-            permissions: Kernel.File.Permissions(rawValue: 0o644)
-        )
+        descriptor = try Kernel.File.Open.open(path: path.view, mode: mode, permissions: Kernel.File.Permissions(rawValue: 0o644), options: options)
         return File.Descriptor(__unchecked: descriptor)
     }
 

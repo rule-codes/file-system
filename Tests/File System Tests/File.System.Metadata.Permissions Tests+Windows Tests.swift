@@ -14,7 +14,7 @@ import Testing
                 try File.System.Write.Atomic.write([], to: filePath)
 
                 let perms = try File.System.Metadata.Permissions(at: filePath)
-                #expect(perms == .defaultFile)
+                #expect(perms == .default.file)
             }
         }
 
@@ -25,10 +25,10 @@ import Testing
                 try File.System.Create.Directory.create(at: subdirPath)
 
                 let perms = try File.System.Metadata.Permissions(at: subdirPath)
-                #expect(perms != .defaultFile)
-                #expect(perms.contains(.ownerExecute))
-                #expect(perms.contains(.groupExecute))
-                #expect(perms.contains(.otherExecute))
+                #expect(perms != .default.file)
+                #expect(perms.contains(.owner.execute))
+                #expect(perms.contains(.group.execute))
+                #expect(perms.contains(.other.execute))
             }
         }
 
@@ -44,7 +44,7 @@ import Testing
                 )
 
                 let perms = try File.System.Metadata.Permissions(at: filePath)
-                #expect(!perms.contains(.ownerWrite))
+                #expect(!perms.contains(.owner.write))
             }
         }
 
@@ -54,11 +54,11 @@ import Testing
                 let filePath = dir.path / "test.txt"
                 try File.System.Write.Atomic.write([], to: filePath)
 
-                let newPerms: File.System.Metadata.Permissions = [.ownerRead]
+                let newPerms: File.System.Metadata.Permissions = [.owner.read]
                 try File.System.Metadata.Permissions.set(newPerms, at: filePath)
 
                 let readBack = try File.System.Metadata.Permissions(at: filePath)
-                #expect(readBack == .defaultFile)
+                #expect(readBack == .default.file)
             }
         }
 
@@ -69,18 +69,18 @@ import Testing
                 try File.System.Write.Atomic.write([], to: filePath)
 
                 let testCases: [File.System.Metadata.Permissions] = [
-                    [.ownerRead, .ownerWrite, .ownerExecute],
-                    [.groupRead],
-                    [.otherRead, .otherWrite],
+                    [.owner.read, .owner.write, .owner.execute],
+                    [.group.read],
+                    [.other.read, .other.write],
                     .executable,
-                    .defaultDirectory,
+                    .default.directory,
                 ]
 
                 for testPerms in testCases {
                     try File.System.Metadata.Permissions.set(testPerms, at: filePath)
 
                     let readBack = try File.System.Metadata.Permissions(at: filePath)
-                    #expect(readBack == .defaultFile)
+                    #expect(readBack == .default.file)
                 }
             }
         }

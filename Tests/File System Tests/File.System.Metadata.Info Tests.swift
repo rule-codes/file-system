@@ -20,7 +20,7 @@ extension `File.System.Metadata.Info Tests`.Test.Unit {
 
     @Test
     func `Info initialization`() throws {
-        let now = try Kernel.Time(secondsSinceUnixEpoch: 1_702_900_000, nanosecondFraction: 0)
+        let now = try POSIX.Kernel.Time(secondsSinceUnixEpoch: 1_702_900_000, nanosecondFraction: 0)
         let ownership = File.System.Metadata.Ownership(uid: 501, gid: 20)
         let permissions: File.System.Metadata.Permissions = .default.file
 
@@ -28,7 +28,7 @@ extension `File.System.Metadata.Info Tests`.Test.Unit {
             size: 1024,
             permissions: permissions,
             owner: ownership,
-            time: .init(access: now, modification: now, change: now),
+            times: .init(access: now, modification: now, change: now),
             type: .regular,
             inode: 12345,
             device: 1,
@@ -99,14 +99,14 @@ extension `File.System.Metadata.Info Tests`.Test.Unit {
 
     @Test
     func `Info size property`() throws {
-        let now = try Kernel.Time(secondsSinceUnixEpoch: 1_702_900_000, nanosecondFraction: 0)
+        let now = try POSIX.Kernel.Time(secondsSinceUnixEpoch: 1_702_900_000, nanosecondFraction: 0)
         let ownership = File.System.Metadata.Ownership(uid: 0, gid: 0)
 
         let smallFile = File.System.Metadata.Info(
             size: 100,
             permissions: .default.file,
             owner: ownership,
-            time: .init(access: now, modification: now, change: now),
+            times: .init(access: now, modification: now, change: now),
             type: .regular,
             inode: 1,
             device: 1,
@@ -117,7 +117,7 @@ extension `File.System.Metadata.Info Tests`.Test.Unit {
             size: 1_000_000_000,
             permissions: .default.file,
             owner: ownership,
-            time: .init(access: now, modification: now, change: now),
+            times: .init(access: now, modification: now, change: now),
             type: .regular,
             inode: 2,
             device: 1,
@@ -130,14 +130,14 @@ extension `File.System.Metadata.Info Tests`.Test.Unit {
 
     @Test
     func `Info linkCount for hard links`() throws {
-        let now = try Kernel.Time(secondsSinceUnixEpoch: 1_702_900_000, nanosecondFraction: 0)
+        let now = try POSIX.Kernel.Time(secondsSinceUnixEpoch: 1_702_900_000, nanosecondFraction: 0)
         let ownership = File.System.Metadata.Ownership(uid: 0, gid: 0)
 
         let singleLink = File.System.Metadata.Info(
             size: 100,
             permissions: .default.file,
             owner: ownership,
-            time: .init(access: now, modification: now, change: now),
+            times: .init(access: now, modification: now, change: now),
             type: .regular,
             inode: 1,
             device: 1,
@@ -148,7 +148,7 @@ extension `File.System.Metadata.Info Tests`.Test.Unit {
             size: 100,
             permissions: .default.file,
             owner: ownership,
-            time: .init(access: now, modification: now, change: now),
+            times: .init(access: now, modification: now, change: now),
             type: .regular,
             inode: 1,
             device: 1,
@@ -161,14 +161,14 @@ extension `File.System.Metadata.Info Tests`.Test.Unit {
 
     @Test
     func `Info inode uniqueness`() throws {
-        let now = try Kernel.Time(secondsSinceUnixEpoch: 1_702_900_000, nanosecondFraction: 0)
+        let now = try POSIX.Kernel.Time(secondsSinceUnixEpoch: 1_702_900_000, nanosecondFraction: 0)
         let ownership = File.System.Metadata.Ownership(uid: 0, gid: 0)
 
         let file1 = File.System.Metadata.Info(
             size: 100,
             permissions: .default.file,
             owner: ownership,
-            time: .init(access: now, modification: now, change: now),
+            times: .init(access: now, modification: now, change: now),
             type: .regular,
             inode: 12345,
             device: 1,
@@ -179,7 +179,7 @@ extension `File.System.Metadata.Info Tests`.Test.Unit {
             size: 100,
             permissions: .default.file,
             owner: ownership,
-            time: .init(access: now, modification: now, change: now),
+            times: .init(access: now, modification: now, change: now),
             type: .regular,
             inode: 67890,
             device: 1,
@@ -191,14 +191,14 @@ extension `File.System.Metadata.Info Tests`.Test.Unit {
 
     @Test
     func `Info is sendable`() async throws {
-        let now = try Kernel.Time(secondsSinceUnixEpoch: 1_702_900_000, nanosecondFraction: 0)
+        let now = try POSIX.Kernel.Time(secondsSinceUnixEpoch: 1_702_900_000, nanosecondFraction: 0)
         let ownership = File.System.Metadata.Ownership(uid: 501, gid: 20)
 
         let info = File.System.Metadata.Info(
             size: 1024,
             permissions: .default.file,
             owner: ownership,
-            time: .init(access: now, modification: now, change: now),
+            times: .init(access: now, modification: now, change: now),
             type: .regular,
             inode: 12345,
             device: 1,

@@ -123,7 +123,7 @@ extension `File.System.Copy Tests`.Test.Unit {
     func `Options default values`() {
         let options = File.System.Copy.Options()
         #expect(options.overwrite == false)
-        #expect(options.copyAttributes == true)
+        #expect(options.attributes == true)
         #expect(options.followSymlinks == true)
     }
 
@@ -131,11 +131,11 @@ extension `File.System.Copy Tests`.Test.Unit {
     func `Options custom values`() {
         let options = File.System.Copy.Options(
             overwrite: true,
-            copyAttributes: false,
+            attributes: false,
             followSymlinks: false
         )
         #expect(options.overwrite == true)
-        #expect(options.copyAttributes == false)
+        #expect(options.attributes == false)
         #expect(options.followSymlinks == false)
     }
 
@@ -259,7 +259,7 @@ extension `File.System.Copy Tests`.Test.Unit {
 
                     let source = bytes(1, 2, 3)
                     try File.System.Write.Atomic.write(source.span, to: sourcePath)
-                    try Fixture.createDirectory(Swift.String(destDir))
+                    try `File.System.Copy Tests`.Fixture.createDirectory(Swift.String(destDir))
 
                     let options = File.System.Copy.Options(overwrite: true)
 
@@ -271,7 +271,7 @@ extension `File.System.Copy Tests`.Test.Unit {
                         )
                     }
 
-                    #expect(Fixture.exists(Swift.String(destDir)))
+                    #expect(`File.System.Copy Tests`.Fixture.exists(Swift.String(destDir)))
                 }
             }
 
@@ -287,7 +287,7 @@ extension `File.System.Copy Tests`.Test.Unit {
                     try File.System.Write.Atomic.write(source.span, to: sourcePath)
                     try File.System.Write.Atomic.write(target.span, to: targetPath)
 
-                    try Fixture.link(Swift.String(symlinkPath), to: Swift.String(targetPath))
+                    try `File.System.Copy Tests`.Fixture.link(Swift.String(symlinkPath), to: Swift.String(targetPath))
 
                     let options = File.System.Copy.Options(overwrite: true)
                     try File.System.Copy.copy(
@@ -296,8 +296,8 @@ extension `File.System.Copy Tests`.Test.Unit {
                         options: options
                     )
 
-                    #expect(try Fixture.contents(Swift.String(symlinkPath)) == [10, 20, 30])
-                    #expect(try Fixture.contents(Swift.String(targetPath)) == [99])
+                    #expect(try `File.System.Copy Tests`.Fixture.contents(Swift.String(symlinkPath)) == [10, 20, 30])
+                    #expect(try `File.System.Copy Tests`.Fixture.contents(Swift.String(targetPath)) == [99])
                 }
             }
 
@@ -311,18 +311,18 @@ extension `File.System.Copy Tests`.Test.Unit {
                     let target = bytes(99, 88, 77)
                     try File.System.Write.Atomic.write(target.span, to: targetPath)
 
-                    try Fixture.link(Swift.String(symlinkPath), to: Swift.String(targetPath))
+                    try `File.System.Copy Tests`.Fixture.link(Swift.String(symlinkPath), to: Swift.String(targetPath))
 
                     let options = File.System.Copy.Options(followSymlinks: false)
                     try File.System.Copy.copy(from: symlinkPath, to: destPath, options: options)
 
-                    #expect(try Fixture.isSymbolicLink(Swift.String(destPath)))
-                    #expect(try Fixture.destination(Swift.String(destPath)) == Swift.String(targetPath))
+                    #expect(try `File.System.Copy Tests`.Fixture.isSymbolicLink(Swift.String(destPath)))
+                    #expect(try `File.System.Copy Tests`.Fixture.destination(Swift.String(destPath)) == Swift.String(targetPath))
                 }
             }
 
             @Test
-            func `copyAttributes=true preserves permissions and timestamps`() throws {
+            func `attributes=true preserves permissions and timestamps`() throws {
                 try File.Directory.temporary { dir in
                     let sourcePath = dir.path / "source.bin"
                     let destPath = dir.path / "dest.bin"
@@ -330,19 +330,19 @@ extension `File.System.Copy Tests`.Test.Unit {
                     let source = bytes(1, 2, 3, 4, 5)
                     try File.System.Write.Atomic.write(source.span, to: sourcePath)
 
-                    try Fixture.setPermissions(0o644, Swift.String(sourcePath))
-                    try Fixture.setModification(1_000_000_000, Swift.String(sourcePath))
+                    try `File.System.Copy Tests`.Fixture.setPermissions(0o644, Swift.String(sourcePath))
+                    try `File.System.Copy Tests`.Fixture.setModification(1_000_000_000, Swift.String(sourcePath))
 
-                    let options = File.System.Copy.Options(copyAttributes: true)
+                    let options = File.System.Copy.Options(attributes: true)
                     try File.System.Copy.copy(from: sourcePath, to: destPath, options: options)
 
                     #expect(
-                        try Fixture.permissions(Swift.String(sourcePath))
-                            == Fixture.permissions(Swift.String(destPath))
+                        try `File.System.Copy Tests`.Fixture.permissions(Swift.String(sourcePath))
+                            == `File.System.Copy Tests`.Fixture.permissions(Swift.String(destPath))
                     )
 
-                    let sourceDate = try Fixture.modification(Swift.String(sourcePath))
-                    let destDate = try Fixture.modification(Swift.String(destPath))
+                    let sourceDate = try `File.System.Copy Tests`.Fixture.modification(Swift.String(sourcePath))
+                    let destDate = try `File.System.Copy Tests`.Fixture.modification(Swift.String(destPath))
                     #expect(sourceDate != nil)
                     #expect(destDate != nil)
                     if let sd = sourceDate, let dd = destDate {
@@ -352,7 +352,7 @@ extension `File.System.Copy Tests`.Test.Unit {
             }
 
             @Test
-            func `copyAttributes=false skips explicit attribute copy`() throws {
+            func `attributes=false skips explicit attribute copy`() throws {
                 try File.Directory.temporary { dir in
                     let sourcePath = dir.path / "source.bin"
                     let destPath = dir.path / "dest.bin"
@@ -360,15 +360,15 @@ extension `File.System.Copy Tests`.Test.Unit {
                     let source = bytes(10, 20, 30, 40)
                     try File.System.Write.Atomic.write(source.span, to: sourcePath)
 
-                    try Fixture.setPermissions(0o600, Swift.String(sourcePath))
+                    try `File.System.Copy Tests`.Fixture.setPermissions(0o600, Swift.String(sourcePath))
 
-                    let options = File.System.Copy.Options(copyAttributes: false)
+                    let options = File.System.Copy.Options(attributes: false)
                     try File.System.Copy.copy(from: sourcePath, to: destPath, options: options)
 
-                    #expect(try Fixture.contents(Swift.String(destPath)) == [10, 20, 30, 40])
+                    #expect(try `File.System.Copy Tests`.Fixture.contents(Swift.String(destPath)) == [10, 20, 30, 40])
 
-                    #expect(try Fixture.permissions(Swift.String(sourcePath)) == 0o600)
-                    #expect(try Fixture.permissions(Swift.String(destPath)) != nil)
+                    #expect(try `File.System.Copy Tests`.Fixture.permissions(Swift.String(sourcePath)) == 0o600)
+                    #expect(try `File.System.Copy Tests`.Fixture.permissions(Swift.String(destPath)) != nil)
                 }
             }
 
@@ -388,13 +388,13 @@ extension `File.System.Copy Tests`.Test.Unit {
 
                     try File.System.Write.Atomic.write(largeContent.span, to: sourcePath)
 
-                    let startTime = Fixture.now()
+                    let startTime = `File.System.Copy Tests`.Fixture.now()
                     try File.System.Copy.copy(from: sourcePath, to: destPath)
-                    let elapsed = Fixture.now() - startTime
+                    let elapsed = `File.System.Copy Tests`.Fixture.now() - startTime
 
                     #expect(
-                        try Fixture.contents(Swift.String(sourcePath))
-                            == Fixture.contents(Swift.String(destPath))
+                        try `File.System.Copy Tests`.Fixture.contents(Swift.String(sourcePath))
+                            == `File.System.Copy Tests`.Fixture.contents(Swift.String(destPath))
                     )
 
                     #expect(
@@ -681,7 +681,7 @@ extension `File.System.Copy Tests`.Test.Unit {
             }
 
             @Test
-            func `Copy with copyAttributes=false does not preserve permissions`() throws {
+            func `Copy with attributes=false does not preserve permissions`() throws {
                 try File.Directory.temporary { dir in
                     let sourcePath = dir.path / "source.bin"
                     let destPath = dir.path / "dest.bin"
@@ -698,7 +698,7 @@ extension `File.System.Copy Tests`.Test.Unit {
                     try File.System.Copy.copy(
                         from: sourcePath,
                         to: destPath,
-                        options: .init(copyAttributes: false)
+                        options: .init(attributes: false)
                     )
 
                     let sourceAttrs = try FileManager.default.attributesOfItem(
@@ -718,7 +718,7 @@ extension `File.System.Copy Tests`.Test.Unit {
             }
 
             @Test
-            func `Copy with copyAttributes=false does not preserve timestamps`() throws {
+            func `Copy with attributes=false does not preserve timestamps`() throws {
                 try File.Directory.temporary { dir in
                     let sourcePath = dir.path / "source.bin"
                     let destPath = dir.path / "dest.bin"
@@ -738,7 +738,7 @@ extension `File.System.Copy Tests`.Test.Unit {
                     try File.System.Copy.copy(
                         from: sourcePath,
                         to: destPath,
-                        options: .init(copyAttributes: false)
+                        options: .init(attributes: false)
                     )
 
                     let sourceAttrs = try FileManager.default.attributesOfItem(
@@ -760,7 +760,7 @@ extension `File.System.Copy Tests`.Test.Unit {
             }
 
             @Test
-            func `Copy with copyAttributes=true preserves permissions`() throws {
+            func `Copy with attributes=true preserves permissions`() throws {
                 try File.Directory.temporary { dir in
                     let sourcePath = dir.path / "source.bin"
                     let destPath = dir.path / "dest.bin"
@@ -777,7 +777,7 @@ extension `File.System.Copy Tests`.Test.Unit {
                     try File.System.Copy.copy(
                         from: sourcePath,
                         to: destPath,
-                        options: .init(copyAttributes: true)
+                        options: .init(attributes: true)
                     )
 
                     let sourceAttrs = try FileManager.default.attributesOfItem(
@@ -796,7 +796,7 @@ extension `File.System.Copy Tests`.Test.Unit {
             }
 
             @Test
-            func `Copy with copyAttributes=true preserves timestamps`() throws {
+            func `Copy with attributes=true preserves timestamps`() throws {
                 try File.Directory.temporary { dir in
                     let sourcePath = dir.path / "source.bin"
                     let destPath = dir.path / "dest.bin"
@@ -814,7 +814,7 @@ extension `File.System.Copy Tests`.Test.Unit {
                     try File.System.Copy.copy(
                         from: sourcePath,
                         to: destPath,
-                        options: .init(copyAttributes: true)
+                        options: .init(attributes: true)
                     )
 
                     let sourceAttrs = try FileManager.default.attributesOfItem(

@@ -52,7 +52,7 @@ import Testing
         }
 
         @Test
-        func `Walk respects maxDepth`() throws {
+        func `Walk respects depth`() throws {
             try File.Directory.temporary { dir in
 
                 let subPath = dir.path / "level1"
@@ -64,11 +64,11 @@ import Testing
                 let filePath = sub2Path / "deep.txt"
                 try File.System.Write.Atomic.write(([1] as [UInt8]).map(Byte.init(bitPattern:)), to: filePath)
 
-                let options0 = File.Directory.Walk.Options(maxDepth: 0)
+                let options0 = File.Directory.Walk.Options(depth: 0)
                 let entries0 = try dir.walk(options: options0)
                 #expect(entries0.count == 1)
 
-                let options1 = File.Directory.Walk.Options(maxDepth: 1)
+                let options1 = File.Directory.Walk.Options(depth: 1)
                 let entries1 = try dir.walk(options: options1)
                 #expect(entries1.count == 2)
             }

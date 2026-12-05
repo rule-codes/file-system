@@ -24,7 +24,7 @@ import Testing
                 try File.System.Write.Atomic.write(([1, 2, 3] as [UInt8]).map(Byte.init(bitPattern:)), to: testFile)
                 try File.System.Link.Symbolic.create(at: testLink, pointingTo: testFile)
 
-                let info = try File.System.Stat.info(at: testLink, followSymlinks: false)
+                let info = try File.System.Stat.info(at: testLink, links: .unfollowed)
                 return info.type == .symbolicLink
             } catch {
                 return false
@@ -131,7 +131,7 @@ import Testing
                 let linkPath = dir.path / "link.txt"
                 try File.System.Link.Symbolic.create(at: linkPath, pointingTo: targetPath)
 
-                let info = try File.System.Stat.info(at: linkPath, followSymlinks: false)
+                let info = try File.System.Stat.info(at: linkPath, links: .unfollowed)
                 #expect(info.type == .symbolicLink)
             }
         }

@@ -90,7 +90,7 @@ extension File.System.Copy {
             }
         }
 
-        if options.copyAttributes {
+        if options.attributes {
             copyDirectoryAttributes(from: source, to: destination)
         }
 
@@ -133,7 +133,7 @@ extension File.System.Copy {
             }
         }
 
-        if options.copyAttributes {
+        if options.attributes {
             copyDirectoryTimestamps(from: source, to: destination)
         }
 
@@ -178,7 +178,7 @@ extension File.System.Copy {
 
             let targetPath: File.Path
             do throws(Kernel.Link.Symbolic.Error) {
-                let target = try Kernel.Link.Symbolic.readTarget(at: source.view)
+                let target = try Kernel.Link.Symbolic.target(at: source.view)
                 targetPath = File.Path(copying: target.view)
             } catch {
                 throw .operation("symlink read failed: \(error)")
@@ -249,8 +249,8 @@ extension File.System.Copy {
 
             do throws(Kernel.File.Times.Error) {
                 try Kernel.File.Times.set(
-                    access: sourceInfo.time.access,
-                    modification: sourceInfo.time.modification,
+                    access: sourceInfo.times.access,
+                    modification: sourceInfo.times.modification,
                     at: destination.view
                 )
             } catch {

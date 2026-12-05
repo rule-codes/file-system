@@ -51,6 +51,7 @@ let package = Package(
         .package(url: "https://github.com/rule-codes/memory", branch: "main"),
         .package(url: "https://github.com/rule-codes/time", branch: "main"),
         .package(url: "https://github.com/rule-codes/iso-9945", branch: "main"),
+        .package(url: "https://github.com/rule-codes/string", branch: "main", traits: ["ASCII"]),
     ],
     targets: [
         .target(
@@ -62,6 +63,7 @@ let package = Package(
                 .product(name: "Kernel File", package: "kernel", condition: .when(platforms: [.windows])),
                 .product(name: "Path", package: "path"),
                 .product(name: "ISO 9899 String", package: "iso-9899"),
+                .product(name: "String ASCII", package: "string"),
                 .product(name: "Either", package: "either"),
                 .product(name: "Binary", package: "binary"),
                 .product(name: "IETF RFC 4648", package: "ietf-rfc-4648"),

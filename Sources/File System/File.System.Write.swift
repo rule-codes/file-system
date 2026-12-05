@@ -226,12 +226,7 @@ extension File.System.Write {
         #else
             let fd: Kernel.Descriptor
             do throws(Kernel.File.Open.Error) {
-                fd = try Kernel.File.Open.open(
-                    path: path.view,
-                    mode: .read,
-                    options: [.execClose],
-                    permissions: .none
-                )
+                fd = try Kernel.File.Open.open(path: path.view, mode: .read, permissions: .none, options: [.execClose])
             } catch {
                 throw .directory(
                     path: path,

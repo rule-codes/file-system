@@ -28,7 +28,7 @@
         public static func download(
             _ path: File.Path,
             limit: Swift.Duration = .seconds(120),
-            clock: some Clock<Swift.Duration> = ContinuousClock()
+            clock: some _Concurrency.Clock<Swift.Duration> = ContinuousClock()
         ) async throws(File.Ubiquitous.Error) {
             var url = URL(path)
             guard !local(url) else { return }

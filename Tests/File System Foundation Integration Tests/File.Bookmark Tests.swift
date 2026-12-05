@@ -76,7 +76,7 @@
         }
 
         @Test func `a missing folder cannot be bookmarked`() throws {
-            let missing = try File.Path("/nonexistent-\(UUID().uuidString)/folder")
+            let missing = File.Path("/nonexistent-\(UUID().uuidString)/folder")
             #expect(throws: File.Bookmark.Error.denied) {
                 try File.Bookmark(missing)
             }

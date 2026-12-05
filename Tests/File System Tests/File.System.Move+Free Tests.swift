@@ -21,12 +21,12 @@ extension `File.System.Move Tests`.Test.Unit {
 
     @Test
     func `A name is numbered after its stem, as Finder numbers a copy`() throws {
-        let name = File.Path.Component("Report.pdf")
+        let name = try File.Path.Component("Report.pdf")
         #expect(name.numbered(1).string == "Report.pdf")
         #expect(name.numbered(2).string == "Report 2.pdf")
         #expect(name.numbered(12).string == "Report 12.pdf")
-        #expect(File.Path.Component("Report").numbered(3).string == "Report 3")
-        #expect(File.Path.Component("archive.tar.gz").numbered(2).string == "archive.tar 2.gz")
+        #expect(try File.Path.Component("Report").numbered(3).string == "Report 3")
+        #expect(try File.Path.Component("archive.tar.gz").numbered(2).string == "archive.tar 2.gz")
     }
 
     @Test

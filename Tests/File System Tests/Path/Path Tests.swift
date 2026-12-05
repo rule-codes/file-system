@@ -444,8 +444,8 @@ extension `Path.Component Tests` {
         }
 
         @Test
-        func `ExpressibleByStringLiteral`() {
-            let component: Path.Component = "file.txt"
+        func `A component made from a string holds that string`() throws {
+            let component = try Path.Component(Swift.String("file.txt"))
             #expect(component.string == "file.txt")
         }
 

@@ -62,8 +62,8 @@ extension `Path.Component Tests`.Cleaning.Unit {
     }
 
     @Test
-    func `text with nothing nameable becomes the fallback`() {
-        let fallback: Path.Component = "untitled"
+    func `text with nothing nameable becomes the fallback`() throws {
+        let fallback: Path.Component = try Path.Component("untitled")
         #expect(Path.Component(cleaning: "  ", fallback: fallback) == fallback)
         #expect(Path.Component(cleaning: "/?.", fallback: fallback) == fallback)
         #expect(Path.Component(cleaning: "", fallback: fallback) == fallback)
@@ -72,7 +72,7 @@ extension `Path.Component Tests`.Cleaning.Unit {
 
     @Test
     func `a cleaned name is a lawful component`() throws {
-        let cleaned = Path.Component(cleaning: "a/b\u{0}c", fallback: "x")
+        let cleaned = try Path.Component(cleaning: "a/b\u{0}c", fallback: Path.Component("x"))
         #expect(try Path.Component(cleaned.string) == cleaned)
     }
 }
@@ -88,8 +88,8 @@ extension `Path.Component Tests`.Cleaning.`Edge Case` {
     }
 
     @Test
-    func `cleaning a cleaned name changes nothing`() {
-        let once = Path.Component(cleaning: " con / x. ", fallback: "x")
+    func `cleaning a cleaned name changes nothing`() throws {
+        let once = try Path.Component(cleaning: " con / x. ", fallback: Path.Component("x"))
         #expect(Path.Component(cleaning: once.string) == once)
     }
 

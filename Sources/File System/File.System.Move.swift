@@ -49,7 +49,7 @@ extension File.System.Move {
         if isDirectory {
             let directoryOptions = File.System.Copy.Options(
                 overwrite: options.overwrite,
-                copyAttributes: true,
+                attributes: true,
                 followSymlinks: false
             )
             do throws(File.System.Copy.Error) {
@@ -67,7 +67,7 @@ extension File.System.Move {
 
         let copyOptions = File.System.Copy.Options(
             overwrite: options.overwrite,
-            copyAttributes: true,
+            attributes: true,
             followSymlinks: true
         )
 

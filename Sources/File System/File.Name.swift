@@ -2,6 +2,7 @@ import Binary
 public import ISO_9899_String
 public import Kernel
 import IETF_RFC_4648
+import String_ASCII
 
 extension File {
 
@@ -66,7 +67,7 @@ extension File.Name: CustomDebugStringConvertible {
         if let str = Swift.String(self) {
             return "File.Name(\"\(str)\")"
         } else {
-            let hex = units.platformNativeHex(uppercase: true)
+            let hex = units.hexadecimal()
             #if os(Windows)
                 return "File.Name(invalidUTF16: [\(hex)])"
             #else
@@ -290,7 +291,7 @@ extension File.Name: Binary.Serializable {
         into buffer: inout Buffer
     ) where Buffer.Element == Byte {
         var tmp: [UInt8] = []
-        value.units.appendUTF8(into: &tmp)
+        value.units.transcode(into: &tmp)
         buffer.append(contentsOf: tmp.map(Byte.init(bitPattern:)))
     }
 }

@@ -516,10 +516,10 @@ extension `File.System.Write.Atomic Tests`.Test.Integration {
     func `createIntermediates is independent of Options`() throws {
         try File.Directory.temporary { dir in
 
-            let configurations: [(File.System.Write.Atomic.Options, File.Path.Component)] = [
-                (.init(strategy: .replaceExisting, durability: .full), "replaceExisting-full"),
-                (.init(strategy: .noClobber, durability: .dataOnly), "noClobber-dataOnly"),
-                (.init(strategy: .replaceExisting, durability: .none), "replaceExisting-none"),
+            let configurations: [(File.System.Write.Atomic.Options, File.Path.Component)] = try [
+                (.init(strategy: .replaceExisting, durability: .full), File.Path.Component("replaceExisting-full")),
+                (.init(strategy: .noClobber, durability: .dataOnly), File.Path.Component("noClobber-dataOnly")),
+                (.init(strategy: .replaceExisting, durability: .none), File.Path.Component("replaceExisting-none")),
             ]
 
             for (options, name) in configurations {

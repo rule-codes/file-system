@@ -114,7 +114,7 @@ extension `File.Directory.Walk Tests` {
         }
 
         @Test
-        func `Options.maxDepth limits recursion`() throws {
+        func `Options.depth limits recursion`() throws {
             try File.Directory.temporary { dir in
 
                 let a = dir.path / "a"
@@ -126,11 +126,11 @@ extension `File.Directory.Walk Tests` {
                 let h = try File.Handle.open(c, mode: .write, options: [.create, .execClose])
                 try h.close()
 
-                let entries0 = try dir.walk(options: .init(maxDepth: 0))
+                let entries0 = try dir.walk(options: .init(depth: 0))
                 #expect(entries0.count == 1)
                 #expect(Swift.String(entries0[0].name) == "a")
 
-                let entries1 = try dir.walk(options: .init(maxDepth: 1))
+                let entries1 = try dir.walk(options: .init(depth: 1))
                 #expect(entries1.count == 2)
             }
         }
@@ -162,7 +162,7 @@ extension `File.Directory.Walk Tests` {
         @Test
         func `Options default values`() {
             let options = File.Directory.Walk.Options()
-            #expect(options.maxDepth == nil)
+            #expect(options.depth == nil)
             #expect(options.followSymlinks == false)
             #expect(options.includeHidden == true)
         }
@@ -170,11 +170,11 @@ extension `File.Directory.Walk Tests` {
         @Test
         func `Options custom values`() {
             let options = File.Directory.Walk.Options(
-                maxDepth: 5,
+                depth: 5,
                 followSymlinks: true,
                 includeHidden: false
             )
-            #expect(options.maxDepth == 5)
+            #expect(options.depth == 5)
             #expect(options.followSymlinks == true)
             #expect(options.includeHidden == false)
         }

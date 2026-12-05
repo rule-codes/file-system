@@ -50,7 +50,7 @@
                 let table: File.Path = "/dev/fd"
                 var count = 0
                 for entry in try File.Directory.Contents.list(at: File.Directory(table)) {
-                    guard let path = entry.pathIfValid else { continue }
+                    guard let path = entry.validPath else { continue }
                     do throws(Kernel.File.Stats.Error) {
                         let info = try File.System.Stat.info(at: path)
                         if info.type == .directory, nodes.contains(Node(inode: info.inode)) { count += 1 }
@@ -137,7 +137,7 @@
                     _ = try await File.Directory.Watch.Test.take(3, from: &iterator)
                     #expect(try File.Directory.Watch.Test.descriptors(on: [nodeB]) == 1)
 
-                    try File.System.Delete.delete(at: b, recursive: true)
+                    try File.System.Delete.delete(at: b, contents: .deleted)
 
                     let changed = try await iterator.next()
                     #expect(changed?.path == a)
@@ -163,7 +163,7 @@
                     try File.System.Metadata.Permissions.set([], at: locked)
                     defer {
                         try? File.System.Metadata.Permissions.set(
-                            [.ownerRead, .ownerWrite, .ownerExecute],
+                            [.owner.read, .owner.write, .owner.execute],
                             at: locked
                         )
                     }
@@ -238,7 +238,7 @@
                     var iterator = File.Directory(root).watch().makeAsyncIterator()
                     _ = try await File.Directory.Watch.Test.take(1, from: &iterator)
 
-                    try File.System.Delete.delete(at: root, recursive: true)
+                    try File.System.Delete.delete(at: root, contents: .deleted)
 
                     await #expect(throws: File.Directory.Watch.Error.removed(root)) {
                         _ = try await iterator.next()
