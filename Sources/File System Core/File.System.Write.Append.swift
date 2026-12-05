@@ -12,7 +12,7 @@ extension File.System.Write.Append {
         to path: borrowing File.Path,
         options: File.System.Create.Options = .init()
     ) throws(Self.Error) {
-        try S.withSerializedBytes(value) {
+        try S.withSpan(value) {
             (span: borrowing Swift.Span<Byte>) throws(Self.Error) in
             try append(span, to: path, options: options)
         }

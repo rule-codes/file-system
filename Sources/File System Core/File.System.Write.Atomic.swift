@@ -27,7 +27,7 @@ extension File.System.Write.Atomic {
         options: Options = Options(),
         createIntermediates: Bool = false
     ) throws(Error) {
-        try S.withSerializedBytes(value) {
+        try S.withSpan(value) {
             (span: borrowing Swift.Span<Byte>) throws(Error) in
             try write(span, to: path, options: options, createIntermediates: createIntermediates)
         }

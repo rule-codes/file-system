@@ -25,7 +25,7 @@
         ///   ``File/Ubiquitous/Error/cancelled`` when the task is cancelled while waiting.
         public static func download(
             _ path: File.Path,
-            limit: Duration = .seconds(120)
+            limit: Swift.Duration = .seconds(120)
         ) async throws(File.Ubiquitous.Error) {
             var url = URL(path)
             guard !local(url) else { return }

@@ -57,8 +57,6 @@ extension File {
 }
 
 #if Threads
-    public import Either
-    public import Kernel
     public import Thread_Pool
 
     extension File.Read {

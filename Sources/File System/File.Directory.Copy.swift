@@ -45,7 +45,6 @@ extension File.Directory {
 
 #if Threads
     public import Either
-    public import Kernel
     public import Thread_Pool
 
     extension File.Directory.Copy {

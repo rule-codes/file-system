@@ -64,7 +64,7 @@ let package = Package(
                 .product(name: "ISO 9899 String", package: "iso-9899"),
                 .product(name: "Either", package: "either"),
                 .product(name: "Binary", package: "binary"),
-                .product(name: "RFC 4648", package: "ietf-rfc-4648"),
+                .product(name: "IETF RFC 4648", package: "ietf-rfc-4648"),
                 .product(name: "ISO 9945 Kernel Time", package: "iso-9945", condition: .when(platforms: [.linux])),
                 .product(name: "Time", package: "time", condition: .when(platforms: [.linux])),
             ]
