@@ -18,14 +18,14 @@ extension File.Create {
     @discardableResult
     @inlinable
     public func touch() throws(File.Handle.Open.Error<Never>) -> File {
-        try File.Handle.open(path, options: [.create]).readWrite { _ in }
+        try File.Handle.open(path, options: [.create]).updating { _ in }
         return File(path)
     }
 
     @discardableResult
     @inlinable
     public func touch() async throws(File.Handle.Open.Error<Never>) -> File {
-        try File.Handle.open(path, options: [.create]).readWrite { _ in }
+        try File.Handle.open(path, options: [.create]).updating { _ in }
         return File(path)
     }
 }

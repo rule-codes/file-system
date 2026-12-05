@@ -1,9 +1,16 @@
-import File_System
-public import File_System_Core
+public import File_System
 import Kernel
 
-public func createGlobTestFiles(in directory: File.Directory) throws {
-    let files = [
+extension Test.Glob {
+
+    /// The tree of files the glob tests match against.
+    public enum Fixture {}
+}
+
+extension Test.Glob.Fixture {
+
+    /// The files of the fixture, relative to its directory.
+    public static let files = [
         "file1.txt",
         "file2.txt",
         "file3.md",
@@ -16,18 +23,35 @@ public func createGlobTestFiles(in directory: File.Directory) throws {
         ".config/settings.json",
     ]
 
-    for file in files {
-        let fullPath = directory.path.appending(try File.Path(file))
+    /// Makes the fixture's files, empty, in `directory`.
+    public static func create(in directory: File.Directory) throws(Error) {
+        for file in files {
+            let relative: File.Path
+            do throws(File.Path.Error) {
+                relative = try File.Path(file)
+            } catch {
+                throw .path(error)
+            }
+            let fullPath = directory.path.appending(relative)
 
-        let parentPath = fullPath.parent
-        if let parent = parentPath, !File.System.Stat.exists(at: parent) {
-            try File.System.Create.Directory.create(at: parent)
+            if let parent = fullPath.parent, !File.System.Stat.exists(at: parent) {
+                do throws(File.System.Create.Directory.Error) {
+                    try File.System.Create.Directory.create(at: parent)
+                } catch {
+                    throw .directory(error)
+                }
+            }
+
+            do throws(File.System.Write.Atomic.Error) {
+                try File.System.Write.Atomic.write([Byte]().span, to: fullPath)
+            } catch {
+                throw .write(error)
+            }
         }
-
-        try File.System.Write.Atomic.write(
-            [Byte]().span,
-            to: fullPath,
-            options: .init()
-        )
     }
+}
+
+@available(*, deprecated, renamed: "Test.Glob.Fixture.create(in:)")
+public func createGlobTestFiles(in directory: File.Directory) throws {
+    try Test.Glob.Fixture.create(in: directory)
 }

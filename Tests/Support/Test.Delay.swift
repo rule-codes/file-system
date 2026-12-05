@@ -1,3 +1,4 @@
+public import Kernel
 #if os(Windows)
     import WinSDK
 #elseif canImport(Glibc)
@@ -33,20 +34,40 @@ extension Test {
 
 extension Test.Retry {
 
-    public static func withDelay<T>(
-        attempts: Int,
-        delayMs: UInt32 = 50,
-        _ body: () throws -> T
-    ) rethrows -> T {
-        precondition(attempts >= 1, "attempts must be >= 1")
-        for _ in 0..<(attempts - 1) {
-            do {
+    /// Runs `body` up to `attempts` times, with `delay` milliseconds between attempts, and returns its first result.
+    /// The error of the last attempt is thrown.
+    public static func run<T, E: Swift.Error>(
+        attempts: Cardinal,
+        delay: UInt32 = 50,
+        _ body: () throws(E) -> T
+    ) throws(E) -> T {
+        precondition(attempts >= .one, "attempts must be >= 1")
+        let retries = Int(clamping: attempts) - 1
+        for _ in 0..<retries {
+            do throws(E) {
                 return try body()
             } catch {
-                Test.Delay.milliseconds(delayMs)
+                Test.Delay.milliseconds(delay)
             }
         }
 
         return try body()
+    }
+
+    @available(*, deprecated, message: "rewrite: run(attempts: Cardinal(UInt(clamping: $0)), $1)")
+    public static func withDelay<T>(
+        attempts: Int,
+        _ body: () throws -> T
+    ) rethrows -> T {
+        try run(attempts: Cardinal(UInt(clamping: attempts)), body)
+    }
+
+    @available(*, deprecated, message: "rewrite: run(attempts: Cardinal(UInt(clamping: $0)), delay: $1, $2)")
+    public static func withDelay<T>(
+        attempts: Int,
+        delayMs: UInt32,
+        _ body: () throws -> T
+    ) rethrows -> T {
+        try run(attempts: Cardinal(UInt(clamping: attempts)), delay: delayMs, body)
     }
 }

@@ -61,9 +61,9 @@
         ///   ``File/Bookmark/Error/path(_:)`` when the item's location is no valid path.
         public func resolve() throws(File.Bookmark.Error) -> File.Bookmark.Resolution {
             var stale = false
-            // swift-linter:disable:next try optional
-            // REASON: URL(resolvingBookmarkData:) throws untyped; bytes that do not resolve are an unresolved bookmark.
             guard
+                // swift-linter:disable:next try optional
+                // REASON: URL(resolvingBookmarkData:) throws untyped; bytes that do not resolve are an unresolved bookmark.
                 let url = try? URL(
                     resolvingBookmarkData: Data(bytes.map(UInt8.init(bitPattern:))),
                     options: Self.resolution,

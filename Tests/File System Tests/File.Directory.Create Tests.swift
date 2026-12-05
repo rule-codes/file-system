@@ -22,7 +22,7 @@ extension File.Directory.Create.Test {
 
     private static func remove(_ path: File.Path) async throws(File.System.Delete.Error) {
         try File.Directory(path).delete.recursive()
-        try File(path / "gone").delete.ifExists()
+        try File(path / "gone").delete.existing()
     }
 
     @Test
@@ -49,7 +49,7 @@ extension File.Directory.Create.Test {
 
                 try await File.Directory(dir.path / "a").delete.recursive(on: .shared)
                 #expect(!File.System.Stat.exists(at: dir.path / "a"))
-                try await File(dir.path / "gone").delete.ifExists(on: .shared)
+                try await File(dir.path / "gone").delete.existing(on: .shared)
             }
         }
     }

@@ -33,7 +33,7 @@
                     permissions: Kernel.File.Permissions(rawValue: 0o644)
                 )
                 defer {
-                    try? try Kernel.File.Delete.delete(path.view)
+                    do throws(Kernel.File.Delete.Error) { try Kernel.File.Delete.delete(path.view) } catch {}
                 }
 
                 let stats = try await io.stat(path)
@@ -51,7 +51,7 @@
                 let pathString = Kernel.Temporary.filePath(prefix: "fs-io-default")
                 let path = try File.Path(pathString)
                 defer {
-                    try? try Kernel.File.Delete.delete(path.view)
+                    do throws(Kernel.File.Delete.Error) { try Kernel.File.Delete.delete(path.view) } catch {}
                 }
                 var fd: Kernel.Descriptor = .invalid
                 fd = try Kernel.File.Open.open(
@@ -77,7 +77,7 @@
                 let pathString = Kernel.Temporary.filePath(prefix: "fs-io-rw")
                 let path = try File.Path(pathString)
                 defer {
-                    try? try Kernel.File.Delete.delete(path.view)
+                    do throws(Kernel.File.Delete.Error) { try Kernel.File.Delete.delete(path.view) } catch {}
                 }
 
                 var fd: Kernel.Descriptor = .invalid
@@ -90,7 +90,7 @@
 
                 let payload: [Byte] = ([0xDE, 0xAD, 0xBE, 0xEF] as [UInt8]).map(Byte.init(bitPattern:))
                 let written = try await io.write(to: fd, from: payload.span)
-                #expect(written == payload.count)
+                #expect(Int(clamping: written) == payload.count)
 
                 let stats = try await io.stat(path)
                 #expect(stats.size.underlying == UInt64(payload.count))

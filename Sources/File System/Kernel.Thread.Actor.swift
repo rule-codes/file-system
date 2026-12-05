@@ -35,26 +35,58 @@
             }
         }
 
+        /// Reads into `output` from `descriptor`, and returns how many bytes it read.
         public func read(
             from descriptor: borrowing Kernel.Descriptor,
             into output: inout Span<Byte>.Output
-        ) throws(File.System.IO.Error) -> Int {
+        ) throws(File.System.IO.Error) -> Cardinal {
             do throws(Kernel.IO.Read.Error) {
-                return try Kernel.IO.Read.read(descriptor, into: &output)
+                let read = try Kernel.IO.Read.read(descriptor, into: &output)
+                return Cardinal(UInt(read))
             } catch {
                 throw .read(error)
             }
         }
 
+        /// Writes `bytes` to `descriptor`, and returns how many bytes it wrote.
+        public func write(
+            to descriptor: borrowing Kernel.Descriptor,
+            from bytes: Span<Byte>
+        ) throws(File.System.IO.Error) -> Cardinal {
+            do throws(Kernel.IO.Write.Error) {
+                let written = try Kernel.IO.Write.write(descriptor, from: bytes)
+                return Cardinal(UInt(written))
+            } catch {
+                throw .write(error)
+            }
+        }
+
+        @available(
+            *,
+            deprecated,
+            message: "read(from:into:) returns a Cardinal; where an Int is needed, convert it with Int(clamping:)"
+        )
+        @_disfavoredOverload
+        public func read(
+            from descriptor: borrowing Kernel.Descriptor,
+            into output: inout Span<Byte>.Output
+        ) throws(File.System.IO.Error) -> Int {
+            let read: Cardinal = try read(from: descriptor, into: &output)
+            return Int(clamping: read)
+        }
+
+        @available(
+            *,
+            deprecated,
+            message: "write(to:from:) returns a Cardinal; where an Int is needed, convert it with Int(clamping:)"
+        )
+        @_disfavoredOverload
         public func write(
             to descriptor: borrowing Kernel.Descriptor,
             from bytes: Span<Byte>
         ) throws(File.System.IO.Error) -> Int {
-            do throws(Kernel.IO.Write.Error) {
-                return try Kernel.IO.Write.write(descriptor, from: bytes)
-            } catch {
-                throw .write(error)
-            }
+            let written: Cardinal = try write(to: descriptor, from: bytes)
+            return Int(clamping: written)
         }
 
         public func close(_ descriptor: consuming Kernel.Descriptor) {

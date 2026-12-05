@@ -63,10 +63,10 @@ extension `File.Read Tests`.Test {
         try File.Directory.temporary { dir in
             let path = dir.path / "present.bin"
             let content: [Byte] = ([7, 8] as [UInt8]).map(Byte.init(bitPattern:))
-            #expect(try File(path).read.ifExists() == nil)
+            #expect(try File(path).read.existing() == nil)
 
             try File.System.Write.Atomic.write(content.span, to: path)
-            #expect(try File(path).read.ifExists() == content)
+            #expect(try File(path).read.existing() == content)
         }
     }
 
@@ -74,7 +74,7 @@ extension `File.Read Tests`.Test {
     func `ifExists still throws for a directory`() throws {
         try File.Directory.temporary { dir in
             do throws(File.System.Read.Full.Error) {
-                _ = try File(dir.path).read.ifExists()
+                _ = try File(dir.path).read.existing()
                 Issue.record("a directory was read")
             } catch {
                 #expect(error.isDirectory)

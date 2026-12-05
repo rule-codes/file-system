@@ -5,7 +5,6 @@
 
         import Kernel
         @testable import File_System
-        import File_System_Core
         import File_System_Test_Support
 
         extension File.Directory.Watch {

@@ -177,7 +177,8 @@
             /// opened: it vanished, or the process may not read it.
             private func watch(_ path: File.Path) throws(File.Directory.Watch.Error) -> Bool {
                 guard let handle else { return false }
-                guard ids.count < options.limit else { throw .limit(options.limit) }
+                let limit = Int(clamping: options.limit)
+                guard ids.count < limit else { throw .limit(limit) }
 
                 var descriptor: Kernel.Descriptor = .invalid
                 do throws(Kernel.File.Open.Error) {

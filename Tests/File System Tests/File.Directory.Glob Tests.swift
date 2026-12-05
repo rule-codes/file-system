@@ -5,7 +5,6 @@
 
         import Kernel
         @testable import File_System
-        @testable import File_System_Core
         import File_System_Test_Support
 
         extension File.Directory.Glob {
@@ -30,7 +29,7 @@
             @Test
             func `Match simple wildcard pattern`() throws {
                 try File.Directory.temporary { dir in
-                    try createGlobTestFiles(in: dir)
+                    try Test.Glob.Fixture.create(in: dir)
 
                     let matches = try dir.glob(include: ["*.txt"])
 
@@ -46,7 +45,7 @@
             @Test
             func `Match question mark wildcard`() throws {
                 try File.Directory.temporary { dir in
-                    try createGlobTestFiles(in: dir)
+                    try Test.Glob.Fixture.create(in: dir)
 
                     let matches = try dir.glob(include: ["file?.txt"])
 
@@ -61,7 +60,7 @@
             @Test
             func `Match literal pattern`() throws {
                 try File.Directory.temporary { dir in
-                    try createGlobTestFiles(in: dir)
+                    try Test.Glob.Fixture.create(in: dir)
 
                     let matches = try dir.glob(include: ["file1.txt"])
 
@@ -74,7 +73,7 @@
             @Test
             func `Match with path segments`() throws {
                 try File.Directory.temporary { dir in
-                    try createGlobTestFiles(in: dir)
+                    try Test.Glob.Fixture.create(in: dir)
 
                     let matches = try dir.glob(include: ["src/*.swift"])
 
@@ -90,7 +89,7 @@
             @Test
             func `Match returns empty for no matches`() throws {
                 try File.Directory.temporary { dir in
-                    try createGlobTestFiles(in: dir)
+                    try Test.Glob.Fixture.create(in: dir)
 
                     let matches = try dir.glob(include: ["*.xyz"])
 
@@ -103,7 +102,7 @@
             @Test
             func `Match double star recursive`() throws {
                 try File.Directory.temporary { dir in
-                    try createGlobTestFiles(in: dir)
+                    try Test.Glob.Fixture.create(in: dir)
 
                     let matches = try dir.glob(include: ["**/*.swift"])
 
@@ -119,7 +118,7 @@
             @Test
             func `Match double star finds all md files`() throws {
                 try File.Directory.temporary { dir in
-                    try createGlobTestFiles(in: dir)
+                    try Test.Glob.Fixture.create(in: dir)
 
                     let matches = try dir.glob(include: ["**/*.md"])
 
@@ -137,7 +136,7 @@
             @Test
             func `files() returns only files`() throws {
                 try File.Directory.temporary { dir in
-                    try createGlobTestFiles(in: dir)
+                    try Test.Glob.Fixture.create(in: dir)
 
                     let files = try dir.glob.files(include: ["*"])
 
@@ -152,7 +151,7 @@
             @Test
             func `files() recursive finds all swift files`() throws {
                 try File.Directory.temporary { dir in
-                    try createGlobTestFiles(in: dir)
+                    try Test.Glob.Fixture.create(in: dir)
 
                     let files = try dir.glob.files(include: ["**/*.swift"])
 
@@ -170,7 +169,7 @@
             @Test
             func `directories() returns only directories`() throws {
                 try File.Directory.temporary { dir in
-                    try createGlobTestFiles(in: dir)
+                    try Test.Glob.Fixture.create(in: dir)
 
                     let dirs = try dir.glob.directories(include: ["*"])
 
@@ -185,7 +184,7 @@
             @Test
             func `directories() recursive finds all subdirectories`() throws {
                 try File.Directory.temporary { dir in
-                    try createGlobTestFiles(in: dir)
+                    try Test.Glob.Fixture.create(in: dir)
 
                     let dirs = try dir.glob.directories(include: ["**/*"])
 
@@ -202,7 +201,7 @@
             @Test
             func `Match.isFile returns true for files`() throws {
                 try File.Directory.temporary { dir in
-                    try createGlobTestFiles(in: dir)
+                    try Test.Glob.Fixture.create(in: dir)
 
                     let matches = try dir.glob(include: ["file1.txt"])
 
@@ -217,7 +216,7 @@
             @Test
             func `Match.isDirectory returns true for directories`() throws {
                 try File.Directory.temporary { dir in
-                    try createGlobTestFiles(in: dir)
+                    try Test.Glob.Fixture.create(in: dir)
 
                     let matches = try dir.glob(include: ["src"])
 
@@ -232,7 +231,7 @@
             @Test
             func `Match.path returns absolute path`() throws {
                 try File.Directory.temporary { dir in
-                    try createGlobTestFiles(in: dir)
+                    try Test.Glob.Fixture.create(in: dir)
 
                     let matches = try dir.glob(include: ["file1.txt"])
 
@@ -248,7 +247,7 @@
             @Test
             func `Match with exclusion pattern`() throws {
                 try File.Directory.temporary { dir in
-                    try createGlobTestFiles(in: dir)
+                    try Test.Glob.Fixture.create(in: dir)
 
                     let matches = try dir.glob(
                         include: ["*.txt"],
@@ -263,7 +262,7 @@
             @Test
             func `Match with multiple include patterns`() throws {
                 try File.Directory.temporary { dir in
-                    try createGlobTestFiles(in: dir)
+                    try Test.Glob.Fixture.create(in: dir)
 
                     let matches = try dir.glob(include: ["*.txt", "*.md"])
 
@@ -279,7 +278,7 @@
             @Test
             func `Match with multiple exclude patterns`() throws {
                 try File.Directory.temporary { dir in
-                    try createGlobTestFiles(in: dir)
+                    try Test.Glob.Fixture.create(in: dir)
 
                     let matches = try dir.glob(
                         include: ["**/*.swift"],
@@ -296,7 +295,7 @@
             @Test
             func `Dotfiles explicit policy excludes hidden files`() throws {
                 try File.Directory.temporary { dir in
-                    try createGlobTestFiles(in: dir)
+                    try Test.Glob.Fixture.create(in: dir)
 
                     let options = Glob.Options(dotfiles: .explicit)
                     let matches = try dir.glob(include: ["*.txt"], options: options)
@@ -310,7 +309,7 @@
             @Test
             func `Dotfiles always policy includes hidden files`() throws {
                 try File.Directory.temporary { dir in
-                    try createGlobTestFiles(in: dir)
+                    try Test.Glob.Fixture.create(in: dir)
 
                     let options = Glob.Options(dotfiles: .always)
                     let matches = try dir.glob(include: ["*.txt"], options: options)
@@ -324,7 +323,7 @@
             @Test
             func `Deterministic ordering sorts results`() throws {
                 try File.Directory.temporary { dir in
-                    try createGlobTestFiles(in: dir)
+                    try Test.Glob.Fixture.create(in: dir)
 
                     let options = Glob.Options(ordering: .deterministic)
                     let matches = try dir.glob(include: ["*.txt"], options: options)
@@ -348,7 +347,7 @@
             @Test
             func `Match pattern with only star`() throws {
                 try File.Directory.temporary { dir in
-                    try createGlobTestFiles(in: dir)
+                    try Test.Glob.Fixture.create(in: dir)
 
                     let matches = try dir.glob(include: ["*"])
 
@@ -359,7 +358,7 @@
             @Test
             func `Match Equatable conformance`() throws {
                 try File.Directory.temporary { dir in
-                    try createGlobTestFiles(in: dir)
+                    try Test.Glob.Fixture.create(in: dir)
 
                     let matches1 = try dir.glob(include: ["file1.txt"])
                     let matches2 = try dir.glob(include: ["file1.txt"])
@@ -371,7 +370,7 @@
             @Test
             func `Match Hashable conformance`() throws {
                 try File.Directory.temporary { dir in
-                    try createGlobTestFiles(in: dir)
+                    try Test.Glob.Fixture.create(in: dir)
 
                     let matches = try dir.glob(include: ["*.txt"])
                     let matchSet = Set(matches)

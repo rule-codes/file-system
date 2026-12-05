@@ -20,11 +20,12 @@ extension File.Directory.Delete {
 
     @inlinable
     public func recursive() throws(File.System.Delete.Error) {
-        try File.System.Delete.delete(at: path, recursive: true)
+        try File.System.Delete.delete(at: path, contents: .deleted)
     }
 
+    /// Deletes what is at the path, and does nothing when nothing is there.
     @inlinable
-    public func ifExists() throws(File.System.Delete.Error) {
+    public func existing() throws(File.System.Delete.Error) {
         do throws(File.System.Delete.Error) {
             try File.System.Delete.delete(at: path)
         } catch {
@@ -33,6 +34,12 @@ extension File.Directory.Delete {
             }
             throw error
         }
+    }
+
+    @available(*, deprecated, renamed: "existing()")
+    @inlinable
+    public func ifExists() throws(File.System.Delete.Error) {
+        try existing()
     }
 }
 
@@ -66,12 +73,15 @@ extension File.Directory {
         public func recursive(on pool: Kernel.Thread.Pool) async throws(Either<Kernel.Thread.Pool.Error, File.System.Delete.Error>) {
             let path = self.path
             try await pool.run { () throws(File.System.Delete.Error) in
-                try File.System.Delete.delete(at: path, recursive: true)
+                try File.System.Delete.delete(at: path, contents: .deleted)
             }
         }
 
+        /// Deletes what is at the path on `pool`, and does nothing when nothing is there.
         @inlinable
-        public func ifExists(on pool: Kernel.Thread.Pool) async throws(Either<Kernel.Thread.Pool.Error, File.System.Delete.Error>) {
+        public func existing(
+            on pool: Kernel.Thread.Pool
+        ) async throws(Either<Kernel.Thread.Pool.Error, File.System.Delete.Error>) {
             let path = self.path
             do throws(Either<Kernel.Thread.Pool.Error, File.System.Delete.Error>) {
                 try await pool.run { () throws(File.System.Delete.Error) in
@@ -83,6 +93,14 @@ extension File.Directory {
                 }
                 throw error
             }
+        }
+
+        @available(*, deprecated, renamed: "existing(on:)")
+        @inlinable
+        public func ifExists(
+            on pool: Kernel.Thread.Pool
+        ) async throws(Either<Kernel.Thread.Pool.Error, File.System.Delete.Error>) {
+            try await existing(on: pool)
         }
     }
 #endif

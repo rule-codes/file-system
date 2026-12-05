@@ -1,5 +1,4 @@
-import File_System
-public import File_System_Core
+public import File_System
 
 #if canImport(Darwin)
     import Darwin
@@ -75,7 +74,7 @@ extension File.Directory.Temporary {
                 }
                 let path = base.path / component
                 do throws(File.System.Delete.Error) {
-                    try File.System.Delete.delete(at: path, recursive: true)
+                    try File.System.Delete.delete(at: path, contents: .deleted)
                 } catch {}
             }
         }
@@ -112,7 +111,7 @@ extension File.Directory.Temporary.Scope {
         try File.System.Create.Directory.create(at: path)
         defer {
             do throws(File.System.Delete.Error) {
-                try File.System.Delete.delete(at: path, recursive: true)
+                try File.System.Delete.delete(at: path, contents: .deleted)
             } catch {}
         }
 
@@ -130,7 +129,7 @@ extension File.Directory.Temporary.Scope {
         try File.System.Create.Directory.create(at: path)
         defer {
             do throws(File.System.Delete.Error) {
-                try File.System.Delete.delete(at: path, recursive: true)
+                try File.System.Delete.delete(at: path, contents: .deleted)
             } catch {}
         }
 
