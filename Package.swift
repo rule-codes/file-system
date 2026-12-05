@@ -26,7 +26,7 @@ let package = Package(
         .package(url: "https://github.com/rule-codes/environment", branch: "main"),
         .package(url: "https://github.com/rule-codes/kernel", branch: "main"),
         .package(url: "https://github.com/rule-codes/linux", branch: "main"),
-        .package(url: "https://github.com/rule-codes/iso-9899", branch: "main"),
+        .package(url: "https://github.com/rule-codes/iso-9899", branch: "main", traits: ["String"]),
         .package(url: "https://github.com/rule-codes/io-kernel", branch: "main"),
         .package(url: "https://github.com/rule-codes/thread", branch: "main"),
         .package(
