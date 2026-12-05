@@ -90,7 +90,7 @@ extension File.System {
 
         /// The `.trashinfo` for `path`, trashed now: its path percent-encoded with the slashes kept, and the date in
         /// local time as `YYYY-MM-DDThh:mm:ss`.
-        static func record(_ path: File.Path, at instant: Time.Instant = ISO.`9945`.Kernel.Time.realtime()) -> [Byte] {
+        static func record(_ path: File.Path, at instant: Time.Instant = Time.Instant.realtime()) -> [Byte] {
             let text =
                 "[Trash Info]\nPath=" + percentEncode(path.string.utf8)
                 + "\nDeletionDate=" + date(instant, in: .local) + "\n"
@@ -127,7 +127,7 @@ extension File.System {
             let offset = rule.offset(at: instant).offset.underlying
             let magnitude = Swift.Int64(Swift.Int(clamping: offset.magnitude.value))
             let seconds = offset.polarity == .negative ? -magnitude : magnitude
-            let localSeconds = instant.secondsSinceUnixEpoch + seconds
+            let localSeconds = instant.seconds + seconds
             let daySeconds: Swift.Int64 = 86_400
             var days = localSeconds / daySeconds
             var remainder = localSeconds % daySeconds
