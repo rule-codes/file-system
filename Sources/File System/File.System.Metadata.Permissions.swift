@@ -35,42 +35,6 @@ extension File.System.Metadata.Permissions {
     ]
 }
 
-extension File.System.Metadata.Permissions {
-
-    @available(*, deprecated, renamed: "owner.read")
-    public static var ownerRead: Self { owner.read }
-    @available(*, deprecated, renamed: "owner.write")
-    public static var ownerWrite: Self { owner.write }
-    @available(*, deprecated, renamed: "owner.execute")
-    public static var ownerExecute: Self { owner.execute }
-
-    @available(*, deprecated, renamed: "group.read")
-    public static var groupRead: Self { group.read }
-    @available(*, deprecated, renamed: "group.write")
-    public static var groupWrite: Self { group.write }
-    @available(*, deprecated, renamed: "group.execute")
-    public static var groupExecute: Self { group.execute }
-
-    @available(*, deprecated, renamed: "other.read")
-    public static var otherRead: Self { other.read }
-    @available(*, deprecated, renamed: "other.write")
-    public static var otherWrite: Self { other.write }
-    @available(*, deprecated, renamed: "other.execute")
-    public static var otherExecute: Self { other.execute }
-
-    @available(*, deprecated, renamed: "owner.all")
-    public static var ownerAll: Self { owner.all }
-    @available(*, deprecated, renamed: "group.all")
-    public static var groupAll: Self { group.all }
-    @available(*, deprecated, renamed: "other.all")
-    public static var otherAll: Self { other.all }
-
-    @available(*, deprecated, renamed: "default.file")
-    public static var defaultFile: Self { `default`.file }
-    @available(*, deprecated, renamed: "default.directory")
-    public static var defaultDirectory: Self { `default`.directory }
-}
-
 extension File.System.Metadata.Permissions.Error {
 
     public var isNotFound: Bool {

@@ -74,27 +74,3 @@ extension File.System.Create.Directory {
         }
     }
 }
-
-extension File.System.Create.Directory {
-
-    @available(*, deprecated, message: "rewrite: create(at: $0, intermediates: $1 ? .created : .required)")
-    public static func create(
-        at path: borrowing File.Path,
-        createIntermediates: Bool
-    ) throws(Self.Error) {
-        try create(at: path, intermediates: createIntermediates ? .created : .required)
-    }
-
-    @available(
-        *,
-        deprecated,
-        message: "rewrite: create(at: $0, intermediates: $2 ? .created : .required, options: $1)"
-    )
-    public static func create(
-        at path: borrowing File.Path,
-        options: Options,
-        createIntermediates: Bool
-    ) throws(Self.Error) {
-        try create(at: path, intermediates: createIntermediates ? .created : .required, options: options)
-    }
-}

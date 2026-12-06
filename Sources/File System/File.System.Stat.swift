@@ -110,15 +110,3 @@ extension File.System.Stat {
         return info.type == .symbolicLink
     }
 }
-
-extension File.System.Stat {
-
-    @available(*, deprecated, message: "rewrite: info(at: $0, links: $1 ? .followed : .unfollowed)")
-    @inlinable
-    public static func info(
-        at path: borrowing File.Path,
-        followSymlinks: Bool
-    ) throws(Kernel.File.Stats.Error) -> File.System.Metadata.Info {
-        try info(at: path, links: followSymlinks ? .followed : .unfollowed)
-    }
-}

@@ -22,21 +22,10 @@ extension File.Descriptor {
         _read { yield _descriptor }
     }
 
-    @available(*, deprecated, renamed: "kernel")
-    @inlinable
-    public var kernelDescriptor: Kernel.Descriptor {
-        _read { yield _descriptor }
-    }
-
     #if os(Windows)
 
         public var rawValue: Kernel.Descriptor.RawValue {
             _descriptor._rawValue
-        }
-
-        @available(*, deprecated, renamed: "rawValue")
-        public var rawHandle: Kernel.Descriptor.RawValue {
-            rawValue
         }
     #else
 

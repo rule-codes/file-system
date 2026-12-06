@@ -63,13 +63,6 @@ extension File.Handle {
         return Cardinal(UInt(read))
     }
 
-    @available(*, deprecated, message: "rewrite: read(count: Cardinal(UInt(clamping: $0)))")
-    @_disfavoredOverload
-    @inlinable
-    public mutating func read<Count: BinaryInteger>(count: Count) throws(Kernel.IO.Read.Error) -> [Byte] {
-        try read(count: Cardinal(UInt(clamping: count)))
-    }
-
     @available(
         *,
         deprecated,

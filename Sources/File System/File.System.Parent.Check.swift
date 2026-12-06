@@ -58,14 +58,3 @@ extension File.System.Parent.Check {
         }
     }
 }
-
-extension File.System.Parent.Check {
-
-    @available(*, deprecated, message: "rewrite: verify($0, intermediates: $1 ? .created : .required)")
-    public static func verify(
-        _ path: File.Path,
-        createIntermediates: Bool
-    ) throws(Self.Error) {
-        try verify(path, intermediates: createIntermediates ? .created : .required)
-    }
-}

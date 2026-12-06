@@ -168,28 +168,12 @@ extension File.Handle.Open {
         try scoped(mode: .readWrite, body)
     }
 
-    @available(*, deprecated, renamed: "updating(_:)")
-    @inlinable
-    public func readWrite<Result, E: Swift.Error>(
-        _ body: (inout File.Handle) throws(E) -> Result
-    ) throws(Error<E>) -> Result {
-        try updating(body)
-    }
-
     /// Opens the file for reading and writing, which ISO C calls update mode (`r+`), and runs `body` on it.
     @inlinable
     public func updating<Result, E: Swift.Error>(
         _ body: (inout File.Handle) async throws(E) -> Result
     ) async throws(Error<E>) -> Result {
         try await scoped(mode: .readWrite, body)
-    }
-
-    @available(*, deprecated, renamed: "updating(_:)")
-    @inlinable
-    public func readWrite<Result, E: Swift.Error>(
-        _ body: (inout File.Handle) async throws(E) -> Result
-    ) async throws(Error<E>) -> Result {
-        try await updating(body)
     }
 }
 

@@ -48,12 +48,6 @@ extension File.Read {
             throw error
         }
     }
-
-    @available(*, deprecated, renamed: "existing()")
-    @inlinable
-    public func ifExists() throws(File.System.Read.Full.Error) -> [Byte]? {
-        try existing()
-    }
 }
 
 extension File {

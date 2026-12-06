@@ -71,18 +71,6 @@ extension File.Stat {
         }
     }
 
-    @available(*, deprecated, renamed: "existing()")
-    @inlinable
-    public func ifExists() throws(Kernel.File.Stats.Error) -> File.System.Metadata.Info? {
-        try existing()
-    }
-
-    @available(*, deprecated, message: "rewrite: existing(links: $0 ? .followed : .unfollowed)")
-    @inlinable
-    public func ifExists(followSymlinks: Bool) throws(Kernel.File.Stats.Error) -> File.System.Metadata.Info? {
-        try existing(links: followSymlinks ? .followed : .unfollowed)
-    }
-
     @inlinable
     public var isEmpty: Bool {
         get throws(Kernel.File.Stats.Error) {

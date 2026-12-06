@@ -19,9 +19,3 @@ extension File.Directory.Contents.Iterator {
         }
     }
 }
-
-extension File.Directory.Contents {
-
-    @available(*, deprecated, renamed: "Iterator.Handle")
-    public typealias IteratorHandle = Iterator.Handle
-}

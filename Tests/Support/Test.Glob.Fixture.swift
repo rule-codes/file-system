@@ -50,8 +50,3 @@ extension Test.Glob.Fixture {
         }
     }
 }
-
-@available(*, deprecated, renamed: "Test.Glob.Fixture.create(in:)")
-public func createGlobTestFiles(in directory: File.Directory) throws {
-    try Test.Glob.Fixture.create(in: directory)
-}

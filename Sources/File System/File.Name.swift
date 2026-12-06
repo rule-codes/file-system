@@ -100,12 +100,6 @@ extension File.Name {
     public func component() throws(Path::Path.Component.Error) -> File.Path.Component {
         try File.Path.Component(platformNative: units)
     }
-
-    @available(*, deprecated, renamed: "component()")
-    @inlinable
-    public func asPathComponent() throws(Path::Path.Component.Error) -> File.Path.Component {
-        try component()
-    }
 }
 
 extension File.Name {
@@ -127,14 +121,6 @@ extension File.Name {
     ) throws(E) -> R {
         try body(units.span)
     }
-
-    @available(*, deprecated, renamed: "withSpan(_:)")
-    @inlinable
-    public borrowing func withCodeUnits<R: ~Copyable, E: Swift.Error>(
-        _ body: (Swift.Span<Path::Path.Char>) throws(E) -> R
-    ) throws(E) -> R {
-        try withSpan(body)
-    }
 }
 
 extension File.Name {
@@ -147,14 +133,6 @@ extension File.Name {
         _ body: ([UInt8]) throws(E) -> R
     ) throws(E) -> R {
         try body(units.utf8Bytes)
-    }
-
-    @available(*, deprecated, renamed: "withUTF8(_:)")
-    @inlinable
-    public func withUTF8Bytes<R, E: Swift.Error>(
-        _ body: ([UInt8]) throws(E) -> R
-    ) throws(E) -> R {
-        try withUTF8(body)
     }
 }
 

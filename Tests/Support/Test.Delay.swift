@@ -53,21 +53,4 @@ extension Test.Retry {
 
         return try body()
     }
-
-    @available(*, deprecated, message: "rewrite: run(attempts: Cardinal(UInt(clamping: $0)), $1)")
-    public static func withDelay<T>(
-        attempts: Int,
-        _ body: () throws -> T
-    ) rethrows -> T {
-        try run(attempts: Cardinal(UInt(clamping: attempts)), body)
-    }
-
-    @available(*, deprecated, message: "rewrite: run(attempts: Cardinal(UInt(clamping: $0)), delay: $1, $2)")
-    public static func withDelay<T>(
-        attempts: Int,
-        delayMs: UInt32,
-        _ body: () throws -> T
-    ) rethrows -> T {
-        try run(attempts: Cardinal(UInt(clamping: attempts)), delay: delayMs, body)
-    }
 }

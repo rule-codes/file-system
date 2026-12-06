@@ -36,12 +36,6 @@ extension Path.Component {
         }
         return Path.Component(unchecked: Swift.String(text[..<end]))
     }
-
-    @available(*, deprecated, message: "rewrite: bounded(to: Cardinal(UInt(clamping: $0)))")
-    @_disfavoredOverload
-    public func bounded<Bytes: BinaryInteger>(to bytes: Bytes) -> Path.Component? {
-        bounded(to: Cardinal(UInt(clamping: bytes)))
-    }
 }
 
 extension Path.Component {
@@ -207,11 +201,5 @@ extension Path.Component {
         guard number > .one else { return self }
         let suffix = self.extension.map { "." + $0.string } ?? ""
         return Path.Component(unchecked: "\(stem.string) \(Int(clamping: number))\(suffix)")
-    }
-
-    @available(*, deprecated, message: "rewrite: numbered(Cardinal(UInt(clamping: $0)))")
-    @_disfavoredOverload
-    public func numbered<Number: BinaryInteger>(_ number: Number) -> Path.Component {
-        numbered(Cardinal(UInt(clamping: number)))
     }
 }

@@ -77,14 +77,6 @@ extension File.Open {
     ) throws(Error<E>) -> Result {
         try _open.updating(body)
     }
-
-    @available(*, deprecated, renamed: "updating(_:)")
-    @inlinable
-    public func readWrite<Result, E: Swift.Error>(
-        _ body: (inout File.Handle) throws(E) -> Result
-    ) throws(Error<E>) -> Result {
-        try updating(body)
-    }
 }
 
 extension File.Open {
@@ -123,14 +115,6 @@ extension File.Open {
         _ body: (inout File.Handle) async throws(E) -> Result
     ) async throws(Error<E>) -> Result {
         try await _open.updating(body)
-    }
-
-    @available(*, deprecated, renamed: "updating(_:)")
-    @inlinable
-    public func readWrite<Result, E: Swift.Error>(
-        _ body: (inout File.Handle) async throws(E) -> Result
-    ) async throws(Error<E>) -> Result {
-        try await updating(body)
     }
 }
 

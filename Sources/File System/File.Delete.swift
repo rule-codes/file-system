@@ -30,12 +30,6 @@ extension File.Delete {
             throw error
         }
     }
-
-    @available(*, deprecated, renamed: "existing()")
-    @inlinable
-    public func ifExists() throws(File.System.Delete.Error) {
-        try existing()
-    }
 }
 
 extension File {
@@ -80,14 +74,6 @@ extension File {
                 }
                 throw error
             }
-        }
-
-        @available(*, deprecated, renamed: "existing(on:)")
-        @inlinable
-        public func ifExists(
-            on pool: Kernel.Thread.Pool
-        ) async throws(Either<Kernel.Thread.Pool.Error, File.System.Delete.Error>) {
-            try await existing(on: pool)
         }
     }
 #endif

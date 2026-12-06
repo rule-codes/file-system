@@ -89,26 +89,3 @@ extension File.Directory.Contents {
         }
     }
 }
-
-extension File.Directory.Contents {
-
-    @available(*, deprecated, renamed: "iterator(at:)")
-    public static func makeIterator(
-        at directory: File.Directory
-    ) throws(Self.Error) -> (iterator: Iterator, handle: Iterator.Handle) {
-        try iterator(at: directory)
-    }
-
-    @available(*, deprecated, renamed: "close(_:)")
-    public static func closeIterator(_ handle: Iterator.Handle) {
-        close(handle)
-    }
-
-    @available(*, deprecated, renamed: "error(for:directory:)")
-    public static func iteratorError(
-        for iterator: Iterator,
-        directory: File.Directory
-    ) -> File.Directory.Contents.Error? {
-        error(for: iterator, directory: directory)
-    }
-}

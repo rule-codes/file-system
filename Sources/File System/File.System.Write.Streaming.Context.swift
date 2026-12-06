@@ -33,41 +33,6 @@ extension File.System.Write.Streaming {
 
 extension File.System.Write.Streaming.Context {
 
-    @available(
-        *,
-        deprecated,
-        message: "rewrite: .init(descriptor: $0, destination: .init(temporary: $1, resolved: $2, parent: $3), durability: $4, isAtomic: $5, strategy: $6)"
-    )
-    public init(
-        descriptor: consuming Kernel.Descriptor,
-        tempPath: File.Path?,
-        resolvedPath: File.Path,
-        parentPath: File.Path,
-        durability: File.System.Write.Durability,
-        isAtomic: Bool,
-        strategy: File.System.Write.Streaming.Atomic.Strategy?
-    ) {
-        self.init(
-            descriptor: descriptor,
-            destination: Destination(temporary: tempPath, resolved: resolvedPath, parent: parentPath),
-            durability: durability,
-            isAtomic: isAtomic,
-            strategy: strategy
-        )
-    }
-
-    @available(*, deprecated, renamed: "destination.temporary")
-    public var tempPath: File.Path? { destination.temporary }
-
-    @available(*, deprecated, renamed: "destination.resolved")
-    public var resolvedPath: File.Path { destination.resolved }
-
-    @available(*, deprecated, renamed: "destination.parent")
-    public var parentPath: File.Path { destination.parent }
-}
-
-extension File.System.Write.Streaming.Context {
-
     borrowing func write(
         chunk span: borrowing Swift.Span<Byte>
     ) throws(File.System.Write.Error) {

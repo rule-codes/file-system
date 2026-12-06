@@ -34,28 +34,5 @@
             }
         }
 
-        extension File.Directory.Watch.Options {
-
-            @available(
-                *,
-                deprecated,
-                message: "rewrite: .init(includeHidden: $0, limit: Cardinal(UInt(clamping: $1)), latency: $2, descend: $3)"
-            )
-            @_disfavoredOverload
-            public init(
-                includeHidden: Bool,
-                limit: Int,
-                latency: Swift.Duration,
-                descend: @escaping @Sendable (File.Directory.Entry) -> Bool
-            ) {
-                self.init(
-                    includeHidden: includeHidden,
-                    limit: Cardinal(UInt(clamping: limit)),
-                    latency: latency,
-                    descend: descend
-                )
-            }
-        }
-
     #endif
 #endif

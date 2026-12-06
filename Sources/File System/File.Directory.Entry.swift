@@ -32,10 +32,4 @@ extension File.Directory.Entry {
             return nil
         }
     }
-
-    @available(*, deprecated, renamed: "validPath")
-    @inlinable
-    public var pathIfValid: File.Path? {
-        validPath
-    }
 }
