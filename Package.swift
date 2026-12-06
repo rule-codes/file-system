@@ -85,9 +85,7 @@ let package = Package(
             name: "File System Test Support",
             dependencies: [
                 .target(name: "File System"),
-                .product(name: "Either", package: "either"),
                 .product(name: "Kernel Test Support", package: "kernel"),
-                .product(name: "Path", package: "path"),
             ],
             path: "Tests/Support"
         ),
