@@ -29,14 +29,14 @@
             include: [Glob.Pattern],
             excluding: [Glob.Pattern],
             options: Glob.Options
-        ) throws(Glob.Error) -> [Swift.String] {
-            var results: [Swift.String] = []
+        ) throws(Glob.Error) -> [File.Path] {
+            var results: [File.Path] = []
             try Glob.match(
                 include: include,
                 excluding: excluding,
                 in: directory.path.view,
                 options: options
-            ) { results.append($0) }
+            ) { results.append(File.Path(matched: $0)) }
 
             return results
         }
@@ -46,7 +46,7 @@
             include: [Swift.String],
             excluding: [Swift.String],
             options: Glob.Options
-        ) throws(Glob.Error) -> [Swift.String] {
+        ) throws(Glob.Error) -> [File.Path] {
             var includePatterns: [Glob.Pattern] = []
             for pattern in include {
                 includePatterns.append(try Glob.Pattern(pattern))
@@ -82,8 +82,7 @@
         ) throws(Glob.Error) -> [Match] {
             let paths = try matchPaths(include: include, excluding: excluding, options: options)
             var results: [Match] = []
-            for pathString in paths {
-                let path = File.Path(__unchecked: (), pathString)
+            for path in paths {
                 if File.System.Stat.isDirectory(at: path) {
                     results.append(Match(directory: File.Directory(path)))
                 } else {
@@ -114,8 +113,7 @@
         ) throws(Glob.Error) -> [Match] {
             let paths = try matchPaths(include: include, excluding: excluding, options: options)
             var results: [Match] = []
-            for pathString in paths {
-                let path = File.Path(__unchecked: (), pathString)
+            for path in paths {
                 if File.System.Stat.isDirectory(at: path) {
                     results.append(Match(directory: File.Directory(path)))
                 } else {
@@ -156,8 +154,7 @@
         ) throws(Glob.Error) -> [File.Directory] {
             let paths = try matchPaths(include: include, excluding: excluding, options: options)
             var results: [File.Directory] = []
-            for pathString in paths {
-                let path = File.Path(__unchecked: (), pathString)
+            for path in paths {
                 if File.System.Stat.isDirectory(at: path) {
                     results.append(File.Directory(path))
                 }
@@ -187,8 +184,7 @@
         ) throws(Glob.Error) -> [File.Directory] {
             let paths = try matchPaths(include: include, excluding: excluding, options: options)
             var results: [File.Directory] = []
-            for pathString in paths {
-                let path = File.Path(__unchecked: (), pathString)
+            for path in paths {
                 if File.System.Stat.isDirectory(at: path) {
                     results.append(File.Directory(path))
                 }
@@ -228,8 +224,7 @@
         ) throws(Glob.Error) -> [File] {
             let paths = try matchPaths(include: include, excluding: excluding, options: options)
             var results: [File] = []
-            for pathString in paths {
-                let path = File.Path(__unchecked: (), pathString)
+            for path in paths {
                 if !File.System.Stat.isDirectory(at: path) {
                     results.append(File(path))
                 }
@@ -258,8 +253,7 @@
         ) throws(Glob.Error) -> [File] {
             let paths = try matchPaths(include: include, excluding: excluding, options: options)
             var results: [File] = []
-            for pathString in paths {
-                let path = File.Path(__unchecked: (), pathString)
+            for path in paths {
                 if !File.System.Stat.isDirectory(at: path) {
                     results.append(File(path))
                 }

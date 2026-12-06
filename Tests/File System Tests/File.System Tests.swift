@@ -675,7 +675,7 @@ extension `File.System Tests`.Test.Unit {
 
             let filePath = try File.Path(path)
 
-            try (0..<100).forEach { i in
+            for i in (0..<100) {
                 var handle = try File.Handle.open(
                     filePath,
                     mode: .write,
@@ -694,7 +694,7 @@ extension `File.System Tests`.Test.Unit {
         func `Rapid create-delete cycles`() throws {
             let basePath = createTempPath()
 
-            try (0..<50).forEach { i in
+            for i in (0..<50) {
                 let path: File.Path = try .init("\(basePath)-\(i)")
                 let handle = try File.Handle.open(
                     path,

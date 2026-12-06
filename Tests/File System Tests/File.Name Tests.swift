@@ -350,7 +350,7 @@ extension `File.Name Tests` {
             let bytes = name.withSpan { span -> [UInt8] in
                 var collected: [UInt8] = []
                 collected.reserveCapacity(span.count)
-                (0..<span.count).forEach { i in collected.append(span[i]) }
+                for i in (0..<span.count) { collected.append(span[i]) }
                 return collected
             }
             #expect(bytes == [0x66, 0x69, 0x6C, 0x65])

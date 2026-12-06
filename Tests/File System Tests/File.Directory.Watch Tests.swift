@@ -3,6 +3,7 @@
 
         import Testing
 
+        import Either
         import Kernel
         @testable import File_System
         import File_System_Test_Support
@@ -18,15 +19,24 @@
 
         extension File.Directory.Watch.Test {
 
-            static func touch(_ path: File.Path) throws {
-                let handle = try File.Handle.open(path, mode: .write, options: [.create, .execClose])
-                try handle.close()
+            static func touch(_ path: File.Path) throws(Either<Kernel.File.Open.Error, Kernel.Close.Error>) {
+                let handle: File.Handle
+                do throws(Kernel.File.Open.Error) {
+                    handle = try File.Handle.open(path, mode: .write, options: [.create, .execClose])
+                } catch {
+                    throw .left(error)
+                }
+                do throws(Kernel.Close.Error) {
+                    try handle.close()
+                } catch {
+                    throw .right(error)
+                }
             }
 
             static func take(
                 _ count: Int,
                 from iterator: inout File.Directory.Watch.Iterator
-            ) async throws -> Set<File.Path> {
+            ) async throws(File.Directory.Watch.Error) -> Set<File.Path> {
                 var paths: Set<File.Path> = []
                 for _ in 0..<count {
                     guard let directory = try await iterator.next() else { break }
@@ -41,12 +51,12 @@
                 let inode: Kernel.Inode
             }
 
-            static func node(_ path: File.Path) throws -> Node {
+            static func node(_ path: File.Path) throws(Kernel.File.Stats.Error) -> Node {
                 Node(inode: try File.System.Stat.info(at: path).inode)
             }
 
             /// How many of this process's open descriptors are on one of the given directories.
-            static func descriptors(on nodes: Set<Node>) throws -> Int {
+            static func descriptors(on nodes: Set<Node>) throws(File.Directory.Contents.Error) -> Int {
                 let table: File.Path = "/dev/fd"
                 var count = 0
                 for entry in try File.Directory.Contents.list(at: File.Directory(table)) {

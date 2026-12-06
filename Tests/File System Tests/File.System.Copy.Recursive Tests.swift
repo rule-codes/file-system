@@ -208,7 +208,7 @@ extension `File.System.Copy.Recursive Tests` {
 
                 try File.System.Create.Directory.create(at: sourcePath)
 
-                try (0..<10).forEach { i in
+                for i in (0..<10) {
                     let filePath = try sourcePath.appending("file\(i).txt")
                     let bytes: [Byte] = [Byte(UInt8(i))]
                     try File.System.Write.Atomic.write(bytes.span, to: filePath)
@@ -216,7 +216,7 @@ extension `File.System.Copy.Recursive Tests` {
 
                 try File.System.Copy.recursive(from: sourcePath, to: destPath)
 
-                try (0..<10).forEach { i in
+                for i in (0..<10) {
                     let filePath = try destPath.appending("file\(i).txt")
                     #expect(File.System.Stat.exists(at: filePath))
                     let data = try File.System.Read.Full.read(from: filePath) {
@@ -252,7 +252,7 @@ extension `File.System.Copy.Recursive Tests` {
                 let destPath = dir.path / "dest"
 
                 var currentPath = sourcePath
-                (1...5).forEach { i in
+                for i in (1...5) {
                     let component = File.Path.Component(unchecked: "\(i)")
                     currentPath = currentPath.appending(component)
                 }

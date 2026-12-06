@@ -1,4 +1,6 @@
+public import Either
 public import File_System
+public import Path
 
 #if canImport(Darwin)
     import Darwin
@@ -14,6 +16,17 @@ public import File_System
 extension File.Directory {
 
     public enum Temporary {}
+}
+
+extension File.Directory.Temporary {
+
+    /// Why a temporary directory could not be found, named, listed or made.
+    public enum Error: Swift.Error, Sendable {
+        case location(Path::Path.Error)
+        case name(File.Path.Component.Error)
+        case listing(File.Directory.Contents.Error)
+        case creation(File.System.Create.Directory.Error)
+    }
 }
 
 extension File.Directory.Temporary {
@@ -35,7 +48,7 @@ extension File.Directory.Temporary {
     #endif
 
     public static var system: File.Directory {
-        get throws {
+        get throws(Error) {
             let path: Swift.String
             #if os(Windows)
                 path =
@@ -54,13 +67,22 @@ extension File.Directory.Temporary {
                         "/tmp"
                     }
             #endif
-            return try File.Directory(validating: path)
+            do throws(Path::Path.Error) {
+                return try File.Directory(validating: path)
+            } catch {
+                throw .location(error)
+            }
         }
     }
 
-    public static func cleanup(prefix: Swift.String = "test") throws {
+    public static func cleanup(prefix: Swift.String = "test") throws(Error) {
         let base = try system
-        let contents = try File.Directory.Contents.list(at: base)
+        let contents: [File.Directory.Entry]
+        do throws(File.Directory.Contents.Error) {
+            contents = try File.Directory.Contents.list(at: base)
+        } catch {
+            throw .listing(error)
+        }
         let targetPrefix = "\(prefix)-"
 
         for entry in contents {
@@ -83,6 +105,31 @@ extension File.Directory.Temporary {
     internal static func randomID() -> Swift.String {
         Swift.String(Int.random(in: (0..<Int.max)), radix: 36)
     }
+
+    /// A new, empty directory in ``system`` whose name begins with `prefix`.
+    internal static func create(prefix: Swift.String) throws(Error) -> File.Path {
+        let base = try system
+        let name: File.Path.Component
+        do throws(File.Path.Component.Error) {
+            name = try File.Path.Component("\(prefix)-\(randomID())" as Swift.String)
+        } catch {
+            throw .name(error)
+        }
+        let path = base.path / name
+        do throws(File.System.Create.Directory.Error) {
+            try File.System.Create.Directory.create(at: path)
+        } catch {
+            throw .creation(error)
+        }
+        return path
+    }
+
+    /// Deletes a directory made by ``create(prefix:)`` with everything in it; a failure is ignored.
+    internal static func remove(_ path: File.Path) {
+        do throws(File.System.Delete.Error) {
+            try File.System.Delete.delete(at: path, contents: .deleted)
+        } catch {}
+    }
 }
 
 extension File.Directory.Temporary {
@@ -101,39 +148,39 @@ extension File.Directory.Temporary {
 extension File.Directory.Temporary.Scope {
 
     @discardableResult
-    public func callAsFunction<T>(
-        _ body: (File.Directory) throws -> T
-    ) throws -> T {
-        let base = try File.Directory.Temporary.system
-        let dirName = try File.Path.Component("\(prefix)-\(File.Directory.Temporary.randomID())" as Swift.String)
-        let path = base.path / dirName
-
-        try File.System.Create.Directory.create(at: path)
-        defer {
-            do throws(File.System.Delete.Error) {
-                try File.System.Delete.delete(at: path, contents: .deleted)
-            } catch {}
+    public func callAsFunction<T, E: Swift.Error>(
+        _ body: (File.Directory) throws(E) -> T
+    ) throws(Either<File.Directory.Temporary.Error, E>) -> T {
+        let path: File.Path
+        do throws(File.Directory.Temporary.Error) {
+            path = try File.Directory.Temporary.create(prefix: prefix)
+        } catch {
+            throw .left(error)
         }
-
-        return try body(File.Directory(path))
+        defer { File.Directory.Temporary.remove(path) }
+        do throws(E) {
+            return try body(File.Directory(path))
+        } catch {
+            throw .right(error)
+        }
     }
 
     @discardableResult
-    public func callAsFunction<T>(
-        _ body: (File.Directory) async throws -> T
-    ) async throws -> T {
-        let base = try File.Directory.Temporary.system
-        let dirName = try File.Path.Component("\(prefix)-\(File.Directory.Temporary.randomID())" as Swift.String)
-        let path = base.path / dirName
-
-        try File.System.Create.Directory.create(at: path)
-        defer {
-            do throws(File.System.Delete.Error) {
-                try File.System.Delete.delete(at: path, contents: .deleted)
-            } catch {}
+    public func callAsFunction<T, E: Swift.Error>(
+        _ body: (File.Directory) async throws(E) -> T
+    ) async throws(Either<File.Directory.Temporary.Error, E>) -> T {
+        let path: File.Path
+        do throws(File.Directory.Temporary.Error) {
+            path = try File.Directory.Temporary.create(prefix: prefix)
+        } catch {
+            throw .left(error)
         }
-
-        return try await body(File.Directory(path))
+        defer { File.Directory.Temporary.remove(path) }
+        do throws(E) {
+            return try await body(File.Directory(path))
+        } catch {
+            throw .right(error)
+        }
     }
 }
 

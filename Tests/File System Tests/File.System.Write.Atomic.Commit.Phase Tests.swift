@@ -100,7 +100,7 @@ extension `File.System.Write.Atomic.Commit.Phase Tests`.Test.Unit {
             .renamedPublished, .directorySyncAttempted, .syncedDirectory,
         ]
 
-        zip(phases, phases.dropFirst()).forEach { earlier, later in
+        for (earlier, later) in zip(phases, phases.dropFirst()) {
             #expect(earlier < later)
         }
     }

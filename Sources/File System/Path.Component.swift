@@ -61,7 +61,21 @@ extension Path.Component {
     public init?(cleaning text: Swift.String) {
         var replaced = ""
         for scalar in text.unicodeScalars {
-            replaced.unicodeScalars.append(Self.isPortable(scalar) ? scalar : " ")
+            let portable: Bool
+            switch scalar {
+            case "/", "\\", ":", "*", "?", "\"", "<", ">", "|":
+                portable = false
+
+            default:
+                switch scalar.properties.generalCategory {
+                case .control, .format, .lineSeparator, .paragraphSeparator:
+                    portable = false
+
+                default:
+                    portable = true
+                }
+            }
+            replaced.unicodeScalars.append(portable ? scalar : " ")
         }
         let words = replaced.split(whereSeparator: \.isWhitespace).joined(separator: " ")
         guard
@@ -87,23 +101,6 @@ extension Path.Component {
 }
 
 extension Path.Component {
-
-    /// Whether a portable name can hold the scalar.
-    private static func isPortable(_ scalar: Unicode.Scalar) -> Bool {
-        switch scalar {
-        case "/", "\\", ":", "*", "?", "\"", "<", ">", "|":
-            return false
-
-        default:
-            switch scalar.properties.generalCategory {
-            case .control, .format, .lineSeparator, .paragraphSeparator:
-                return false
-
-            default:
-                return true
-            }
-        }
-    }
 
     /// Whether the character may not begin or end a portable name.
     private static func isLoose(_ character: Character) -> Bool {

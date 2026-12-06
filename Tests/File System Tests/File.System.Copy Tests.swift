@@ -379,7 +379,7 @@ extension `File.System.Copy Tests`.Test.Unit {
                     let largeSize = 2 * 1024 * 1024
                     var largeContent = [Byte]()
                     largeContent.reserveCapacity(largeSize)
-                    (0..<largeSize).forEach { i in
+                    for i in (0..<largeSize) {
                         largeContent.append(Byte(bitPattern: UInt8(i % 256)))
                     }
 

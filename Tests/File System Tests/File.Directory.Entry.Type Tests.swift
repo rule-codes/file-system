@@ -102,7 +102,7 @@ extension `File.Directory.Entry.Kind Tests` {
 
         @Test
         func `all invalid rawValues from 4 to 255 return nil`() {
-            (UInt8(4)...UInt8(255)).forEach { rawValue in
+            for rawValue in (UInt8(4)...UInt8(255)) {
                 #expect(File.Directory.Entry.Kind(rawValue: Byte(rawValue)) == nil)
             }
         }

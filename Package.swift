@@ -85,7 +85,9 @@ let package = Package(
             name: "File System Test Support",
             dependencies: [
                 .target(name: "File System"),
+                .product(name: "Either", package: "either"),
                 .product(name: "Kernel Test Support", package: "kernel"),
+                .product(name: "Path", package: "path"),
             ],
             path: "Tests/Support"
         ),
@@ -116,6 +118,7 @@ let package = Package(
             dependencies: [
                 .target(name: "File System"),
                 .target(name: "File System Test Support"),
+                .product(name: "Either", package: "either"),
                 .product(name: "Kernel", package: "kernel"),
                 .product(name: "ISO 9945 Kernel Time", package: "iso-9945", condition: .when(platforms: [.linux])),
                 .product(name: "Time", package: "time", condition: .when(platforms: [.linux])),

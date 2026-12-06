@@ -9,12 +9,8 @@ import Testing
     extension `File.System.Link.Symbolic Tests`.Test.Unit {
 
         private static func canCreateSymlinks(in dir: File.Directory) -> Bool {
-            guard
-                let testFile = try? dir.path.appending("symlink_test_target_\(Int.random(in: (0..<Int.max))).txt"),
-                let testLink = try? dir.path.appending("symlink_test_link_\(Int.random(in: (0..<Int.max))).lnk")
-            else {
-                return false
-            }
+            let testFile = dir.path / "symlink_test_target.txt"
+            let testLink = dir.path / "symlink_test_link.lnk"
             defer {
                 try? File.System.Delete.delete(at: testLink)
                 try? File.System.Delete.delete(at: testFile)

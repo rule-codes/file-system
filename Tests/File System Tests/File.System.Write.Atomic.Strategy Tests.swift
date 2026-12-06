@@ -62,7 +62,7 @@ extension `File.System.Write.Atomic.Strategy Tests`.Test.`Edge Case` {
 
     @Test
     func `all invalid rawValues from 2 to 255 return nil`() {
-        (UInt8(2)...UInt8(255)).forEach { rawValue in
+        for rawValue in (UInt8(2)...UInt8(255)) {
             #expect(File.System.Write.Atomic.Strategy(rawValue: rawValue) == nil)
         }
     }

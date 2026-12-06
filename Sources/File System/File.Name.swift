@@ -1,7 +1,7 @@
 import Binary
+import IETF_RFC_4648
 public import ISO_9899_String
 public import Kernel
-import IETF_RFC_4648
 import String_ASCII
 
 extension File {
@@ -85,7 +85,7 @@ extension File.Name {
             let span = view.span
             var bytes: [Path::Path.Char] = []
             bytes.reserveCapacity(span.count)
-            (0..<span.count).forEach { i in
+            for i in (0..<span.count) {
                 bytes.append(span[i])
             }
             return File.Name(units: bytes)

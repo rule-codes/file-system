@@ -60,7 +60,7 @@ extension `File.System.Canonical Tests`.Test.Unit {
             try File.Directory.temporary { directory in
                 var rawTarget: [File.Path.Char] = []
                 rawTarget.reserveCapacity(directory.path.count + 3)
-                (0..<directory.path.count).forEach { index in
+                for index in (0..<directory.path.count) {
                     rawTarget.append(directory.path.unit(at: Ordinal(UInt(index))))
                 }
                 rawTarget.append(0x2F)
@@ -69,13 +69,13 @@ extension `File.System.Canonical Tests`.Test.Unit {
 
                 try rawTarget.withUnsafeBufferPointer {
                     pointer throws(Kernel.Directory.Create.Error) in
-                    let path = unsafe Path.Borrowed.init(pointer.baseAddress!, count: Cardinal(UInt(pointer.endIndex - 1)))
+                    let path = unsafe Path.Borrowed(pointer.baseAddress!, count: Cardinal(UInt(pointer.endIndex - 1)))
                     try Kernel.Directory.Create.create(path)
                 }
                 defer {
                     try? rawTarget.withUnsafeBufferPointer {
                         pointer throws(Kernel.Directory.Remove.Error) in
-                        let path = unsafe Path.Borrowed.init(pointer.baseAddress!, count: Cardinal(UInt(pointer.endIndex - 1)))
+                        let path = unsafe Path.Borrowed(pointer.baseAddress!, count: Cardinal(UInt(pointer.endIndex - 1)))
                         try Kernel.Directory.Remove.remove(path)
                     }
                 }
@@ -83,14 +83,14 @@ extension `File.System.Canonical Tests`.Test.Unit {
                 let link = directory.path / "link"
                 try rawTarget.withUnsafeBufferPointer {
                     targetPointer throws(Kernel.Link.Symbolic.Error) in
-                    let target = unsafe Path.Borrowed.init(targetPointer.baseAddress!, count: Cardinal(UInt(targetPointer.endIndex - 1)))
+                    let target = unsafe Path.Borrowed(targetPointer.baseAddress!, count: Cardinal(UInt(targetPointer.endIndex - 1)))
                     try Kernel.Link.Symbolic.create(target: target, at: link.view)
                 }
                 defer { try? File.System.Delete.delete(at: link) }
 
                 // What the system returns is always a path: control characters included.
                 let resolved = try File.System.Canonical.resolve(link)
-                #expect(resolved.unit(at: Ordinal(UInt(resolved.count - 1))) == 0x01)
+                #expect(resolved.string.utf8.last == 0x01)
             }
         }
     #endif

@@ -6,9 +6,19 @@
     import Testing
 
     extension File.Ubiquitous.Test.Unit {
-        private static func folder() throws -> URL {
+
+        /// What FileManager reported; it throws untyped errors.
+        struct Failure: Swift.Error {
+            let reason: Swift.String
+        }
+
+        private static func folder() throws(Failure) -> URL {
             let url = FileManager.default.temporaryDirectory.appending(path: "file-ubiquitous-\(UUID().uuidString)", directoryHint: .isDirectory)
-            try FileManager.default.createDirectory(at: url, withIntermediateDirectories: true)
+            do {
+                try FileManager.default.createDirectory(at: url, withIntermediateDirectories: true)
+            } catch {
+                throw Failure(reason: "\(error)")
+            }
             return url
         }
 
