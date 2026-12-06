@@ -36,7 +36,7 @@ extension File.System.Read.Range {
                     at: Kernel.File.Offset(offset.underlying + Int64(total))
                 )
                 guard read > 0 else { break }
-                total += read
+                total += Int(clamping: read)
             } catch {
 
                 #if !os(Windows)

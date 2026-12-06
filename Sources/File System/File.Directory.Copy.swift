@@ -45,7 +45,7 @@ extension File.Directory {
 
 #if Threads
     public import Either
-    public import Thread_Pool
+    public import Thread
 
     extension File.Directory.Copy {
 
@@ -53,9 +53,9 @@ extension File.Directory {
         @inlinable
         public func to(
             _ destination: File.Path,
-            on pool: Kernel.Thread.Pool,
+            on pool: Thread.Pool,
             options: File.System.Copy.Options = .init()
-        ) async throws(Either<Kernel.Thread.Pool.Error, File.System.Copy.Error>) -> File.Directory {
+        ) async throws(Either<Thread.Pool.Error, File.System.Copy.Error>) -> File.Directory {
             let source = self.path
             try await pool.run { () throws(File.System.Copy.Error) in
                 try File.System.Copy.recursive(from: source, to: destination, options: options)
@@ -67,9 +67,9 @@ extension File.Directory {
         @inlinable
         public func to(
             _ destination: File.Directory,
-            on pool: Kernel.Thread.Pool,
+            on pool: Thread.Pool,
             options: File.System.Copy.Options = .init()
-        ) async throws(Either<Kernel.Thread.Pool.Error, File.System.Copy.Error>) -> File.Directory {
+        ) async throws(Either<Thread.Pool.Error, File.System.Copy.Error>) -> File.Directory {
             let source = self.path
             try await pool.run { () throws(File.System.Copy.Error) in
                 try File.System.Copy.recursive(from: source, to: destination.path, options: options)

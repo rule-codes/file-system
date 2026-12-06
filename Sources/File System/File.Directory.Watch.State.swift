@@ -1,14 +1,14 @@
 #if Watch
     #if os(macOS) || os(iOS) || os(tvOS) || os(watchOS) || os(visionOS)
 
-        import Thread_Executor
+        import Thread
         import Kernel
 
         extension File.Directory.Watch {
             /// The running watch: the event source, the directories it watches, and the directories
             /// waiting to be yielded. It runs on a thread of its own, which blocks in `poll`.
             internal actor State {
-                nonisolated internal let executor: Kernel.Thread.Executor
+                nonisolated internal let executor: Thread.Executor
 
                 nonisolated internal let wakeup: Kernel.Wakeup.Channel
 
@@ -37,7 +37,7 @@
                     }
                     self.wakeup = source.wakeup
                     self.handle = Handle(source: source)
-                    self.executor = Kernel.Thread.Executor()
+                    self.executor = Thread.Executor()
                     self.root = path
                     self.options = options
                 }

@@ -1,5 +1,8 @@
 #if Glob
     public import Glob
+    #if canImport(POSIX_Kernel_Glob)
+        public import POSIX_Kernel_Glob
+    #endif
 
     extension File.Directory {
 
@@ -70,7 +73,7 @@
     public import Either
     public import Glob
     import Kernel
-    public import Thread_Pool
+    public import Thread
 
     extension File.Directory.Glob {
 
@@ -96,9 +99,9 @@
         public func callAsFunction(
             include: [Glob.Pattern],
             excluding: [Glob.Pattern] = [],
-            on pool: Kernel.Thread.Pool,
+            on pool: Thread.Pool,
             options: Glob.Options = .init()
-        ) async throws(Either<Kernel.Thread.Pool.Error, Glob.Error>) -> [Match] {
+        ) async throws(Either<Thread.Pool.Error, Glob.Error>) -> [Match] {
             let glob = self
             return try await pool.run { () throws(Glob.Error) -> [Match] in
                 try glob.callAsFunction(include: include, excluding: excluding, options: options)
@@ -127,9 +130,9 @@
         public func callAsFunction(
             include: [Swift.String],
             excluding: [Swift.String] = [],
-            on pool: Kernel.Thread.Pool,
+            on pool: Thread.Pool,
             options: Glob.Options = .init()
-        ) async throws(Either<Kernel.Thread.Pool.Error, Glob.Error>) -> [Match] {
+        ) async throws(Either<Thread.Pool.Error, Glob.Error>) -> [Match] {
             let glob = self
             return try await pool.run { () throws(Glob.Error) -> [Match] in
                 try glob.callAsFunction(include: include, excluding: excluding, options: options)
@@ -142,7 +145,6 @@
     public import Either
     public import Glob
     import Kernel
-    public import Thread_Pool
 
     extension File.Directory.Glob {
 
@@ -166,9 +168,9 @@
         public func directories(
             include: [Glob.Pattern],
             excluding: [Glob.Pattern] = [],
-            on pool: Kernel.Thread.Pool,
+            on pool: Thread.Pool,
             options: Glob.Options = .init()
-        ) async throws(Either<Kernel.Thread.Pool.Error, Glob.Error>) -> [File.Directory] {
+        ) async throws(Either<Thread.Pool.Error, Glob.Error>) -> [File.Directory] {
             let glob = self
             return try await pool.run {
                 () throws(Glob.Error) -> [File.Directory] in
@@ -196,9 +198,9 @@
         public func directories(
             include: [Swift.String],
             excluding: [Swift.String] = [],
-            on pool: Kernel.Thread.Pool,
+            on pool: Thread.Pool,
             options: Glob.Options = .init()
-        ) async throws(Either<Kernel.Thread.Pool.Error, Glob.Error>) -> [File.Directory] {
+        ) async throws(Either<Thread.Pool.Error, Glob.Error>) -> [File.Directory] {
             let glob = self
             return try await pool.run {
                 () throws(Glob.Error) -> [File.Directory] in
@@ -212,7 +214,6 @@
     public import Either
     public import Glob
     import Kernel
-    public import Thread_Pool
 
     extension File.Directory.Glob {
 
@@ -236,9 +237,9 @@
         public func files(
             include: [Glob.Pattern],
             excluding: [Glob.Pattern] = [],
-            on pool: Kernel.Thread.Pool,
+            on pool: Thread.Pool,
             options: Glob.Options = .init()
-        ) async throws(Either<Kernel.Thread.Pool.Error, Glob.Error>) -> [File] {
+        ) async throws(Either<Thread.Pool.Error, Glob.Error>) -> [File] {
             let glob = self
             return try await pool.run { () throws(Glob.Error) -> [File] in
                 try glob.files(include: include, excluding: excluding, options: options)
@@ -265,9 +266,9 @@
         public func files(
             include: [Swift.String],
             excluding: [Swift.String] = [],
-            on pool: Kernel.Thread.Pool,
+            on pool: Thread.Pool,
             options: Glob.Options = .init()
-        ) async throws(Either<Kernel.Thread.Pool.Error, Glob.Error>) -> [File] {
+        ) async throws(Either<Thread.Pool.Error, Glob.Error>) -> [File] {
             let glob = self
             return try await pool.run { () throws(Glob.Error) -> [File] in
                 try glob.files(include: include, excluding: excluding, options: options)

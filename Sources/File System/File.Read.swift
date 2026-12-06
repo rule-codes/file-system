@@ -58,15 +58,15 @@ extension File {
 }
 
 #if Threads
-    public import Thread_Pool
+    public import Thread
 
     extension File.Read {
 
         @inlinable
         public func full<R: Sendable, E: Swift.Error>(
-            on pool: Kernel.Thread.Pool,
+            on pool: Thread.Pool,
             _ body: @escaping @Sendable (Swift.Span<Byte>) throws(E) -> R
-        ) async throws(Either<Kernel.Thread.Pool.Error, Either<File.System.Read.Full.Error, E>>) -> R {
+        ) async throws(Either<Thread.Pool.Error, Either<File.System.Read.Full.Error, E>>) -> R {
             let path = self.path
             return try await pool.run {
                 () throws(Either<File.System.Read.Full.Error, E>) -> R in

@@ -4,7 +4,7 @@
     import File_System_Test_Support
     import Kernel
     import Testing
-    import Thread_Pool
+    import Thread
 
     private struct Sentinel: Swift.Error, Equatable {}
 
@@ -24,7 +24,7 @@
 
     private func byteCountAsync(
         of file: File
-    ) async throws(Either<Kernel.Thread.Pool.Error, Either<File.System.Read.Full.Error, Never>>) -> Int {
+    ) async throws(Either<Thread.Pool.Error, Either<File.System.Read.Full.Error, Never>>) -> Int {
         try await file.read.full(on: .shared) { span in span.count }
     }
 

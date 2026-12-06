@@ -49,7 +49,7 @@ extension File.Handle {
             into: rawBuffer
         )
 
-        return unsafe Array(UnsafeRawBufferPointer(start: rawBuffer.baseAddress, count: bytesRead))
+        return unsafe Array(UnsafeRawBufferPointer(start: rawBuffer.baseAddress, count: Int(clamping: bytesRead)))
             .map(Byte.init(bitPattern:))
     }
 
@@ -59,8 +59,7 @@ extension File.Handle {
         into buffer: UnsafeMutableRawBufferPointer
     ) throws(Kernel.IO.Read.Error) -> Cardinal {
         guard unsafe !buffer.isEmpty else { return .zero }
-        let read = try unsafe Kernel.IO.Read.read(_descriptor.kernel, into: buffer)
-        return Cardinal(UInt(read))
+        return try unsafe Kernel.IO.Read.read(_descriptor.kernel, into: buffer)
     }
 
     @available(
@@ -95,10 +94,10 @@ extension File.Handle {
             let remaining = unsafe UnsafeRawBufferPointer(rebasing: buffer[totalWritten...])
             let written: Int
             do throws(Kernel.IO.Write.Error) {
-                written = try unsafe Kernel.IO.Write.write(
+                written = Int(clamping: try unsafe Kernel.IO.Write.write(
                     _descriptor.kernel,
                     from: remaining
-                )
+                ))
             } catch {
                 throw .write(error)
             }
@@ -118,19 +117,19 @@ extension File.Handle {
         guard unsafe !buffer.isEmpty else { return 0 }
 
         do throws(Kernel.IO.Write.Error) {
-            return try unsafe Kernel.IO.Write.pwrite(
+            return Int(clamping: try unsafe Kernel.IO.Write.pwrite(
                 _descriptor.kernel,
                 from: buffer,
                 at: Kernel.File.Offset(offset)
-            )
+            ))
         } catch let error {
 
             #if !os(Windows)
                 if case .platform(let p) = error, p.code == .ESPIPE, offset == 0 {
-                    return try unsafe Kernel.IO.Write.write(
+                    return Int(clamping: try unsafe Kernel.IO.Write.write(
                         _descriptor.kernel,
                         from: buffer
-                    )
+                    ))
                 }
             #endif
             throw error

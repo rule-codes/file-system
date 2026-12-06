@@ -89,7 +89,7 @@ extension File.System.Read.Full {
                     at: Kernel.File.Offset(Int64(totalRead))
                 )
                 guard bytesRead > 0 else { break }
-                totalRead += bytesRead
+                totalRead += Int(clamping: bytesRead)
             } catch {
 
                 #if !os(Windows)

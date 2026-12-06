@@ -29,15 +29,15 @@ extension File.Directory {
 #if Threads
     public import Either
     public import Kernel
-    public import Thread_Pool
+    public import Thread
 
     extension File.Directory.Entries {
 
         @inlinable
         public func callAsFunction(
-            on pool: Kernel.Thread.Pool
+            on pool: Thread.Pool
         ) async throws(Either<
-            Kernel.Thread.Pool.Error, File.Directory.Contents.Error
+            Thread.Pool.Error, File.Directory.Contents.Error
         >) -> [File.Directory.Entry] {
             let path = self.path
             return try await pool.run { () throws(File.Directory.Contents.Error) in

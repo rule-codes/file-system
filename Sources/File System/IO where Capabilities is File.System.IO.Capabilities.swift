@@ -2,9 +2,8 @@
     public import IO_Kernel
     public import Kernel
     public import Span
-    public import Thread_Executor
+    public import Thread
     import Memory
-    import Thread_Actor
 
     #if os(Linux)
         import Linux_Kernel
@@ -89,7 +88,7 @@
     extension IO where Capabilities == File.System.IO.Capabilities {
 
         public static func `default`(
-            on executor: Kernel::Kernel.Thread.Executor
+            on executor: Thread::Thread.Executor
         ) -> IO<File.System.IO.Capabilities> {
             #if os(Linux)
                 if Linux.Kernel.IO.Uring.isSupported {
@@ -111,9 +110,9 @@
     extension IO where Capabilities == File.System.IO.Capabilities {
 
         public static func blocking(
-            on executor: Kernel::Kernel.Thread.Executor
+            on executor: Thread::Thread.Executor
         ) -> IO<File.System.IO.Capabilities> {
-            let actor = Kernel::Kernel.Thread.Actor(executor: executor)
+            let actor = Thread::Thread.Actor(executor: executor)
             let capabilities = File.System.IO.Capabilities(
                 open: { path, mode throws(File.System.IO.Error) in
                     try await actor.open(path, mode: mode)
@@ -149,9 +148,9 @@
 
             public static func completions(
                 on completion: Kernel::Kernel.Completion.Actor,
-                blockingOn executor: Kernel::Kernel.Thread.Executor
+                blockingOn executor: Thread::Thread.Executor
             ) -> IO<File.System.IO.Capabilities> {
-                let thread = Kernel::Kernel.Thread.Actor(executor: executor)
+                let thread = Thread::Thread.Actor(executor: executor)
                 let capabilities = File.System.IO.Capabilities(
                     open: { path, mode throws(File.System.IO.Error) in
                         try await thread.open(path, mode: mode)

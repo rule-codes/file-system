@@ -42,15 +42,15 @@ extension File {
 #if Threads
     public import Either
     public import Kernel
-    public import Thread_Pool
+    public import Thread
 
     extension File.Delete {
 
         @inlinable
         public func callAsFunction(
-            on pool: Kernel.Thread.Pool
+            on pool: Thread.Pool
         ) async throws(Either<
-            Kernel.Thread.Pool.Error, File.System.Delete.Error
+            Thread.Pool.Error, File.System.Delete.Error
         >) {
             let path = self.path
             try await pool.run { () throws(File.System.Delete.Error) in
@@ -61,10 +61,10 @@ extension File {
         /// Deletes what is at the path on `pool`, and does nothing when nothing is there.
         @inlinable
         public func existing(
-            on pool: Kernel.Thread.Pool
-        ) async throws(Either<Kernel.Thread.Pool.Error, File.System.Delete.Error>) {
+            on pool: Thread.Pool
+        ) async throws(Either<Thread.Pool.Error, File.System.Delete.Error>) {
             let path = self.path
-            do throws(Either<Kernel.Thread.Pool.Error, File.System.Delete.Error>) {
+            do throws(Either<Thread.Pool.Error, File.System.Delete.Error>) {
                 try await pool.run { () throws(File.System.Delete.Error) in
                     try File.System.Delete.delete(at: path)
                 }

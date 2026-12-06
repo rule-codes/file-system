@@ -26,6 +26,7 @@ let package = Package(
         .package(url: "https://github.com/rule-codes/environment", branch: "main"),
         .package(url: "https://github.com/rule-codes/kernel", branch: "main", traits: [.trait(name: "Glob", condition: .when(traits: ["Glob"]))]),
         .package(url: "https://github.com/rule-codes/linux-kernel", branch: "main"),
+        .package(url: "https://github.com/rule-codes/posix", branch: "main", traits: [.trait(name: "Glob", condition: .when(traits: ["Glob"]))]),
         .package(url: "https://github.com/rule-codes/iso-9899", branch: "main", traits: ["String"]),
         .package(url: "https://github.com/rule-codes/io-kernel", branch: "main"),
         .package(url: "https://github.com/rule-codes/thread", branch: "main"),
@@ -72,11 +73,14 @@ let package = Package(
                 .product(name: "Linux Kernel", package: "linux-kernel", condition: .when(platforms: [.linux])),
                 // Unconditional until SwiftPM resolves mixed trait requests (rule-codes/toolchain-issues#1);
                 // the code stays behind #if Watch and #if IO.
-                .product(name: "Thread Executor", package: "thread"),
-                .product(name: "Thread Pool", package: "thread"),
+                .product(name: "Thread", package: "thread"),
                 .product(name: "Glob", package: "glob"),
+                .product(
+                    name: "POSIX Kernel Glob",
+                    package: "posix",
+                    condition: .when(platforms: [.macOS, .iOS, .tvOS, .watchOS, .visionOS, .linux])
+                ),
                 .product(name: "IO Kernel", package: "io-kernel"),
-                .product(name: "Thread Actor", package: "thread"),
                 .product(name: "Span", package: "span"),
                 .product(name: "Memory", package: "memory"),
             ]
@@ -117,6 +121,7 @@ let package = Package(
                 .target(name: "File System"),
                 .target(name: "File System Test Support"),
                 .product(name: "Either", package: "either"),
+                .product(name: "Glob", package: "glob"),
                 .product(name: "Kernel", package: "kernel"),
                 .product(name: "ISO 9945 Kernel Time", package: "iso-9945", condition: .when(platforms: [.linux])),
                 .product(name: "Time", package: "time", condition: .when(platforms: [.linux])),

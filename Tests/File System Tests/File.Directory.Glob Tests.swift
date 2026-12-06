@@ -3,6 +3,7 @@
 
         import Testing
 
+        import Glob
         import Kernel
         @testable import File_System
         import File_System_Test_Support

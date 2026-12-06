@@ -20,7 +20,7 @@ extension `File.System.Metadata.Info Tests`.Test.Unit {
 
     @Test
     func `Info initialization`() throws {
-        let now = try POSIX.Kernel.Time(secondsSinceUnixEpoch: 1_702_900_000, nanosecondFraction: 0)
+        let now = try Time.Instant(secondsSinceUnixEpoch: 1_702_900_000, nanosecondFraction: 0)
         let ownership = File.System.Metadata.Ownership(uid: 501, gid: 20)
         let permissions: File.System.Metadata.Permissions = .default.file
 
@@ -99,7 +99,7 @@ extension `File.System.Metadata.Info Tests`.Test.Unit {
 
     @Test
     func `Info size property`() throws {
-        let now = try POSIX.Kernel.Time(secondsSinceUnixEpoch: 1_702_900_000, nanosecondFraction: 0)
+        let now = try Time.Instant(secondsSinceUnixEpoch: 1_702_900_000, nanosecondFraction: 0)
         let ownership = File.System.Metadata.Ownership(uid: 0, gid: 0)
 
         let smallFile = File.System.Metadata.Info(
@@ -130,7 +130,7 @@ extension `File.System.Metadata.Info Tests`.Test.Unit {
 
     @Test
     func `Info linkCount for hard links`() throws {
-        let now = try POSIX.Kernel.Time(secondsSinceUnixEpoch: 1_702_900_000, nanosecondFraction: 0)
+        let now = try Time.Instant(secondsSinceUnixEpoch: 1_702_900_000, nanosecondFraction: 0)
         let ownership = File.System.Metadata.Ownership(uid: 0, gid: 0)
 
         let singleLink = File.System.Metadata.Info(
@@ -161,7 +161,7 @@ extension `File.System.Metadata.Info Tests`.Test.Unit {
 
     @Test
     func `Info inode uniqueness`() throws {
-        let now = try POSIX.Kernel.Time(secondsSinceUnixEpoch: 1_702_900_000, nanosecondFraction: 0)
+        let now = try Time.Instant(secondsSinceUnixEpoch: 1_702_900_000, nanosecondFraction: 0)
         let ownership = File.System.Metadata.Ownership(uid: 0, gid: 0)
 
         let file1 = File.System.Metadata.Info(
@@ -191,7 +191,7 @@ extension `File.System.Metadata.Info Tests`.Test.Unit {
 
     @Test
     func `Info is sendable`() async throws {
-        let now = try POSIX.Kernel.Time(secondsSinceUnixEpoch: 1_702_900_000, nanosecondFraction: 0)
+        let now = try Time.Instant(secondsSinceUnixEpoch: 1_702_900_000, nanosecondFraction: 0)
         let ownership = File.System.Metadata.Ownership(uid: 501, gid: 20)
 
         let info = File.System.Metadata.Info(

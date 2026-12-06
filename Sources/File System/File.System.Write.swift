@@ -77,7 +77,7 @@ extension File.System.Write {
                 let slice = unsafe UnsafeRawBufferPointer(rebasing: buffer[written...])
 
                 do {
-                    let rc = unsafe try Kernel.IO.Write.write(fd, from: slice)
+                    let rc = Int(clamping: unsafe try Kernel.IO.Write.write(fd, from: slice))
                     if rc > 0 {
                         written += rc
                         continue
@@ -122,7 +122,7 @@ extension File.System.Write {
             let slice = unsafe UnsafeRawBufferPointer(rebasing: buffer[written...])
 
             do {
-                let rc = unsafe try Kernel.IO.Write.write(fd, from: slice)
+                let rc = Int(clamping: unsafe try Kernel.IO.Write.write(fd, from: slice))
                 if rc > 0 {
                     written += rc
                     continue

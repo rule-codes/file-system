@@ -1,5 +1,5 @@
 #if IO
-    import Thread_Executor
+    import Thread
     import File_System
     import File_System_Test_Support
     import IO_Kernel
@@ -17,7 +17,7 @@
 
             @Test
             func `open → stat → close via blocking strategy`() async throws {
-                let executor = Kernel.Thread.Executor()
+                let executor = Thread.Executor()
                 defer { executor.shutdown() }
 
                 let io: IO<File.System.IO.Capabilities> = .blocking(on: executor)
@@ -39,7 +39,7 @@
 
             @Test
             func `default() chain returns a working IO on the host`() async throws {
-                let executor = Kernel.Thread.Executor()
+                let executor = Thread.Executor()
                 defer { executor.shutdown() }
                 let io: IO<File.System.IO.Capabilities> = .default(on: executor)
 
@@ -59,7 +59,7 @@
 
             @Test
             func `write → stat via blocking strategy`() async throws {
-                let executor = Kernel.Thread.Executor()
+                let executor = Thread.Executor()
                 defer { executor.shutdown() }
 
                 let io: IO<File.System.IO.Capabilities> = .blocking(on: executor)

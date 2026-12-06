@@ -2,9 +2,9 @@
     public import IO_Kernel
     public import Kernel
     public import Span
-    public import Thread_Actor
+    public import Thread
 
-    extension Kernel.Thread.Actor {
+    extension Thread.Actor {
 
         public func open(
             _ path: borrowing File.Path,
@@ -36,8 +36,7 @@
             into output: inout Span<Byte>.Output
         ) throws(File.System.IO.Error) -> Cardinal {
             do throws(Kernel.IO.Read.Error) {
-                let read = try Kernel.IO.Read.read(descriptor, into: &output)
-                return Cardinal(UInt(read))
+                return try Kernel.IO.Read.read(descriptor, into: &output)
             } catch {
                 throw .read(error)
             }
@@ -49,8 +48,7 @@
             from bytes: Span<Byte>
         ) throws(File.System.IO.Error) -> Cardinal {
             do throws(Kernel.IO.Write.Error) {
-                let written = try Kernel.IO.Write.write(descriptor, from: bytes)
-                return Cardinal(UInt(written))
+                return try Kernel.IO.Write.write(descriptor, from: bytes)
             } catch {
                 throw .write(error)
             }

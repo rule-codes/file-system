@@ -127,7 +127,8 @@ extension File.System.Write.Append {
             let slice = unsafe UnsafeRawBufferPointer(rebasing: buffer[totalWritten...])
             let written: Int
             do throws(Kernel.IO.Write.Error) {
-                written = try unsafe Kernel.IO.Write.write(descriptor, from: slice)
+                let count = try unsafe Kernel.IO.Write.write(descriptor, from: slice)
+                written = Int(clamping: count)
             } catch {
 
                 #if !os(Windows)

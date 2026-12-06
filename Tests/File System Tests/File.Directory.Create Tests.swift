@@ -5,7 +5,7 @@ import Testing
 
 #if Threads
     import Either
-    import Thread_Pool
+    import Thread
 #endif
 
 extension File.Directory.Create {
