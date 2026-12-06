@@ -25,7 +25,7 @@ let package = Package(
     dependencies: [
         .package(url: "https://github.com/rule-codes/environment", branch: "main"),
         .package(url: "https://github.com/rule-codes/kernel", branch: "main", traits: [.trait(name: "Glob", condition: .when(traits: ["Glob"]))]),
-        .package(url: "https://github.com/rule-codes/linux", branch: "main"),
+        .package(url: "https://github.com/rule-codes/linux-kernel", branch: "main"),
         .package(url: "https://github.com/rule-codes/iso-9899", branch: "main", traits: ["String"]),
         .package(url: "https://github.com/rule-codes/io-kernel", branch: "main"),
         .package(url: "https://github.com/rule-codes/thread", branch: "main"),
@@ -69,7 +69,7 @@ let package = Package(
                 .product(name: "IETF RFC 4648", package: "ietf-rfc-4648"),
                 .product(name: "ISO 9945 Kernel Time", package: "iso-9945", condition: .when(platforms: [.linux])),
                 .product(name: "Time", package: "time", condition: .when(platforms: [.linux])),
-                .product(name: "Linux Kernel IO Uring", package: "linux", condition: .when(platforms: [.linux])),
+                .product(name: "Linux Kernel", package: "linux-kernel", condition: .when(platforms: [.linux])),
                 // Unconditional until SwiftPM resolves mixed trait requests (rule-codes/toolchain-issues#1);
                 // the code stays behind #if Watch and #if IO.
                 .product(name: "Thread Executor", package: "thread"),

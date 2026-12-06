@@ -7,7 +7,7 @@
     import Thread_Actor
 
     #if os(Linux)
-        import Linux_Kernel_IO_Uring
+        import Linux_Kernel
     #endif
 
     extension IO where Capabilities == File.System.IO.Capabilities {
