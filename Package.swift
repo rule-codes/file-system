@@ -13,6 +13,7 @@ let package = Package(
     ],
     products: [
         .library(name: "File System", targets: ["File System"]),
+        .library(name: "File System Interface", targets: ["File System Interface"]),
         .library(name: "File System Test Support", targets: ["File System Test Support"]),
         .library(name: "File System Foundation Integration", targets: ["File System Foundation Integration"]),
     ],
@@ -21,6 +22,10 @@ let package = Package(
         .trait(name: "Threads", description: "Asynchronous forms that run on the thread pool they are given"),
         .trait(name: "Glob", description: "Directory matching by glob pattern", enabledTraits: ["Threads"]),
         .trait(name: "IO", description: "The file system's capabilities for the IO executor model"),
+        .trait(
+            name: "Interface",
+            description: "File System Interface: looking at a path and changing what is at one, as two contracts, answered by the file system or by a value a test made"
+        ),
     ],
     dependencies: [
         .package(url: "https://github.com/rule-codes/environment", branch: "main"),
@@ -53,6 +58,7 @@ let package = Package(
         .package(url: "https://github.com/rule-codes/time", branch: "main"),
         .package(url: "https://github.com/rule-codes/iso-9945", branch: "main"),
         .package(url: "https://github.com/rule-codes/string", branch: "main", traits: ["ASCII"]),
+        .package(url: "https://github.com/rule-codes/interface", branch: "main"),
     ],
     targets: [
         .target(
@@ -83,6 +89,14 @@ let package = Package(
                 .product(name: "IO Kernel", package: "io-kernel"),
                 .product(name: "Span", package: "span"),
                 .product(name: "Memory", package: "memory"),
+            ]
+        ),
+        .target(
+            name: "File System Interface",
+            dependencies: [
+                .target(name: "File System"),
+                .product(name: "Kernel", package: "kernel"),
+                .product(name: "Interface", package: "interface"),
             ]
         ),
         .target(
@@ -119,6 +133,7 @@ let package = Package(
             name: "File System Tests",
             dependencies: [
                 .target(name: "File System"),
+                .target(name: "File System Interface"),
                 .target(name: "File System Test Support"),
                 .product(name: "Either", package: "either"),
                 .product(name: "Glob", package: "glob"),
