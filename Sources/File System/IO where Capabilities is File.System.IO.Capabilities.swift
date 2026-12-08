@@ -78,11 +78,6 @@
         public func close(_ fd: consuming Kernel::Kernel.Descriptor) async {
             await capabilities.close(consume fd)
         }
-
-        @inlinable
-        public var unownedExecutor: UnownedSerialExecutor {
-            unsafe runner.executor()
-        }
     }
 
     extension IO where Capabilities == File.System.IO.Capabilities {
@@ -132,8 +127,8 @@
                     try await actor.stat(path)
                 }
             )
-            let runner = unsafe Self.Runner(
-                executor: { unsafe actor.unownedExecutor },
+            let runner = Self.Runner(
+                actor: actor,
                 shutdown: {
 
                 }
@@ -231,8 +226,8 @@
                         try await thread.stat(path)
                     }
                 )
-                let runner = unsafe Self.Runner(
-                    executor: { unsafe completion.unownedExecutor },
+                let runner = Self.Runner(
+                    actor: completion,
                     shutdown: {}
                 )
                 return IO(capabilities: capabilities, runner: runner)
