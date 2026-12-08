@@ -27,7 +27,7 @@
                 let result = await withTaskCancellationHandler {
                     await state.next()
                 } onCancel: {
-                    state.wakeup.wake()
+                    state.resume()
                 }
                 return try result.get()
             }

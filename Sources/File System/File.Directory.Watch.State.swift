@@ -1,143 +1,154 @@
 #if Watch
     #if os(macOS) || os(iOS) || os(tvOS) || os(watchOS) || os(visionOS)
 
-        import Thread
+        import IO_Kernel
         import Kernel
+        import Synchronization
 
         extension File.Directory.Watch {
-            /// The running watch: the event source, the directories it watches, and the directories
-            /// waiting to be yielded. It runs on a thread of its own, which blocks in `poll`.
+            /// The running watch: the directories it watches and the directories waiting to be yielded. It
+            /// runs on the shared event actor's thread, where each watched directory waits for its next change,
+            /// so a watch has no thread of its own.
             internal actor State {
-                nonisolated internal let executor: Thread.Executor
+                nonisolated private let events: Kernel.Event.Actor
 
-                nonisolated internal let wakeup: Kernel.Wakeup.Channel
+                /// The consumer waiting for a change, resumed by a directory that changed, a failure, or
+                /// cancellation.
+                nonisolated private let waiter = Mutex<CheckedContinuation<Void, Never>?>(nil)
 
                 private let root: File.Path
 
                 private let options: Options
 
-                private var handle: Handle?
-
-                private var paths: [Kernel.Event.ID: File.Path] = [:]
-
-                private var ids: [File.Path: Kernel.Event.ID] = [:]
+                private var watched: [File.Path: Watched] = [:]
 
                 private var pending: [File.Path] = []
 
+                private var failure: File.Directory.Watch.Error?
+
                 private var started = false
 
-                private var events: [Kernel.Event] = Array(repeating: Kernel.Event.empty, count: 64)
+                private var finished = false
 
                 internal init(path: File.Path, options: Options) throws(File.Directory.Watch.Error) {
-                    let source: Kernel.Event.Source
-                    do throws(Kernel.Event.Driver.Error) {
-                        source = try Kernel.Event.Source.kqueue()
+                    do throws(Kernel.Event.Failure) {
+                        self.events = try Kernel.Event.Actor.shared()
                     } catch {
-                        throw .source(error)
+                        throw .events(error)
                     }
-                    self.wakeup = source.wakeup
-                    self.handle = Handle(source: source)
-                    self.executor = Thread.Executor()
                     self.root = path
                     self.options = options
                 }
 
                 deinit {
-                    executor.shutdown()
+                    let ids = watched.values.map { entry in
+                        entry.task.cancel()
+                        return entry.id
+                    }
+                    guard !ids.isEmpty else { return }
+                    Task { [events] in
+                        for id in ids { await events.deregister(id) }
+                    }
                 }
             }
         }
 
         extension File.Directory.Watch.State {
+            /// One watched directory: its registration with the event actor and the task that waits on it.
+            private struct Watched {
+                let id: Kernel.Event.ID
+                let task: Task<Void, Never>
+            }
+
             private static let interest: Kernel.Event.Interest = [.change, .rename, .delete, .revoke]
 
-            private static let gone: Kernel.Event.Interest = [.rename, .delete, .revoke]
-
             nonisolated internal var unownedExecutor: UnownedSerialExecutor {
-                unsafe executor.asUnownedSerialExecutor()
+                unsafe events.unownedExecutor
             }
         }
 
         extension File.Directory.Watch.State {
             /// The next directory to rescan, or nil once the task is cancelled.
-            internal func next() -> Result<File.Directory?, File.Directory.Watch.Error> {
+            internal func next() async -> Result<File.Directory?, File.Directory.Watch.Error> {
                 do throws(File.Directory.Watch.Error) {
-                    return .success(try advance())
+                    return .success(try await advance())
                 } catch {
-                    finish()
+                    await finish()
                     return .failure(error)
                 }
             }
 
-            private func advance() throws(File.Directory.Watch.Error) -> File.Directory? {
+            /// Wakes the consumer, if one waits.
+            nonisolated internal func resume() {
+                waiter.withLock { $0.take() }?.resume()
+            }
+
+            private func advance() async throws(File.Directory.Watch.Error) -> File.Directory? {
                 if !started {
                     started = true
-                    try watch(subtree: root)
+                    try await watch(subtree: root)
                 }
                 while true {
-                    if Task.isCancelled {
-                        finish()
+                    if Task.isCancelled || finished {
+                        await finish()
                         return nil
                     }
+                    if let failure { throw failure }
                     if !pending.isEmpty {
                         return File.Directory(pending.removeFirst())
                     }
-                    guard handle != nil else { return nil }
-
-                    try collect(until: nil)
+                    await changed()
                     guard !pending.isEmpty, options.latency > .zero else { continue }
 
-                    let window = Clock.Continuous.Deadline.after(options.latency, from: Clock.Continuous.now)
-                    while !window.hasExpired(at: Clock.Continuous.now), !Task.isCancelled, handle != nil {
-                        try collect(until: window)
+                    // A burst of changes in one window is yielded once: the directories keep queueing
+                    // while this waits.
+                    try? await Task.sleep(for: options.latency)
+                }
+            }
+
+            /// Suspends until a directory changes, the watch fails, or the task is cancelled.
+            private func changed() async {
+                await withTaskCancellationHandler {
+                    await withCheckedContinuation { (continuation: CheckedContinuation<Void, Never>) in
+                        waiter.withLock { waiting in
+                            if Task.isCancelled {
+                                continuation.resume()
+                            } else {
+                                waiting = continuation
+                            }
+                        }
+                    }
+                } onCancel: {
+                    resume()
+                }
+            }
+
+            /// Takes in a change of one directory.
+            private func receive(_ id: Kernel.Event.ID, _ path: File.Path) async {
+                guard watched[path]?.id == id, !finished else { return }
+                do throws(File.Directory.Watch.Error) {
+                    try await rescan(path)
+                } catch {
+                    if case .list = error, path == root {
+                        failure = .removed(root)
+                    } else {
+                        failure = error
                     }
                 }
-            }
-
-            /// Waits for events, at most until the deadline, and takes them in.
-            private func collect(until deadline: Clock.Continuous.Deadline?) throws(File.Directory.Watch.Error) {
-                guard let handle else { return }
-
-                let count: Int
-                do throws(Kernel.Event.Driver.Error) {
-                    count = try handle.source.poll(deadline: deadline, into: &events)
-                } catch {
-                    throw .source(error)
-                }
-                for event in events.prefix(count) {
-                    try receive(event)
-                }
-            }
-
-            private func receive(_ event: Kernel.Event) throws(File.Directory.Watch.Error) {
-                guard let path = paths[event.id] else { return }
-
-                if !event.interest.isDisjoint(with: Self.gone) {
-                    guard path != root else { throw .removed(root) }
-                    drop(path)
-                    return
-                }
-                guard event.interest.contains(.change), let handle else { return }
-
-                do throws(Kernel.Event.Driver.Error) {
-                    try handle.source.arm(id: event.id, interest: Self.interest)
-                } catch {
-                    throw .source(error)
-                }
-                try rescan(path)
+                resume()
             }
         }
 
         extension File.Directory.Watch.State {
             /// Watches the subdirectories that appeared in a changed directory, drops the ones that
             /// went, and queues the directory itself.
-            private func rescan(_ path: File.Path) throws(File.Directory.Watch.Error) {
+            private func rescan(_ path: File.Path) async throws(File.Directory.Watch.Error) {
                 let entries: [File.Directory.Entry]
                 do throws(File.Directory.Contents.Error) {
                     entries = try File.Directory.Contents.list(at: File.Directory(path))
                 } catch {
                     guard path != root else { throw .list(path, error) }
-                    drop(path)
+                    await drop(path)
                     return
                 }
 
@@ -145,20 +156,20 @@
                 for entry in entries where entry.type == .directory && admits(entry) {
                     guard let child = entry.validPath else { continue }
                     present.insert(child)
-                    if ids[child] == nil {
-                        try watch(subtree: child)
+                    if watched[child] == nil {
+                        try await watch(subtree: child)
                     }
                 }
-                for child in ids.keys where child.parent == path && !present.contains(child) {
-                    drop(child)
+                for child in watched.keys where child.parent == path && !present.contains(child) {
+                    await drop(child)
                 }
                 queue(path)
             }
 
             /// Watches a directory and every admitted directory below it. A subdirectory that cannot
             /// be opened or listed is left out, with its subtree; only the root's failures throw.
-            private func watch(subtree path: File.Path) throws(File.Directory.Watch.Error) {
-                guard try watch(path) else { return }
+            private func watch(subtree path: File.Path) async throws(File.Directory.Watch.Error) {
+                guard try await watch(path) else { return }
 
                 let entries: [File.Directory.Entry]
                 do throws(File.Directory.Contents.Error) {
@@ -168,19 +179,19 @@
                     throw .list(path, error)
                 }
                 for entry in entries where entry.type == .directory && admits(entry) {
-                    guard let child = entry.validPath, ids[child] == nil else { continue }
-                    try watch(subtree: child)
+                    guard let child = entry.validPath, watched[child] == nil else { continue }
+                    try await watch(subtree: child)
                 }
             }
 
             /// Opens and registers one directory, and queues it. False when a subdirectory cannot be
             /// opened: it vanished, or the process may not read it.
-            private func watch(_ path: File.Path) throws(File.Directory.Watch.Error) -> Bool {
-                guard let handle else { return false }
+            private func watch(_ path: File.Path) async throws(File.Directory.Watch.Error) -> Bool {
+                guard !finished else { return false }
                 let limit = Int(clamping: options.limit)
-                guard ids.count < limit else { throw .limit(limit) }
+                guard watched.count < limit else { throw .limit(limit) }
 
-                var descriptor: Kernel.Descriptor = .invalid
+                let descriptor: Kernel.Descriptor
                 do throws(Kernel.File.Open.Error) {
                     descriptor = try Kernel.File.Open.open(path: path.view, mode: .read, permissions: Kernel.File.Permissions(rawValue: 0), options: [.eventOnly, .execClose, .noFollow])
                 } catch {
@@ -189,15 +200,25 @@
                     throw .open(path, error)
                 }
 
+                // The event actor keeps a duplicate; this descriptor closes when it goes out of scope.
                 let id: Kernel.Event.ID
-                do throws(Kernel.Event.Driver.Error) {
-                    id = try handle.source.register(descriptor: descriptor, interest: Self.interest)
-                    try handle.source.arm(id: id, interest: Self.interest)
+                do throws(Kernel.Event.Failure) {
+                    id = try await events.register(descriptor, interest: Self.interest)
                 } catch {
-                    throw .source(error)
+                    throw .events(error)
                 }
-                paths[id] = path
-                ids[path] = id
+                let task = Task { [weak self, events] in
+                    while true {
+                        do throws(Kernel.Event.Failure) {
+                            try await events.wait(for: id, interest: Self.interest)
+                        } catch {
+                            return
+                        }
+                        guard let state = self else { return }
+                        await state.receive(id, path)
+                    }
+                }
+                watched[path] = Watched(id: id, task: task)
                 queue(path)
                 return true
             }
@@ -213,28 +234,24 @@
 
         extension File.Directory.Watch.State {
             /// Stops watching a directory and everything below it, closing their descriptors.
-            private func drop(_ path: File.Path) {
-                for (watched, id) in ids where watched.hasPrefix(path) {
-                    deregister(id)
-                    ids[watched] = nil
-                    paths[id] = nil
+            private func drop(_ path: File.Path) async {
+                for (candidate, entry) in watched where candidate.hasPrefix(path) {
+                    watched[candidate] = nil
+                    entry.task.cancel()
+                    await events.deregister(entry.id)
                 }
                 pending.removeAll { $0.hasPrefix(path) }
             }
 
-            /// Ends the watch: every descriptor and the queue itself are closed.
-            private func finish() {
-                for id in paths.keys { deregister(id) }
-                paths.removeAll()
-                ids.removeAll()
+            /// Ends the watch: every descriptor is closed and the queue emptied.
+            private func finish() async {
+                finished = true
+                let entries = watched.values
+                watched.removeAll()
                 pending.removeAll()
-                handle = nil
-            }
-
-            private func deregister(_ id: Kernel.Event.ID) {
-                do throws(Kernel.Event.Driver.Error) {
-                    try handle?.source.deregister(id: id)
-                } catch {
+                for entry in entries {
+                    entry.task.cancel()
+                    await events.deregister(entry.id)
                 }
             }
         }

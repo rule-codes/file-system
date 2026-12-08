@@ -32,7 +32,9 @@
             /// ```
             ///
             /// Cancelling the consuming task, or leaving the loop, ends the watch and closes every
-            /// descriptor it opened. The watch runs on a thread of its own, which blocks in kqueue.
+            /// descriptor it opened. The watch has no thread of its own: each directory waits for its next change
+            /// on the shared event actor, `Kernel.Event.Actor.shared()`, and a directory is rescanned on that
+            /// actor's thread.
             ///
             /// Darwin only: on Linux this needs inotify, which is not yet wrapped.
             public struct Watch: Sendable {
