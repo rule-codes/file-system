@@ -1,6 +1,6 @@
 # file-system
 
-Use this package when your code reads, writes, lists, copies, moves or deletes files and directories, and you want writes that can't leave a half-written file and errors you can switch over. Start from `File` for a single file and `File.Directory` for a folder; `File.System` holds the same operations as static functions on paths. If you only need path values, use swift-path. If you need the raw system calls, use swift-kernel.
+Use this package when your code reads, writes, lists, copies, moves or deletes files and directories, and you want writes that can't leave a half-written file and errors you can switch over. Start from `File` for a single file and `File.Directory` for a folder; `File.System` holds the same operations as static functions on paths. If you only need path values, use path. If you need the raw system calls, use kernel.
 
 ## Laws
 
