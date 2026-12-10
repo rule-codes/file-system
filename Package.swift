@@ -67,7 +67,6 @@ let package = Package(
                 .product(name: "Environment", package: "environment"),
                 .product(name: "Kernel", package: "kernel"),
                 .product(name: "Kernel Core", package: "kernel"),
-                .product(name: "Kernel File", package: "kernel", condition: .when(platforms: [.windows])),
                 .product(name: "Path", package: "path"),
                 .product(name: "ISO 9899 String", package: "iso-9899"),
                 .product(name: "String ASCII", package: "string"),
