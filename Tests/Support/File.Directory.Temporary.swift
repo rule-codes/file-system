@@ -18,7 +18,6 @@ extension File.Directory {
 
 extension File.Directory.Temporary {
 
-    /// Why a temporary directory could not be found, named, listed or made.
     public enum Error: Swift.Error, Sendable {
         case location(Path::Path.Error)
         case name(File.Path.Component.Error)
@@ -30,18 +29,14 @@ extension File.Directory.Temporary {
 extension File.Directory.Temporary {
     #if os(Windows)
 
-        private static func getEnvironmentVariable(_ name: Swift.String) -> String? {
-            name.withCString(encodedAs: UTF16.self) { wName in
-
-                let requiredSize = GetEnvironmentVariableW(wName, nil, 0)
-                guard requiredSize > 0 else { return nil }
-
-                var buffer = [WCHAR](repeating: 0, count: Int(requiredSize))
-                let written = GetEnvironmentVariableW(wName, &buffer, requiredSize)
-                guard written > 0 && written < requiredSize else { return nil }
-
-                return String(decodingCString: buffer, as: UTF16.self)
-            }
+        private static func getEnvironmentVariable(_ name: Swift.String) -> Swift.String? {
+            let wName = Array(name.utf16) + [0]
+            let requiredSize = unsafe GetEnvironmentVariableW(wName, nil, 0)
+            guard requiredSize > 0 else { return nil }
+            var buffer = [WCHAR](repeating: 0, count: Int(requiredSize))
+            let written = unsafe GetEnvironmentVariableW(wName, &buffer, requiredSize)
+            guard written > 0 && written < requiredSize else { return nil }
+            return Swift.String(decoding: buffer[..<Int(written)], as: UTF16.self)
         }
     #endif
 
@@ -104,7 +99,6 @@ extension File.Directory.Temporary {
         Swift.String(Int.random(in: (0..<Int.max)), radix: 36)
     }
 
-    /// A new, empty directory in ``system`` whose name begins with `prefix`.
     internal static func create(prefix: Swift.String) throws(Error) -> File.Path {
         let base = try system
         let name: File.Path.Component
@@ -122,7 +116,6 @@ extension File.Directory.Temporary {
         return path
     }
 
-    /// Deletes a directory made by ``create(prefix:)`` with everything in it; a failure is ignored.
     internal static func remove(_ path: File.Path) {
         do throws(File.System.Delete.Error) {
             try File.System.Delete.delete(at: path, contents: .deleted)
