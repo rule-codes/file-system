@@ -14,7 +14,7 @@ import Testing
         func `Handle Windows drive letter paths`() throws {
 
             var buffer = [UInt16](repeating: 0, count: Int(MAX_PATH))
-            let length = GetWindowsDirectoryW(&buffer, DWORD(buffer.count))
+            let length = unsafe GetWindowsDirectoryW(&buffer, DWORD(buffer.count))
 
             #expect(length > 0)
 

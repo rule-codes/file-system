@@ -236,7 +236,7 @@ extension `File.System.Read.Full Tests`.Test.Unit {
         @Test
         func `isPermissionDenied semantic accessor maps Win32 ERROR_ACCESS_DENIED`() {
             let error = File.System.Read.Full.Error.open(
-                .platform(Error::Error(code: .Windows.ERROR_ACCESS_DENIED))
+                .platform(Error::Error(code: .ERROR_ACCESS_DENIED))
             )
             #expect(error.isPermissionDenied)
             #expect(!error.isNotFound)

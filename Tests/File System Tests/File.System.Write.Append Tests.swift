@@ -53,7 +53,6 @@ extension `File.System.Write.Append Tests`.Test.Unit {
 
     #if !os(Windows)
 
-        // POSIX mode bits: Windows has none, and File.System.Metadata.Permissions.set does nothing there.
         @Test
         func `Append creates a new file with the permissions asked for`() throws {
             try File.Directory.temporary { dir in
@@ -182,7 +181,7 @@ extension `File.System.Write.Append Tests`.Test.Unit {
         @Test
         func `isPermissionDenied semantic accessor maps Win32 ERROR_ACCESS_DENIED`() {
             let error = File.System.Write.Append.Error.open(
-                .platform(Error::Error(code: .Windows.ERROR_ACCESS_DENIED))
+                .platform(Error::Error(code: .ERROR_ACCESS_DENIED))
             )
             #expect(error.isPermissionDenied)
             #expect(!error.isNotFound)
