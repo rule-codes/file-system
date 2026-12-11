@@ -6,7 +6,7 @@ import String_ASCII
 
 extension File {
 
-    public struct Name: Sendable, Equatable, Hashable {
+    @frozen public struct Name: Sendable, Equatable, Hashable {
 
         @usableFromInline
         package let units: [Path.Char]
@@ -95,7 +95,6 @@ extension File.Name {
 
 extension File.Name {
 
-    /// The name as a path component; an error when it is not valid in the platform's encoding.
     @inlinable
     public func component() throws(Path::Path.Component.Error) -> File.Path.Component {
         try File.Path.Component(platformNative: units)
@@ -104,8 +103,6 @@ extension File.Name {
 
 extension File.Name {
 
-    /// The name as a path component, whatever its encoding. A name read from a directory is never empty
-    /// and never holds a separator or NUL, so it always names a child of that directory.
     internal var entryComponent: File.Path.Component {
         File.Path.Component(unchecked: units.span)
     }
@@ -113,8 +110,6 @@ extension File.Name {
 
 extension File.Name {
 
-    /// Runs `body` on the name's code units, in the platform's encoding: UTF-8 bytes, or UTF-16 units on
-    /// Windows.
     @inlinable
     public borrowing func withSpan<R: ~Copyable, E: Swift.Error>(
         _ body: (Swift.Span<Path::Path.Char>) throws(E) -> R
@@ -125,7 +120,6 @@ extension File.Name {
 
 extension File.Name {
 
-    /// Runs `body` on the name as UTF-8 bytes, transcoded from UTF-16 on Windows.
     @inlinable
     // swift-linter:disable:next compound identifier
     // REASON: the name of the standard library's String.withUTF8(_:), which borrows the same bytes.
@@ -192,7 +186,7 @@ extension File.Name {
         _ body: (UnsafeBufferPointer<UInt16>) throws(E) -> R
     ) throws(E) -> R? {
         #if os(Windows)
-            return unsafe try units.withUnsafeBufferPointer(body)
+            return try units.withUnsafeBufferPointer(body)
         #else
             return nil
         #endif
