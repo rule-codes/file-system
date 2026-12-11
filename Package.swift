@@ -31,7 +31,6 @@ let package = Package(
         .package(url: "https://github.com/rule-codes/environment", branch: "main"),
         .package(url: "https://github.com/rule-codes/kernel", branch: "main", traits: [.trait(name: "Glob", condition: .when(traits: ["Glob"]))]),
         .package(url: "https://github.com/rule-codes/linux-kernel", branch: "main"),
-        .package(url: "https://github.com/rule-codes/posix", branch: "main", traits: [.trait(name: "Glob", condition: .when(traits: ["Glob"]))]),
         .package(url: "https://github.com/rule-codes/iso-9899", branch: "main", traits: ["String"]),
         .package(url: "https://github.com/rule-codes/io-kernel", branch: "main"),
         .package(url: "https://github.com/rule-codes/thread", branch: "main"),
@@ -80,11 +79,7 @@ let package = Package(
                 // the code stays behind #if Watch and #if IO.
                 .product(name: "Thread", package: "thread"),
                 .product(name: "Glob", package: "glob"),
-                .product(
-                    name: "POSIX Kernel Glob",
-                    package: "posix",
-                    condition: .when(platforms: [.macOS, .iOS, .tvOS, .watchOS, .visionOS, .linux])
-                ),
+                .product(name: "Kernel Glob", package: "kernel"),
                 .product(name: "IO Kernel", package: "io-kernel"),
                 .product(name: "Span", package: "span"),
                 .product(name: "Memory", package: "memory"),

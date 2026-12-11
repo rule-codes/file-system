@@ -1,12 +1,10 @@
 #if Glob
     public import Glob
-    #if canImport(POSIX_Kernel_Glob)
-        public import POSIX_Kernel_Glob
-    #endif
+    public import Kernel_Glob
 
     extension File.Directory {
 
-        public struct Glob: Sendable {
+        @frozen public struct Glob: Sendable {
 
             @usableFromInline
             let directory: File.Directory
