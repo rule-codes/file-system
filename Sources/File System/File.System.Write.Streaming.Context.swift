@@ -6,7 +6,6 @@ extension File.System.Write.Streaming {
 
         public var descriptor: Kernel.Descriptor
 
-        /// Where the write goes: the final path, its parent, and the temporary file of an atomic write.
         public let destination: Destination
 
         public let durability: File.System.Write.Durability
@@ -37,12 +36,6 @@ extension File.System.Write.Streaming.Context {
         chunk span: borrowing Swift.Span<Byte>
     ) throws(File.System.Write.Error) {
         try File.System.Write.writeAll(span, to: descriptor)
-    }
-
-    borrowing func write(
-        chunk buffer: UnsafeRawBufferPointer
-    ) throws(File.System.Write.Error) {
-        try unsafe File.System.Write.writeAllRaw(buffer, to: descriptor)
     }
 
     borrowing func sync() throws(File.System.Write.Error) {

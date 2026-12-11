@@ -34,8 +34,6 @@ extension Test {
 
 extension Test.Retry {
 
-    /// Runs `body` up to `attempts` times, with `delay` milliseconds between attempts, and returns its first result.
-    /// The error of the last attempt is thrown.
     public static func run<T, E: Swift.Error>(
         attempts: Cardinal,
         delay: UInt32 = 50,

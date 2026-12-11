@@ -4,9 +4,6 @@
 
     extension File.Ubiquitous {
 
-        /// Where iCloud stands for the container `identifier`, or the app's first container when it is nil: first now,
-        /// then each time it changes. The files are followed on a queue of their own, never the main thread, at most
-        /// once a second, since every change walks all of them.
         public static func status(_ identifier: Swift.String? = nil) -> AsyncStream<File.Ubiquitous.Status> {
             AsyncStream { continuation in
                 let observer = Observer(identifier) { continuation.yield($0) }
@@ -20,7 +17,6 @@
 
         // swift-linter:disable:next unchecked sendable without reason
         // REASON: query, observations and last change only on `queue`, a serial OperationQueue.
-        /// Follows a container's Documents through a metadata query on a serial queue of its own.
         final class Observer: @unchecked Sendable {
             let queue: OperationQueue
             let identifier: Swift.String?
@@ -47,7 +43,6 @@
             return queue
         }
 
-        /// Every file in the container's Documents, delivered on `queue` at most once a second.
         static func query(on queue: OperationQueue = queue()) -> NSMetadataQuery {
             let query = NSMetadataQuery()
             query.searchScopes = [NSMetadataQueryUbiquitousDocumentsScope]

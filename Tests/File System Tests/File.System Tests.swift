@@ -81,9 +81,8 @@ extension `File.System Tests`.Test.Unit {
             var readHandle = try File.Handle.open(filePath, mode: .read)
 
             var buffer = [Byte](repeating: Byte(bitPattern: 0), count: 1024)
-            let bytesRead = try buffer.withUnsafeMutableBytes { ptr in
-                unsafe try readHandle.read(into: ptr)
-            }
+            var bufferSpan = buffer.mutableSpan
+            let bytesRead = try readHandle.read(into: &bufferSpan)
 
             try readHandle.close()
 
@@ -257,9 +256,8 @@ extension `File.System Tests`.Test.Unit {
             _ = try handle.seek(to: 0, from: .start)
 
             var readBuffer = [Byte](repeating: Byte(bitPattern: 0), count: 5)
-            let bytesRead = try readBuffer.withUnsafeMutableBytes { ptr in
-                unsafe try handle.read(into: ptr)
-            }
+            var readBufferSpan = readBuffer.mutableSpan
+            let bytesRead = try handle.read(into: &readBufferSpan)
 
             try handle.close()
 
@@ -490,9 +488,8 @@ extension `File.System Tests`.Test.Unit {
             var handle2 = try File.Handle.open(filePath, mode: .read)
 
             var buffer = [Byte](repeating: Byte(bitPattern: 0), count: 5)
-            let bytesRead = try buffer.withUnsafeMutableBytes { ptr in
-                unsafe try handle2.read(into: ptr)
-            }
+            var bufferSpan = buffer.mutableSpan
+            let bytesRead = try handle2.read(into: &bufferSpan)
 
             try handle1.close()
             try handle2.close()
@@ -519,9 +516,8 @@ extension `File.System Tests`.Test.Unit {
             _ = try handle.seek(to: 0, from: .start)
 
             var emptyBuffer: [Byte] = []
-            let bytesRead = try emptyBuffer.withUnsafeMutableBytes { ptr in
-                unsafe try handle.read(into: ptr)
-            }
+            var emptyBufferSpan = emptyBuffer.mutableSpan
+            let bytesRead = try handle.read(into: &emptyBufferSpan)
 
             try handle.close()
 
@@ -549,9 +545,8 @@ extension `File.System Tests`.Test.Unit {
             var buffer = [Byte](repeating: Byte(bitPattern: 0), count: 3)
 
             while true {
-                let bytesRead = try buffer.withUnsafeMutableBytes { ptr in
-                    unsafe try handle.read(into: ptr)
-                }
+                var bufferSpan = buffer.mutableSpan
+                let bytesRead = try handle.read(into: &bufferSpan)
                 if bytesRead == 0 { break }
                 allRead.append(contentsOf: buffer[..<Int(clamping: bytesRead)])
             }

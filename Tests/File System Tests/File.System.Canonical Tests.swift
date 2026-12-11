@@ -88,7 +88,6 @@ extension `File.System.Canonical Tests`.Test.Unit {
                 }
                 defer { try? File.System.Delete.delete(at: link) }
 
-                // What the system returns is always a path: control characters included.
                 let resolved = try File.System.Canonical.resolve(link)
                 #expect(resolved.string.utf8.last == 0x01)
             }

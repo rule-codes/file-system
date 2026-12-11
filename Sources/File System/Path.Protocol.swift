@@ -3,8 +3,6 @@ public import Path
 
 extension Path.`Protocol` {
 
-    /// The last component's extension. Setting it renames the last component; setting `nil` removes
-    /// the extension.
     @inlinable
     public var `extension`: Path.Extension? {
         get { lastComponent?.extension }
@@ -21,7 +19,6 @@ extension Path.`Protocol` {
         }
     }
 
-    /// The last component's stem.
     @inlinable
     public var stem: Path.Stem? {
         lastComponent?.stem

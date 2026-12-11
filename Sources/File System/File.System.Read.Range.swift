@@ -7,7 +7,6 @@ extension File.System.Read {
 
 extension File.System.Read.Range {
 
-    /// Up to `count` bytes of the file at `path`, from `offset`; fewer when the file ends first.
     public static func bytes(
         at path: borrowing File.Path,
         from offset: Kernel.File.Offset,

@@ -7,7 +7,6 @@
 
     extension File.Ubiquitous.Test.Unit {
 
-        /// What FileManager reported; it throws untyped errors.
         struct Failure: Swift.Error {
             let reason: Swift.String
         }

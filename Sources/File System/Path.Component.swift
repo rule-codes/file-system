@@ -4,19 +4,8 @@ public import Path
 
 extension Path.Component {
 
-    /// The portable bound on a component's length, in UTF-8 bytes.
-    ///
-    /// APFS and ext4 bound a name at 255 UTF-8 bytes (`NAME_MAX`); NTFS bounds it at 255 UTF-16 code
-    /// units. A scalar never takes fewer UTF-8 bytes than UTF-16 units (1–4 bytes against 1–2 units),
-    /// so 255 UTF-8 bytes is the stricter of the two and holds on all three.
     public static let limit: Int = 255
 
-    /// The component cut to at most `bytes` UTF-8 bytes, on a character boundary, or `nil` when not
-    /// even its first character fits.
-    ///
-    /// A component that already fits comes back unchanged. The cut keeps the characters as they are,
-    /// so a cut name may end in a space or a dot: a caller that prefers to cut at a word does so on the
-    /// result, then makes it portable again with ``init(cleaning:)``.
     public func bounded(to bytes: Cardinal = Cardinal(UInt(Path.Component.limit))) -> Path.Component? {
         let bytes = Int(clamping: bytes)
         let text = string
@@ -40,18 +29,6 @@ extension Path.Component {
 
 extension Path.Component {
 
-    /// A portable component made from arbitrary text, or `nil` when nothing nameable remains.
-    ///
-    /// The rules are the union of POSIX and Windows, on every platform, so a name made on one system
-    /// opens on the others:
-    /// - `/ \ : * ? " < > |`, control and format characters (including bidirectional overrides and
-    ///   zero-width joiners), and line and paragraph separators become a space;
-    /// - each run of white space becomes one space;
-    /// - leading and trailing spaces and dots go (Windows drops them, and a leading dot hides a file);
-    /// - a name whose part before the first dot is one of ``reserved`` gets `_` after that part,
-    ///   so `con.txt` becomes `con_.txt`.
-    ///
-    /// The result is not bounded in length; see ``bounded(to:)``.
     public init?(cleaning text: Swift.String) {
         var replaced = ""
         for scalar in text.unicodeScalars {
@@ -86,9 +63,6 @@ extension Path.Component {
         self.init(unchecked: name)
     }
 
-    /// A portable component made from arbitrary text, or `fallback` when nothing nameable remains.
-    ///
-    /// Total: it never throws and never fails. The rules are those of ``init(cleaning:)``.
     public init(cleaning text: Swift.String, fallback: Path.Component) {
         self = Path.Component(cleaning: text) ?? fallback
     }
@@ -96,7 +70,6 @@ extension Path.Component {
 
 extension Path.Component {
 
-    /// Whether the character may not begin or end a portable name.
     private static func isLoose(_ character: Character) -> Bool {
         character == " " || character == "."
     }
@@ -104,8 +77,6 @@ extension Path.Component {
 
 extension Path.Component {
 
-    /// What follows the last dot, or `nil` when there is no dot, the only dot leads (`.profile`), or
-    /// nothing follows it.
     @inlinable
     public var `extension`: Path.Extension? {
         let text = string
@@ -119,7 +90,6 @@ extension Path.Component {
         return Path.Extension(unchecked: Swift.String(text[afterDot...]))
     }
 
-    /// The name without its ``extension``.
     @inlinable
     public var stem: Path.Stem {
         let text = string
@@ -136,12 +106,6 @@ extension Path.Component {
 
     extension Path.Component {
 
-        /// The names Windows reserves for devices, in upper case.
-        ///
-        /// Windows refuses a file whose name, before its first dot, is one of these, compared
-        /// case-insensitively: `con`, `CON.txt` and `Nul.tar.gz` all name a device. ``init(cleaning:)``
-        /// applies the rule on every platform, so a name made on macOS or Linux still opens on
-        /// Windows; there, swift-windows-32 declares the set on its own filename.
         public static let reserved: Set<Swift.String> = [
             "CON", "PRN", "AUX", "NUL",
             "COM1", "COM2", "COM3", "COM4", "COM5", "COM6", "COM7", "COM8", "COM9",
@@ -175,28 +139,11 @@ extension Path.Component {
 
             try self.init(string)
         }
-
-        @inlinable
-        public init(utf8 buffer: UnsafeBufferPointer<UInt8>) throws(Path::Path.Component.Error) {
-            guard !buffer.isEmpty else { throw .empty }
-
-            if unsafe buffer.contains(where: { $0 == 0x2F || $0 == 0x00 }) {
-                throw .containsPathSeparator
-            }
-
-            guard let string = unsafe Swift.String.strict(utf8: Array(buffer)) else {
-                throw .invalidUTF8
-            }
-
-            try self.init(string)
-        }
     }
 #endif
 
 extension Path.Component {
 
-    /// This name with `number` after its stem, as Finder numbers a copy: `Report 2.pdf` for `Report.pdf`, `Report 2`
-    /// for `Report`. Number 1, and any number below it, is the name itself.
     public func numbered(_ number: Cardinal) -> Path.Component {
         guard number > .one else { return self }
         let suffix = self.extension.map { "." + $0.string } ?? ""

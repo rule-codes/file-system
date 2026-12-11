@@ -33,8 +33,6 @@ extension File.Path.Temporary {
         return parent / component
     }
 
-    /// The directory the system keeps temporary files in: `TMPDIR`, else `/tmp`
-    /// (`TEMP`, else `TMP`, else `C:\\Temp` on Windows).
     public static var directory: File.Path {
         get throws(File.Path.Error) {
             #if os(Windows)
@@ -47,8 +45,6 @@ extension File.Path.Temporary {
         }
     }
 
-    /// A path in ``directory`` that no other call names: the prefix, a random token and the suffix.
-    /// Nothing is created there.
     public static func unique(
         prefix: Swift.String,
         suffix: Swift.String = ""

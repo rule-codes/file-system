@@ -30,7 +30,6 @@
             }
         }
 
-        /// Reads into `output` from `descriptor`, and returns how many bytes it read.
         public func read(
             from descriptor: borrowing Kernel.Descriptor,
             into output: inout Span<Byte>.Output
@@ -42,7 +41,6 @@
             }
         }
 
-        /// Writes `bytes` to `descriptor`, and returns how many bytes it wrote.
         public func write(
             to descriptor: borrowing Kernel.Descriptor,
             from bytes: Span<Byte>

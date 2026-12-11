@@ -70,7 +70,6 @@ extension File.Open {
 
 extension File.Open {
 
-    /// Opens the file for reading and writing, which ISO C calls update mode (`r+`), and runs `body` on it.
     @inlinable
     public func updating<Result, E: Swift.Error>(
         _ body: (inout File.Handle) throws(E) -> Result
@@ -109,7 +108,6 @@ extension File.Open {
         try await _open.appending(body)
     }
 
-    /// Opens the file for reading and writing, which ISO C calls update mode (`r+`), and runs `body` on it.
     @inlinable
     public func updating<Result, E: Swift.Error>(
         _ body: (inout File.Handle) async throws(E) -> Result

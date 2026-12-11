@@ -36,7 +36,6 @@ extension File.Read {
         try File.System.Read.Range.bytes(at: path, from: offset, count: count)
     }
 
-    /// The bytes of the file, or `nil` when nothing is at its path.
     @inlinable
     public func existing() throws(File.System.Read.Full.Error) -> [Byte]? {
         do throws(File.System.Read.Full.Error) {

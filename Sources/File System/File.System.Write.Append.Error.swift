@@ -91,8 +91,6 @@ extension File.System.Write.Append {
 
 extension File.System.Write.Append {
 
-    /// Appends `bytes` to the file at `path`, creating it when it does not exist: with `options.permissions`, or
-    /// 0644 when none are given. An existing file keeps its permissions.
     public static func append(
         _ bytes: borrowing Swift.Span<Byte>,
         to path: borrowing File.Path,

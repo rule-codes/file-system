@@ -16,7 +16,6 @@ extension File {
 
 extension File.Descriptor {
 
-    /// The kernel's descriptor this file descriptor holds.
     @inlinable
     public var kernel: Kernel.Descriptor {
         _read { yield _descriptor }

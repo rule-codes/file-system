@@ -5,10 +5,6 @@
 
     extension File.System.Trash {
 
-        /// Moves the file or folder at `path` to the trash of its volume, as Finder does, so the person can put it
-        /// back from there.
-        ///
-        /// - Returns: Where the item now is, in the trash.
         @discardableResult
         public static func move(_ path: File.Path) throws(File.System.Trash.Error) -> File.Path {
             guard File.System.Stat.exists(at: path) else { throw .missing }

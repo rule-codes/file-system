@@ -17,11 +17,8 @@ extension File.System.Write.Atomic.Preservation {
 
     public static let timestamps = Self(rawValue: 1 << 1)
 
-    /// Copies the replaced file's extended attributes to the new file (on Linux, those in the `user.` namespace).
     public static let extendedAttributes = Self(rawValue: 1 << 2)
 
-    /// Copies the replaced file's POSIX ACLs to the new file. Supported on Linux only; elsewhere this option
-    /// has no effect.
     public static let acls = Self(rawValue: 1 << 3)
 
     public static let all: Self = [

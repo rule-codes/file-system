@@ -56,7 +56,6 @@ extension File.Stat {
         }
     }
 
-    /// The metadata of the file, or `nil` when nothing is at its path.
     @inlinable
     public func existing(
         links: File.System.Link.Resolution = .followed

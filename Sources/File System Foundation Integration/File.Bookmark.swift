@@ -5,18 +5,10 @@
 
     extension File {
 
-        /// A security-scoped bookmark: the bytes that let a sandboxed app reach a file or folder the person
-        /// chose again after a relaunch.
-        ///
-        /// Make one for a path the app can reach now, keep its ``bytes``, and ``resolve()`` them later. A
-        /// resolution that comes back stale still reaches the item; make a fresh bookmark from the
-        /// resolution and keep that instead.
         public struct Bookmark: Hashable, Sendable {
 
-            /// The bookmark's opaque bytes, as they are kept.
             public let bytes: [Byte]
 
-            /// A bookmark from bytes kept earlier.
             public init(bytes: [Byte]) {
                 self.bytes = bytes
             }
@@ -25,18 +17,10 @@
 
     extension File.Bookmark {
 
-        /// Makes a bookmark of the item at `path`.
-        ///
-        /// - Throws: ``File/Bookmark/Error/denied`` when the item cannot be bookmarked.
         public init(_ path: File.Path) throws(File.Bookmark.Error) {
             try self.init(URL(path))
         }
 
-        /// Makes a bookmark of the item `url` names, through the URL's own security scope: the one a file or
-        /// folder the person picked carries on the URL the system handed over, which a URL made from its path
-        /// does not. Keep the bookmark, not the URL, and reach the item through ``resolve()``.
-        ///
-        /// - Throws: ``File/Bookmark/Error/denied`` when the item cannot be bookmarked.
         public init(_ url: URL) throws(File.Bookmark.Error) {
             let scoped = url.startAccessingSecurityScopedResource()
             defer { if scoped { url.stopAccessingSecurityScopedResource() } }
@@ -47,18 +31,10 @@
             self.init(bytes: data.map(Byte.init(bitPattern:)))
         }
 
-        /// Makes a fresh bookmark of a resolved item, through the resolution's own security scope, to keep in
-        /// place of a stale one.
-        ///
-        /// - Throws: ``File/Bookmark/Error/denied`` when the item cannot be bookmarked.
         public init(_ resolution: File.Bookmark.Resolution) throws(File.Bookmark.Error) {
             try self.init(resolution.url)
         }
 
-        /// Resolves the bookmark to the item it names and tells whether it is stale.
-        ///
-        /// - Throws: ``File/Bookmark/Error/unresolved`` when the bytes no longer name an item, and
-        ///   ``File/Bookmark/Error/path(_:)`` when the item's location is no valid path.
         public func resolve() throws(File.Bookmark.Error) -> File.Bookmark.Resolution {
             var stale = false
             guard

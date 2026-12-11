@@ -5,26 +5,15 @@
 
     extension File {
 
-        /// Files kept in iCloud: whether one is on this device, and downloading one that is not.
         public enum Ubiquitous {}
     }
 
     extension File.Ubiquitous {
 
-        /// Whether the file at `path` is on this device: true for a file outside iCloud, and for one whose
-        /// values cannot be read, so that reading it reports what is wrong.
         public static func local(_ path: File.Path) -> Bool {
             local(URL(path))
         }
 
-        /// Downloads the file at `path` from iCloud, returning once it is on this device.
-        ///
-        /// - Parameters:
-        ///   - limit: How long to wait for the download.
-        ///   - clock: The clock the wait is measured and slept on.
-        /// - Throws: ``File/Ubiquitous/Error/unavailable`` when the download cannot start,
-        ///   ``File/Ubiquitous/Error/timeout`` when it is not done within `limit`, and
-        ///   ``File/Ubiquitous/Error/cancelled`` when the task is cancelled while waiting.
         public static func download(
             _ path: File.Path,
             limit: Swift.Duration = .seconds(120),
@@ -53,9 +42,6 @@
             }
         }
 
-        /// The folder of the iCloud container `identifier`, or of the app's first container when it is nil; nil
-        /// while iCloud Drive is off or signed out. It may block while iCloud sets the container up, so ask for it
-        /// away from the main thread.
         public static func container(_ identifier: Swift.String? = nil) -> File.Path? {
             guard let url = FileManager.default.url(forUbiquityContainerIdentifier: identifier) else { return nil }
             do throws(File.Path.Error) {
@@ -84,8 +70,6 @@
 
     extension File.Ubiquitous {
 
-        /// Whether iCloud holds versions of the file at `path` that conflict with it: the file was changed on two
-        /// devices before either change reached the other.
         public static func conflicted(_ path: File.Path) -> Bool {
             // swift-linter:disable:next try optional
             // REASON: URL.resourceValues throws untyped; a file whose values cannot be read has no conflict to settle.
@@ -93,12 +77,6 @@
                 .ubiquitousItemHasUnresolvedConflicts == true
         }
 
-        /// Keeps every version iCloud holds in conflict with the file at `path`, so no device's change is lost: a
-        /// version with other bytes is written beside the file under the first free name, as
-        /// ``File/System/Write/Atomic/free(_:to:intermediates:options:)`` gives (`Report 2.pdf`); one with the
-        /// same bytes needs nothing. Each version kept is marked resolved, and once every one is, iCloud drops them.
-        ///
-        /// - Returns: The copies written beside the file.
         @discardableResult
         public static func settle(_ path: File.Path) -> [File.Path] {
             let url = URL(path)

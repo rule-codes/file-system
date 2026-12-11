@@ -45,8 +45,6 @@
                 return paths
             }
 
-            /// A directory, by inode alone: a stat through `/dev/fd` reports the descriptor table's
-            /// device rather than the volume's.
             struct Node: Hashable {
                 let inode: Kernel.Inode
             }
@@ -55,7 +53,6 @@
                 Node(inode: try File.System.Stat.info(at: path).inode)
             }
 
-            /// How many of this process's open descriptors are on one of the given directories.
             static func descriptors(on nodes: Set<Node>) throws(File.Directory.Contents.Error) -> Int {
                 let table: File.Path = "/dev/fd"
                 var count = 0
@@ -291,8 +288,6 @@
                     task.cancel()
                     let yielded = try await task.value
 
-                    // The descriptors open before the initial directories are all yielded, so the
-                    // cancellation may land before the third.
                     #expect(yielded <= 3)
                     #expect(try File.Directory.Watch.Test.descriptors(on: nodes) == 0)
                 }

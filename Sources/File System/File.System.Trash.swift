@@ -1,9 +1,5 @@
 extension File.System {
 
-    /// The trash: a file moved there can be put back by the person, and is removed for good only when they empty it.
-    ///
-    /// `move(_:)` is given per platform. On Apple platforms it moves through the system's own trash, in File System
-    /// Foundation Integration. On Linux it follows the XDG trash layout, into the home trash. Windows has none.
     public enum Trash {}
 }
 
@@ -14,14 +10,6 @@ extension File.System {
 
     extension File.System.Trash {
 
-        /// Moves the file or folder at `path` into the home trash, as the XDG trash specification lays it out:
-        /// `$XDG_DATA_HOME/Trash` (or `~/.local/share/Trash`), its `files` holding the item and its `info` a
-        /// `.trashinfo` saying where it was and when it was trashed, in local time. A name already in the trash is
-        /// numbered, as ``File/Path/Component/numbered(_:)`` gives. A file on another volume is copied in and then
-        /// removed, rather than going to that volume's own trash.
-        ///
-        /// - Parameter path: An absolute path.
-        /// - Returns: Where the item now is, in the trash's `files`.
         @discardableResult
         public static func move(_ path: File.Path) throws(Error) -> File.Path {
             guard path.isAbsolute, let name = path.components.last else { throw .unavailable }
@@ -67,7 +55,6 @@ extension File.System {
             }
         }
 
-        /// `$XDG_DATA_HOME/Trash`, or `$HOME/.local/share/Trash`.
         private static func home() throws(Error) -> File.Path {
             let data = Environment.read("XDG_DATA_HOME").flatMap { $0.isEmpty ? nil : $0 }
             guard let base = data ?? Environment.read("HOME").flatMap({ $0.isEmpty ? nil : $0 + "/.local/share" }) else {
@@ -88,8 +75,6 @@ extension File.System {
             }
         }
 
-        /// The `.trashinfo` for `path`, trashed now: its path percent-encoded with the slashes kept, and the date in
-        /// local time as `YYYY-MM-DDThh:mm:ss`.
         static func record(_ path: File.Path, at instant: Time.Instant = Time.Instant.realtime()) -> [Byte] {
             let text =
                 "[Trash Info]\nPath=" + percentEncode(path.string.utf8)
@@ -122,7 +107,6 @@ extension File.System {
             return Swift.String(decoding: encoded, as: UTF8.self)
         }
 
-        /// `instant` as `YYYY-MM-DDThh:mm:ss` in the zone `rule` gives for it.
         static func date(_ instant: Time.Instant, in rule: Time.Zone.Rule) -> Swift.String {
             let offset = rule.offset(at: instant).offset.underlying
             let magnitude = Swift.Int64(Swift.Int(clamping: offset.magnitude.value))

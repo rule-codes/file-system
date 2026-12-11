@@ -160,7 +160,6 @@ extension File.Handle.Open {
 
 extension File.Handle.Open {
 
-    /// Opens the file for reading and writing, which ISO C calls update mode (`r+`), and runs `body` on it.
     @inlinable
     public func updating<Result, E: Swift.Error>(
         _ body: (inout File.Handle) throws(E) -> Result
@@ -168,7 +167,6 @@ extension File.Handle.Open {
         try scoped(mode: .readWrite, body)
     }
 
-    /// Opens the file for reading and writing, which ISO C calls update mode (`r+`), and runs `body` on it.
     @inlinable
     public func updating<Result, E: Swift.Error>(
         _ body: (inout File.Handle) async throws(E) -> Result

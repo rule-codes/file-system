@@ -23,7 +23,6 @@ extension File.Directory.Entry {
         parent / (try name.component())
     }
 
-    /// The entry's path, or `nil` when its name is not valid in the platform's encoding.
     @inlinable
     public var validPath: File.Path? {
         do throws(Path::Path.Component.Error) {

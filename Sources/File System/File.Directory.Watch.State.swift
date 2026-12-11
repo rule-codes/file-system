@@ -6,14 +6,9 @@
         import Synchronization
 
         extension File.Directory.Watch {
-            /// The running watch: the directories it watches and the directories waiting to be yielded. It
-            /// runs on the shared event actor's thread, where each watched directory waits for its next change,
-            /// so a watch has no thread of its own.
             internal actor State {
                 nonisolated private let events: Kernel.Event.Actor
 
-                /// The consumer waiting for a change, resumed by a directory that changed, a failure, or
-                /// cancellation.
                 nonisolated private let waiter = Mutex<CheckedContinuation<Void, Never>?>(nil)
 
                 private let root: File.Path
@@ -54,7 +49,6 @@
         }
 
         extension File.Directory.Watch.State {
-            /// One watched directory: its registration with the event actor and the task that waits on it.
             private struct Watched {
                 let id: Kernel.Event.ID
                 let task: Task<Void, Never>
@@ -68,7 +62,6 @@
         }
 
         extension File.Directory.Watch.State {
-            /// The next directory to rescan, or nil once the task is cancelled.
             internal func next() async -> Result<File.Directory?, File.Directory.Watch.Error> {
                 do throws(File.Directory.Watch.Error) {
                     return .success(try await advance())
@@ -78,7 +71,6 @@
                 }
             }
 
-            /// Wakes the consumer, if one waits.
             nonisolated internal func resume() {
                 waiter.withLock { $0.take() }?.resume()
             }
@@ -100,13 +92,10 @@
                     await changed()
                     guard !pending.isEmpty, options.latency > .zero else { continue }
 
-                    // A burst of changes in one window is yielded once: the directories keep queueing
-                    // while this waits.
                     try? await Task.sleep(for: options.latency)
                 }
             }
 
-            /// Suspends until a directory changes, the watch fails, or the task is cancelled.
             private func changed() async {
                 await withTaskCancellationHandler {
                     await withCheckedContinuation { (continuation: CheckedContinuation<Void, Never>) in
@@ -123,7 +112,6 @@
                 }
             }
 
-            /// Takes in a change of one directory.
             private func receive(_ id: Kernel.Event.ID, _ path: File.Path) async {
                 guard watched[path]?.id == id, !finished else { return }
                 do throws(File.Directory.Watch.Error) {
@@ -140,8 +128,6 @@
         }
 
         extension File.Directory.Watch.State {
-            /// Watches the subdirectories that appeared in a changed directory, drops the ones that
-            /// went, and queues the directory itself.
             private func rescan(_ path: File.Path) async throws(File.Directory.Watch.Error) {
                 let entries: [File.Directory.Entry]
                 do throws(File.Directory.Contents.Error) {
@@ -166,8 +152,6 @@
                 queue(path)
             }
 
-            /// Watches a directory and every admitted directory below it. A subdirectory that cannot
-            /// be opened or listed is left out, with its subtree; only the root's failures throw.
             private func watch(subtree path: File.Path) async throws(File.Directory.Watch.Error) {
                 guard try await watch(path) else { return }
 
@@ -184,8 +168,6 @@
                 }
             }
 
-            /// Opens and registers one directory, and queues it. False when a subdirectory cannot be
-            /// opened: it vanished, or the process may not read it.
             private func watch(_ path: File.Path) async throws(File.Directory.Watch.Error) -> Bool {
                 guard !finished else { return false }
                 let limit = Int(clamping: options.limit)
@@ -200,7 +182,6 @@
                     throw .open(path, error)
                 }
 
-                // The event actor keeps a duplicate; this descriptor closes when it goes out of scope.
                 let id: Kernel.Event.ID
                 do throws(Kernel.Event.Failure) {
                     id = try await events.register(descriptor, interest: Self.interest)
@@ -233,7 +214,6 @@
         }
 
         extension File.Directory.Watch.State {
-            /// Stops watching a directory and everything below it, closing their descriptors.
             private func drop(_ path: File.Path) async {
                 for (candidate, entry) in watched where candidate.hasPrefix(path) {
                     watched[candidate] = nil
@@ -243,7 +223,6 @@
                 pending.removeAll { $0.hasPrefix(path) }
             }
 
-            /// Ends the watch: every descriptor is closed and the queue emptied.
             private func finish() async {
                 finished = true
                 let entries = watched.values

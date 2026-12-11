@@ -3,13 +3,11 @@ import Kernel
 
 extension Test.Glob {
 
-    /// The tree of files the glob tests match against.
     public enum Fixture {}
 }
 
 extension Test.Glob.Fixture {
 
-    /// The files of the fixture, relative to its directory.
     public static let files = [
         "file1.txt",
         "file2.txt",
@@ -23,7 +21,6 @@ extension Test.Glob.Fixture {
         ".config/settings.json",
     ]
 
-    /// Makes the fixture's files, empty, in `directory`.
     public static func create(in directory: File.Directory) throws(Error) {
         for file in files {
             let relative: File.Path

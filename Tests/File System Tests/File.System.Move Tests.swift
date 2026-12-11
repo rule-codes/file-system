@@ -241,9 +241,6 @@ extension `File.System.Move Tests`.Test.Unit {
 #if !os(Windows)
     extension `File.System.Move Tests`.Test.`Edge Case` {
 
-        // A dangling symlink is an entry `stat` cannot see, standing in for a file
-        // that appears after a check-then-rename's check: an exclusive rename still
-        // refuses it, so the destination is never silently replaced.
         @Test
         func `Move without overwrite refuses a destination its stat cannot see`() throws {
             try File.Directory.temporary { dir in

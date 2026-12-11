@@ -10,7 +10,6 @@ extension File.System.Metadata {
 
         public let owner: Ownership
 
-        /// When the file was last read, written and changed.
         public let times: Times
 
         public let type: Kind

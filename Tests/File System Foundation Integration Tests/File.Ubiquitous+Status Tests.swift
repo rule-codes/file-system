@@ -25,8 +25,6 @@
             #expect(File.Ubiquitous.Upload.Failure(nil) == nil)
         }
 
-        /// With thousands of files arriving, a query delivering on the main queue kept an app's window from drawing:
-        /// every change walks all results.
         @Test func `the files are followed off the main thread, at most once a second`() {
             let query = File.Ubiquitous.Observer.query()
             #expect(query.operationQueue != nil && query.operationQueue !== OperationQueue.main)

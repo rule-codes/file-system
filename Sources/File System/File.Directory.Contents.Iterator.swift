@@ -38,7 +38,6 @@ extension File.Directory.Contents.Iterator {
 
 extension File.Directory.Contents {
 
-    /// An iterator over the names in `directory`, and the handle that closes its stream.
     public static func iterator(
         at directory: File.Directory
     ) throws(Self.Error) -> (iterator: Iterator, handle: Iterator.Handle) {
@@ -53,12 +52,10 @@ extension File.Directory.Contents {
         return (Iterator(stream: stream), handle)
     }
 
-    /// Closes the stream of an iterator that ``iterator(at:)`` made.
     public static func close(_ handle: Iterator.Handle) {
         handle.stream.close()
     }
 
-    /// The error that stopped `iterator`, or `nil` when it ended at the end of `directory`.
     public static func error(
         for iterator: Iterator,
         directory: File.Directory

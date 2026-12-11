@@ -29,7 +29,6 @@ extension `Path.Component Tests`.Bound.Unit {
 
     @Test
     func `the cut never splits a character`() throws {
-        // "é" as one scalar is two UTF-8 bytes; "e" + U+0301 is one character of three bytes.
         let composed: Path.Component = try Path.Component("ab\u{E9}")
         #expect(composed.bounded(to: 3)?.string == "ab")
         let decomposed: Path.Component = try Path.Component("ab\u{65}\u{301}")

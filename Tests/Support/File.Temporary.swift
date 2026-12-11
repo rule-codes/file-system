@@ -24,7 +24,6 @@ extension File {
 
 extension File.Temporary {
 
-    /// The path of a new file in a new temporary directory.
     private func path() throws(File.Directory.Temporary.Error) -> (directory: File.Path, file: File.Path) {
         let directory = try File.Directory.Temporary.create(prefix: prefix)
         do throws(File.Path.Component.Error) {

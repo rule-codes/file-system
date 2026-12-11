@@ -5,7 +5,6 @@ import Testing
 
 enum `File.Directory.Walk.Undecodable.Policy Tests` {}
 
-/// Returns `value` through a call the compiler does not fold, so that each switch below tests its cases.
 @inline(never)
 private func opaque<Value>(_ value: Value) -> Value {
     value

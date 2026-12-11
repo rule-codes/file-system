@@ -5,17 +5,11 @@
 
     extension File.Ubiquitous {
 
-        /// A move through a file coordinator.
         public enum Move {}
     }
 
     extension File.Ubiquitous {
 
-        /// Moves `source` to `destination`, or to the first free name beside it as ``File/System/Move/free(from:to:)``
-        /// gives, through a file coordinator: iCloud, and any other process presenting the file, sees it move rather
-        /// than disappear and reappear, and a file not yet downloaded moves without being downloaded.
-        ///
-        /// - Returns: Where the file is now.
         @discardableResult
         public static func move(
             from source: File.Path,

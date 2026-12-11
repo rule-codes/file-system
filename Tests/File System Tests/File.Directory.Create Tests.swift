@@ -13,8 +13,6 @@ extension File.Directory.Create {
     struct Test {}
 }
 
-// These calls are written without `await` inside async functions. They compile, and stay synchronous with
-// their own typed errors, whether the Threads trait is on or off: the trait only adds forms taking a pool.
 extension File.Directory.Create.Test {
     private static func make(_ path: File.Path) async throws(File.System.Create.Directory.Error) {
         try File.Directory(path).create.recursive()

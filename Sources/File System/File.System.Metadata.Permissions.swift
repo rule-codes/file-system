@@ -14,20 +14,16 @@ extension File.System.Metadata {
 
 extension File.System.Metadata.Permissions {
 
-    /// The owner's bits: `.owner.read`, `.owner.write`, `.owner.execute`, `.owner.all`.
     public static var owner: Class { Class(shift: 6) }
 
-    /// The group's bits: `.group.read`, `.group.write`, `.group.execute`, `.group.all`.
     public static var group: Class { Class(shift: 3) }
 
-    /// Everyone else's bits: `.other.read`, `.other.write`, `.other.execute`, `.other.all`.
     public static var other: Class { Class(shift: 0) }
 
     public static let setuid = Self(rawValue: 0o4000)
     public static let setgid = Self(rawValue: 0o2000)
     public static let sticky = Self(rawValue: 0o1000)
 
-    /// The permissions a new file or directory gets: `.default.file`, `.default.directory`.
     public static var `default`: Default { Default() }
 
     public static let executable: Self = [
@@ -134,13 +130,11 @@ extension File.System.Metadata.Permissions: Binary.Serializable {
 
 extension File.System.Metadata.Permissions {
 
-    /// The same bits as the kernel's permissions.
     @inlinable
     public init(_ permissions: Kernel.File.Permissions) {
         self.init(rawValue: permissions.rawValue)
     }
 
-    /// The same bits, as the kernel's permissions.
     @inlinable
     public var kernel: Kernel.File.Permissions {
         Kernel.File.Permissions(rawValue: rawValue)

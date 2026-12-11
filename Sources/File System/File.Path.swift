@@ -15,7 +15,6 @@ extension File.Path {
         self = Path::Path(stringLiteral: string)
     }
 
-    /// A path the file system gave back, such as a glob match.
     @usableFromInline
     package init(matched string: Swift.String) {
         self.init(__unchecked: (), string)

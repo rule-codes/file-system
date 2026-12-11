@@ -18,7 +18,6 @@ extension File.Delete {
         try File.System.Delete.delete(at: path)
     }
 
-    /// Deletes what is at the path, and does nothing when nothing is there.
     @inlinable
     public func existing() throws(File.System.Delete.Error) {
         do throws(File.System.Delete.Error) {
@@ -58,7 +57,6 @@ extension File {
             }
         }
 
-        /// Deletes what is at the path on `pool`, and does nothing when nothing is there.
         @inlinable
         public func existing(
             on pool: Thread.Pool

@@ -26,7 +26,6 @@
             try await capabilities.stat(path)
         }
 
-        /// Reads into `output` from `fd`, and returns how many bytes it read.
         @inlinable
         public func read(
             from fd: borrowing Kernel::Kernel.Descriptor,
@@ -36,7 +35,6 @@
             return Cardinal(UInt(read))
         }
 
-        /// Writes `bytes` to `fd`, and returns how many bytes it wrote.
         @inlinable
         public func write(
             to fd: borrowing Kernel::Kernel.Descriptor,

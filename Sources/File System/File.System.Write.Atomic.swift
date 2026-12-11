@@ -55,11 +55,6 @@ extension File.System.Write.Atomic {
 
 extension File.System.Write.Atomic {
 
-    /// Writes `bytes` to `path`, or, when that name is taken, to the first free name beside it, numbered as
-    /// ``File/Path/Component/numbered(_:)`` gives: `Report 2.pdf`, then `Report 3.pdf`. Each try writes with
-    /// ``Strategy/noClobber``, whatever `options` asks, so nothing already there is replaced.
-    ///
-    /// - Returns: Where the bytes were written.
     @discardableResult
     public static func free(
         _ bytes: borrowing Swift.Span<Byte>,

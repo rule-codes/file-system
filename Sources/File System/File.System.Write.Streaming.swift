@@ -56,8 +56,7 @@ extension File.System.Write.Streaming {
                         Self.cleanup(context)
                     }
                 }
-                let rawBuffer = UnsafeRawBufferPointer(buffer)
-                try unsafe Self.write(chunk: rawBuffer, to: context)
+                try unsafe Self.write(chunk: buffer.span, to: context)
                 try Self.commit(context)
                 succeeded = true
             } catch {
@@ -238,16 +237,7 @@ extension File.System.Write.Streaming {
             }
 
             do throws(Error) {
-                try buffer.withUnsafeBufferPointer { ptr throws(Error) in
-                    guard let base = ptr.baseAddress else { return }
-                    try unsafe write(
-                        chunk: UnsafeRawBufferPointer(
-                            start: base,
-                            count: bytesProduced
-                        ),
-                        to: context
-                    )
-                }
+                try write(chunk: buffer.span.extracting(0..<bytesProduced), to: context)
             } catch let error {
                 writeError = error
                 throw error
@@ -329,15 +319,6 @@ extension File.System.Write.Streaming {
     ) throws(Error) {
         do throws(File.System.Write.Error) {
             try context.write(chunk: span)
-        } catch { throw Self.Error(error) }
-    }
-
-    public static func write(
-        chunk buffer: UnsafeRawBufferPointer,
-        to context: borrowing Context
-    ) throws(Error) {
-        do throws(File.System.Write.Error) {
-            try unsafe context.write(chunk: buffer)
         } catch { throw Self.Error(error) }
     }
 

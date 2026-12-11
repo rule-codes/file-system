@@ -105,50 +105,6 @@ extension File.System.Write {
             }
         }
     }
-
-    internal static func writeAllRaw(
-        _ buffer: UnsafeRawBufferPointer,
-        to fd: borrowing Kernel.Descriptor
-    ) throws(Self.Error) {
-        let total = buffer.count
-        if total == 0 { return }
-
-        var written = 0
-
-        while written < total {
-            let slice = unsafe UnsafeRawBufferPointer(rebasing: buffer[written...])
-
-            do {
-                let rc = Int(clamping: unsafe try Kernel.IO.Write.write(fd, from: slice))
-                if rc > 0 {
-                    written += rc
-                    continue
-                }
-                if rc == 0 {
-                    throw Self.Error.write(
-                        written: written,
-                        expected: total,
-                        "write returned 0"
-                    )
-                }
-            } catch let error as Kernel.IO.Write.Error {
-                if case .blocking(.wouldBlock) = error { continue }
-                throw Self.Error.write(
-                    written: written,
-                    expected: total,
-                    "write failed: \(error)"
-                )
-            } catch let error as Self.Error {
-                throw error
-            } catch {
-                throw Self.Error.write(
-                    written: written,
-                    expected: total,
-                    "write failed: \(error)"
-                )
-            }
-        }
-    }
 }
 
 extension File.System.Write {

@@ -36,7 +36,6 @@ extension File.Handle {
         return File.Handle(descriptor: descriptor, mode: mode, path: copy path)
     }
 
-    /// Reads at most `count` bytes from the current position; fewer at the end of the file.
     @inlinable
     public mutating func read(count: Cardinal) throws(Kernel.IO.Read.Error) -> [Byte] {
         guard count > .zero else { return [] }
@@ -53,27 +52,12 @@ extension File.Handle {
             .map(Byte.init(bitPattern:))
     }
 
-    /// Reads into `buffer` from the current position, and returns how many bytes it read.
     @inlinable
     public mutating func read(
-        into buffer: UnsafeMutableRawBufferPointer
+        into span: inout Swift.MutableSpan<Byte>
     ) throws(Kernel.IO.Read.Error) -> Cardinal {
-        guard unsafe !buffer.isEmpty else { return .zero }
-        return try unsafe Kernel.IO.Read.read(_descriptor.kernel, into: buffer)
-    }
-
-    @available(
-        *,
-        deprecated,
-        message: "read(into:) returns a Cardinal; where an Int is needed, convert it with Int(clamping:)"
-    )
-    @_disfavoredOverload
-    @inlinable
-    public mutating func read(
-        into buffer: UnsafeMutableRawBufferPointer
-    ) throws(Kernel.IO.Read.Error) -> Int {
-        let read: Cardinal = try unsafe read(into: buffer)
-        return Int(clamping: read)
+        guard !span.isEmpty else { return .zero }
+        return try Kernel.IO.Read.read(_descriptor.kernel, into: &span)
     }
 
     @inlinable
@@ -94,10 +78,12 @@ extension File.Handle {
             let remaining = unsafe UnsafeRawBufferPointer(rebasing: buffer[totalWritten...])
             let written: Int
             do throws(Kernel.IO.Write.Error) {
-                written = Int(clamping: try unsafe Kernel.IO.Write.write(
-                    _descriptor.kernel,
-                    from: remaining
-                ))
+                written = Int(
+                    clamping: try unsafe Kernel.IO.Write.write(
+                        _descriptor.kernel,
+                        from: remaining
+                    )
+                )
             } catch {
                 throw .write(error)
             }
@@ -117,19 +103,23 @@ extension File.Handle {
         guard unsafe !buffer.isEmpty else { return 0 }
 
         do throws(Kernel.IO.Write.Error) {
-            return Int(clamping: try unsafe Kernel.IO.Write.pwrite(
-                _descriptor.kernel,
-                from: buffer,
-                at: Kernel.File.Offset(offset)
-            ))
+            return Int(
+                clamping: try unsafe Kernel.IO.Write.pwrite(
+                    _descriptor.kernel,
+                    from: buffer,
+                    at: Kernel.File.Offset(offset)
+                )
+            )
         } catch let error {
 
             #if !os(Windows)
                 if case .platform(let p) = error, p.code == .ESPIPE, offset == 0 {
-                    return Int(clamping: try unsafe Kernel.IO.Write.write(
-                        _descriptor.kernel,
-                        from: buffer
-                    ))
+                    return Int(
+                        clamping: try unsafe Kernel.IO.Write.write(
+                            _descriptor.kernel,
+                            from: buffer
+                        )
+                    )
                 }
             #endif
             throw error
