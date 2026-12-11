@@ -31,18 +31,15 @@ extension File.System.Write {
     internal static func randomToken(
         length: Int
     ) throws(Self.Error) -> Swift.String {
-        try withUnsafeTemporaryAllocation(
-            of: UInt8.self,
-            capacity: length
-        ) { buffer throws(Self.Error) -> Swift.String in
-            let rawBuffer = UnsafeMutableRawBufferPointer(buffer)
-            do throws(Random.Error) {
-                try unsafe Random.fill(rawBuffer)
-            } catch {
-                throw .random("CSPRNG syscall failed: \(error)")
-            }
-            return unsafe hexEncode(Array(buffer).map(Byte.init(bitPattern:)))
+        var bytes = [UInt8](repeating: 0, count: length)
+        do throws(Random.Error) {
+            var span = bytes.mutableSpan
+            var raw = span.mutableBytes
+            try Random.fill(&raw)
+        } catch {
+            throw .random("CSPRNG syscall failed: \(error)")
         }
+        return hexEncode(bytes.map(Byte.init(bitPattern:)))
     }
 
     internal static func hexEncode(_ bytes: [Byte]) -> Swift.String {
