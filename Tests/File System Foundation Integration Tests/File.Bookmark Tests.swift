@@ -65,7 +65,7 @@
     extension File.Bookmark.Test.`Edge Case` {
         @Test func `bytes that are no bookmark do not resolve`() {
             #expect(throws: File.Bookmark.Error.unresolved) {
-                try File.Bookmark(bytes: "not a bookmark").resolve()
+                try File.Bookmark(bytes: [Byte](utf8: "not a bookmark")).resolve()
             }
         }
 
