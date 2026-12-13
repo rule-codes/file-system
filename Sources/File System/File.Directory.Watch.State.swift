@@ -149,7 +149,7 @@
             }
 
             private func watch(subtree path: File.Path) async throws(File.Directory.Watch.Error) {
-                guard try await watch(path) else { return }
+                guard try watch(path) else { return }
 
                 let entries: [File.Directory.Entry]
                 do throws(File.Directory.Contents.Error) {
@@ -164,7 +164,7 @@
                 }
             }
 
-            private func watch(_ path: File.Path) async throws(File.Directory.Watch.Error) -> Bool {
+            private func watch(_ path: File.Path) throws(File.Directory.Watch.Error) -> Bool {
                 guard !finished else { return false }
                 let limit = Int(clamping: options.limit)
                 guard watched.count < limit else { throw .limit(limit) }
