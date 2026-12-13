@@ -9,6 +9,8 @@
             internal actor State {
                 nonisolated private let events: Kernel.Event.Actor
 
+                // swift-linter:disable:next lock without reason
+                // REASON: resume() runs in a task cancellation handler, which is synchronous and off the actor; it must take the waiting continuation without an await.
                 nonisolated private let waiter = Mutex<CheckedContinuation<Void, Never>?>(nil)
 
                 private let root: File.Path
@@ -35,14 +37,12 @@
                     self.options = options
                 }
 
-                deinit {
-                    let ids = watched.values.map { entry in
+                isolated deinit {
+                    for entry in watched.values {
                         entry.task.cancel()
-                        return entry.id
-                    }
-                    guard !ids.isEmpty else { return }
-                    Task { [events] in
-                        for id in ids { await events.deregister(id) }
+                        // swift-linter:disable:next isolation assumption
+                        // REASON: an isolated deinit runs on this actor's executor, which is the executor of events (unownedExecutor).
+                        events.assumeIsolated { $0.deregister(entry.id) }
                     }
                 }
             }
@@ -92,7 +92,7 @@
                     await changed()
                     guard !pending.isEmpty, options.latency > .zero else { continue }
 
-                    try? await Task.sleep(for: options.latency)
+                    await options.pause(options.latency)
                 }
             }
 
@@ -117,11 +117,7 @@
                 do throws(File.Directory.Watch.Error) {
                     try await rescan(path)
                 } catch {
-                    if case .list = error, path == root {
-                        failure = .removed(root)
-                    } else {
-                        failure = error
-                    }
+                    failure = if case .list = error, path == root { .removed(root) } else { error }
                 }
                 resume()
             }

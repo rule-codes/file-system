@@ -4,7 +4,7 @@ extension File.System.Trash {
 
         case missing
 
-        case denied
+        case forbidden
 
         case unavailable
     }

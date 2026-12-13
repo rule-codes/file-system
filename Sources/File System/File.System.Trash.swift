@@ -22,7 +22,7 @@ extension File.System {
                 try File.System.Create.Directory.create(at: files, intermediates: .created, options: options)
                 try File.System.Create.Directory.create(at: info, intermediates: .created, options: options)
             } catch {
-                throw .denied
+                throw .forbidden
             }
             let entry = record(path)
             var number: Cardinal = .one
@@ -35,7 +35,7 @@ extension File.System {
                     number += .one
                     continue
                 } catch {
-                    throw .denied
+                    throw .forbidden
                 }
                 let destination = files / numbered
                 do throws(File.System.Move.Error) {
@@ -50,7 +50,7 @@ extension File.System {
                         continue
                     }
                     if error.isSourceNotFound { throw .missing }
-                    throw error.isPermissionDenied ? .denied : .unavailable
+                    throw error.isPermissionDenied ? .forbidden : .unavailable
                 }
             }
         }

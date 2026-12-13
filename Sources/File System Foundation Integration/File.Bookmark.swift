@@ -25,9 +25,9 @@
             let scoped = url.startAccessingSecurityScopedResource()
             defer { if scoped { url.stopAccessingSecurityScopedResource() } }
             // swift-linter:disable:next try optional
-            // REASON: URL.bookmarkData throws untyped; an item that cannot be bookmarked is denied.
+            // REASON: URL.bookmarkData throws untyped; an item that cannot be bookmarked is forbidden.
             guard let data = try? url.bookmarkData(options: Self.creation, includingResourceValuesForKeys: nil, relativeTo: nil)
-            else { throw .denied }
+            else { throw .forbidden }
             self.init(bytes: data.map(Byte.init(bitPattern:)))
         }
 
