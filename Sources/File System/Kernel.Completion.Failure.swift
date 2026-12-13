@@ -1,7 +1,7 @@
 #if IO
     #if !os(Windows)
 
-        public import IO_Kernel
+        public import Thread_Completion
         public import Kernel
 
         extension Kernel::Kernel.Completion.Failure {

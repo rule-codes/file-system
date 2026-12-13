@@ -32,8 +32,8 @@ let package = Package(
         .package(url: "https://github.com/rule-codes/kernel", branch: "main", traits: [.trait(name: "Glob", condition: .when(traits: ["Glob"]))]),
         .package(url: "https://github.com/rule-codes/linux-kernel", branch: "main"),
         .package(url: "https://github.com/rule-codes/iso-9899", branch: "main", traits: ["String"]),
-        .package(url: "https://github.com/rule-codes/io-kernel", branch: "main"),
-        .package(url: "https://github.com/rule-codes/thread", branch: "main"),
+        .package(url: "https://github.com/rule-codes/thread", branch: "main", traits: ["Completion", "Event"]),
+        .package(url: "https://github.com/rule-codes/io", branch: "main"),
         .package(
             url: "https://github.com/rule-codes/either",
             branch: "main"
@@ -80,7 +80,8 @@ let package = Package(
                 .product(name: "Thread", package: "thread"),
                 .product(name: "Glob", package: "glob"),
                 .product(name: "Kernel Glob", package: "kernel"),
-                .product(name: "IO Kernel", package: "io-kernel"),
+                .product(name: "Thread Event", package: "thread"),
+                .product(name: "Thread Completion", package: "thread"),
                 .product(name: "Span", package: "span"),
                 .product(name: "Memory", package: "memory"),
             ]
@@ -126,6 +127,7 @@ let package = Package(
         .testTarget(
             name: "File System Tests",
             dependencies: [
+                .product(name: "IO", package: "io"),
                 .target(name: "File System"),
                 .target(name: "File System Interface"),
                 .target(name: "File System Test Support"),

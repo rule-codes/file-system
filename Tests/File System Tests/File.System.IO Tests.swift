@@ -2,7 +2,7 @@
     import Thread
     import File_System
     import File_System_Test_Support
-    import IO_Kernel
+    import IO
     @_spi(Syscall) import Kernel
     import Kernel_Test_Support
     import Memory

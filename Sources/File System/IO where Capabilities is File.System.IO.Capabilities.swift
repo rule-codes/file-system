@@ -1,5 +1,5 @@
 #if IO
-    public import IO_Kernel
+    public import Thread_Completion
     public import Kernel
     public import Span
     public import Thread

@@ -1,7 +1,7 @@
 #if Watch
     #if os(macOS) || os(iOS) || os(tvOS) || os(watchOS) || os(visionOS)
 
-        import IO_Kernel
+        import Thread_Event
         import Kernel
         import Synchronization
 
