@@ -52,7 +52,7 @@ extension File.System.Metadata.Permissions.Error {
             return false
 
         case .chmod(let e):
-            if case .permission(.denied) = e { return true }
+            if case .permission(.forbidden) = e { return true }
             if case .permission(.notPermitted) = e { return true }
             return false
         }

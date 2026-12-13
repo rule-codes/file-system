@@ -123,7 +123,7 @@ extension `File.System.Metadata.Ownership Tests`.Test.Unit {
 
     @Test
     func `isPermissionDenied semantic accessor`() {
-        let error = File.System.Metadata.Ownership.Error.chown(.permission(.denied))
+        let error = File.System.Metadata.Ownership.Error.chown(.permission(.forbidden))
         #expect(error.isPermissionDenied)
         #expect(!error.isNotFound)
     }

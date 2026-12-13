@@ -40,7 +40,7 @@ extension File.System.Metadata.Ownership.Error {
             return false
 
         case .chown(let e):
-            if case .permission(.denied) = e { return true }
+            if case .permission(.forbidden) = e { return true }
             if case .permission(.notPermitted) = e { return true }
             return false
         }

@@ -186,7 +186,7 @@ extension `File.System.Metadata.Permissions Tests`.Test.Unit {
 
     @Test
     func `isPermissionDenied semantic accessor`() {
-        let error = File.System.Metadata.Permissions.Error.chmod(.permission(.denied))
+        let error = File.System.Metadata.Permissions.Error.chmod(.permission(.forbidden))
         #expect(error.isPermissionDenied)
         #expect(!error.isNotFound)
     }
