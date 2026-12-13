@@ -169,28 +169,13 @@
                 let limit = Int(clamping: options.limit)
                 guard watched.count < limit else { throw .limit(limit) }
 
-                let descriptor: Kernel.Descriptor
-                do throws(Kernel.File.Open.Error) {
-                    descriptor = try Kernel.File.Open.open(path: path.view, mode: .read, permissions: Kernel.File.Permissions(rawValue: 0), options: [.eventOnly, .execClose, .noFollow])
-                } catch {
-                    if case .handle(.limit) = error { throw .open(path, error) }
-                    guard path == root else { return false }
-                    throw .open(path, error)
-                }
-
+                let isRoot = path == root
                 // swift-linter:disable:next isolation assumption
                 // REASON: this actor runs on the executor of events (unownedExecutor), so registering needs no await between the checks above and the write below.
                 let registered = events.assumeIsolated { events in
-                    Result { () throws(Kernel.Event.Failure) in
-                        try events.register(descriptor, interest: Self.interest)
-                    }
+                    Self.register(path, root: isRoot, on: events)
                 }
-                let id: Kernel.Event.ID
-                do throws(Kernel.Event.Failure) {
-                    id = try registered.get()
-                } catch {
-                    throw .events(error)
-                }
+                guard let id = try registered.get() else { return false }
                 let task = Task { [weak self, events] in
                     while true {
                         do throws(Kernel.Event.Failure) {
@@ -205,6 +190,26 @@
                 watched[path] = Watched(id: id, task: task)
                 queue(path)
                 return true
+            }
+
+            private static func register(
+                _ path: File.Path,
+                root: Bool,
+                on events: isolated Kernel.Event.Actor
+            ) -> Result<Kernel.Event.ID?, File.Directory.Watch.Error> {
+                let descriptor: Kernel.Descriptor
+                do throws(Kernel.File.Open.Error) {
+                    descriptor = try Kernel.File.Open.open(path: path.view, mode: .read, permissions: Kernel.File.Permissions(rawValue: 0), options: [.eventOnly, .execClose, .noFollow])
+                } catch {
+                    if case .handle(.limit) = error { return .failure(.open(path, error)) }
+                    guard root else { return .success(nil) }
+                    return .failure(.open(path, error))
+                }
+                do throws(Kernel.Event.Failure) {
+                    return .success(try events.register(descriptor, interest: interest))
+                } catch {
+                    return .failure(.events(error))
+                }
             }
 
             private func admits(_ entry: File.Directory.Entry) -> Bool {
