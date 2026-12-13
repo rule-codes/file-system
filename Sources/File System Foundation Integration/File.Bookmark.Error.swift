@@ -4,7 +4,7 @@
 
         public enum Error: Swift.Error, Equatable, Sendable {
 
-            case denied
+            case forbidden
 
             case unresolved
 

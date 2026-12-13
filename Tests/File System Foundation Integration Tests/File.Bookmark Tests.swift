@@ -70,14 +70,14 @@
         }
 
         @Test func `a URL that names nothing cannot be bookmarked`() {
-            #expect(throws: File.Bookmark.Error.denied) {
+            #expect(throws: File.Bookmark.Error.forbidden) {
                 try File.Bookmark(URL(filePath: "/nonexistent-\(UUID().uuidString)/folder"))
             }
         }
 
         @Test func `a missing folder cannot be bookmarked`() throws {
             let missing = File.Path("/nonexistent-\(UUID().uuidString)/folder")
-            #expect(throws: File.Bookmark.Error.denied) {
+            #expect(throws: File.Bookmark.Error.forbidden) {
                 try File.Bookmark(missing)
             }
         }

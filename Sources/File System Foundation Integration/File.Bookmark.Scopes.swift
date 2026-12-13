@@ -8,6 +8,8 @@
 
         public final class Scopes: Sendable {
 
+            // swift-linter:disable:next lock without reason
+            // REASON: open(_:as:) and close are synchronous and called from code that cannot await; the lock keeps the class Sendable without an actor hop.
             private let open = Mutex<[Swift.String: URL]>([:])
 
             public init() {}

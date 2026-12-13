@@ -16,7 +16,7 @@
             } catch {
                 switch (error as NSError).code {
                 case CocoaError.fileNoSuchFile.rawValue: throw .missing
-                case CocoaError.fileWriteNoPermission.rawValue, CocoaError.fileReadNoPermission.rawValue: throw .denied
+                case CocoaError.fileWriteNoPermission.rawValue, CocoaError.fileReadNoPermission.rawValue: throw .forbidden
                 default: throw .unavailable
                 }
             }
