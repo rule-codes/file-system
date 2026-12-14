@@ -1,5 +1,8 @@
 #if IO
     public import Kernel
+    #if os(Linux)
+        public import Thread_Completion
+    #endif
 
     extension File.System.IO {
 
@@ -16,6 +19,10 @@
             case cancelled
 
             case platform(Error::Error.Code)
+
+            #if os(Linux)
+                case lease(Kernel::Kernel.Lease.Error)
+            #endif
         }
     }
 #endif

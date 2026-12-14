@@ -1,6 +1,9 @@
 #if IO
     public import Kernel
     public import Span
+    #if os(Linux)
+        public import Thread_Completion
+    #endif
 
     extension File.System.IO {
 
@@ -31,6 +34,10 @@
                     borrowing File.Path
                 ) async throws(File.System.IO.Error) -> Kernel.File.Stats
 
+            #if os(Linux)
+                public let completion: Kernel::Kernel.Completion.Actor?
+            #endif
+
             public init(
                 open:
                     @Sendable @escaping (
@@ -58,7 +65,43 @@
                 self.read = read
                 self.write = write
                 self.stat = stat
+                #if os(Linux)
+                    self.completion = nil
+                #endif
             }
+
+            #if os(Linux)
+                public init(
+                    open:
+                        @Sendable @escaping (
+                            borrowing File.Path,
+                            Kernel.File.Open.Mode
+                        ) async throws(File.System.IO.Error) -> Kernel.Descriptor,
+                    close: @Sendable @escaping (consuming Kernel.Descriptor) async -> Void,
+                    read:
+                        @Sendable @escaping (
+                            borrowing Kernel.Descriptor,
+                            inout Span<Byte>.Output
+                        ) async throws(File.System.IO.Error) -> Int,
+                    write:
+                        @Sendable @escaping (
+                            borrowing Kernel.Descriptor,
+                            Span<Byte>
+                        ) async throws(File.System.IO.Error) -> Int,
+                    stat:
+                        @Sendable @escaping (
+                            borrowing File.Path
+                        ) async throws(File.System.IO.Error) -> Kernel.File.Stats,
+                    completion: Kernel::Kernel.Completion.Actor
+                ) {
+                    self.open = open
+                    self.close = close
+                    self.read = read
+                    self.write = write
+                    self.stat = stat
+                    self.completion = completion
+                }
+            #endif
         }
     }
 #endif

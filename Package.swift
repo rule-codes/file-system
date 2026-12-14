@@ -141,6 +141,9 @@ let package = Package(
                     package: "tagged"
                 ),
                 .product(name: "Span", package: "span"),
+                .product(name: "Thread Completion", package: "thread"),
+                .product(name: "Linux Kernel", package: "linux-kernel", condition: .when(platforms: [.linux])),
+                .product(name: "Linux Kernel Memory Standard", package: "linux-kernel", condition: .when(platforms: [.linux])),
             ]
         ),
     ],

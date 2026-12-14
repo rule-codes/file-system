@@ -222,7 +222,8 @@
                     },
                     stat: { path throws(File.System.IO.Error) in
                         try await thread.stat(path)
-                    }
+                    },
+                    completion: completion
                 )
                 let runner = Self.Runner(
                     actor: completion,
