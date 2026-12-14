@@ -1,6 +1,6 @@
 #if IO
     public import Thread_Completion
-    public import Kernel
+    import Kernel
     public import Span
     public import Thread
     import Memory

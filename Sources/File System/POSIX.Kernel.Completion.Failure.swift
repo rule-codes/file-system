@@ -2,7 +2,7 @@
     #if !os(Windows)
 
         public import Thread_Completion
-        public import Kernel
+        import Kernel
 
         extension POSIX.Kernel.Completion.Failure {
 

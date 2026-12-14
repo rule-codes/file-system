@@ -1,7 +1,7 @@
 #if IO
     #if os(Linux)
         public import Thread_Completion
-        public import Kernel
+        import Kernel
         public import Memory
 
         extension IO where Capabilities == File.System.IO.Capabilities {
