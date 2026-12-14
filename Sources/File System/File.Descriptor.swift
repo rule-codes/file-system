@@ -4,10 +4,10 @@ extension File {
 
     public struct Descriptor: ~Copyable, Sendable {
         @usableFromInline
-        internal var _descriptor: Kernel.Descriptor
+        internal var _descriptor: POSIX.Kernel.Descriptor
 
         @usableFromInline
-        internal init(__unchecked descriptor: consuming Kernel.Descriptor) {
+        internal init(__unchecked descriptor: consuming POSIX.Kernel.Descriptor) {
             self._descriptor = descriptor
         }
 
@@ -17,13 +17,13 @@ extension File {
 extension File.Descriptor {
 
     @inlinable
-    public var kernel: Kernel.Descriptor {
+    public var kernel: POSIX.Kernel.Descriptor {
         _read { yield _descriptor }
     }
 
     #if os(Windows)
 
-        public var rawValue: Kernel.Descriptor.RawValue {
+        public var rawValue: Windows.Kernel.Descriptor.RawValue {
             _descriptor._rawValue
         }
     #else
@@ -43,23 +43,23 @@ extension File.Descriptor {
 
     public static func open(
         _ path: borrowing File.Path,
-        mode: Kernel.File.Open.Mode,
-        options: Kernel.File.Open.Options = [.execClose]
-    ) throws(Kernel.File.Open.Error) -> File.Descriptor {
+        mode: POSIX.Kernel.File.Open.Mode,
+        options: POSIX.Kernel.File.Open.Options = [.execClose]
+    ) throws(POSIX.Kernel.File.Open.Error) -> File.Descriptor {
 
-        var descriptor: Kernel.Descriptor = .invalid
-        descriptor = try Kernel.File.Open.open(path: path.view, mode: mode, permissions: Kernel.File.Permissions(rawValue: 0o644), options: options)
+        var descriptor: POSIX.Kernel.Descriptor = .invalid
+        descriptor = try POSIX.Kernel.File.Open.open(path: path.view, mode: mode, permissions: POSIX.Kernel.File.Permissions(rawValue: 0o644), options: options)
         return File.Descriptor(__unchecked: descriptor)
     }
 
-    public consuming func close() throws(Kernel.Close.Error) {
-        try Kernel.Close.close(_descriptor)
+    public consuming func close() throws(POSIX.Kernel.Close.Error) {
+        try POSIX.Kernel.Close.close(_descriptor)
     }
 
     public init(
         duplicating other: borrowing File.Descriptor
-    ) throws(Kernel.Descriptor.Duplicate.Error) {
-        let newDescriptor = try Kernel.Descriptor.Duplicate.duplicate(other._descriptor)
+    ) throws(POSIX.Kernel.Descriptor.Duplicate.Error) {
+        let newDescriptor = try POSIX.Kernel.Descriptor.Duplicate.duplicate(other._descriptor)
         self.init(__unchecked: newDescriptor)
     }
 }

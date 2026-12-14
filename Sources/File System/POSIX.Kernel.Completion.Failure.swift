@@ -4,7 +4,7 @@
         public import Thread_Completion
         public import Kernel
 
-        extension Kernel::Kernel.Completion.Failure {
+        extension POSIX.Kernel.Completion.Failure {
 
             @usableFromInline
             var fileSystemError: File.System.IO.Error {

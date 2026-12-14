@@ -11,18 +11,18 @@ extension File.System.Stat {
     public static func info(
         at path: borrowing File.Path,
         links: File.System.Link.Resolution = .followed
-    ) throws(Kernel.File.Stats.Error) -> File.System.Metadata.Info {
+    ) throws(POSIX.Kernel.File.Stats.Error) -> File.System.Metadata.Info {
         let stats =
             links == .followed
-            ? try Kernel.File.Stats.get(path: path.view)
-            : try Kernel.File.Stats.lget(path: path.view)
+            ? try POSIX.Kernel.File.Stats.get(path: path.view)
+            : try POSIX.Kernel.File.Stats.lget(path: path.view)
         return makeInfo(from: stats)
     }
 
     @inlinable
     public static func exists(at path: borrowing File.Path) -> Bool {
-        do throws(Kernel.File.Stats.Error) {
-            _ = try Kernel.File.Stats.get(path: path.view)
+        do throws(POSIX.Kernel.File.Stats.Error) {
+            _ = try POSIX.Kernel.File.Stats.get(path: path.view)
             return true
         } catch {
             return false
@@ -33,7 +33,7 @@ extension File.System.Stat {
 extension File.System.Stat {
 
     @usableFromInline
-    internal static func makeInfo(from stats: Kernel.File.Stats) -> File.System.Metadata.Info {
+    internal static func makeInfo(from stats: POSIX.Kernel.File.Stats) -> File.System.Metadata.Info {
         let fileType: File.System.Metadata.Kind
         switch stats.type {
         case .regular:
@@ -82,7 +82,7 @@ extension File.System.Stat {
 
     public static func isFile(at path: borrowing File.Path) -> Bool {
         let info: File.System.Metadata.Info
-        do throws(Kernel.File.Stats.Error) {
+        do throws(POSIX.Kernel.File.Stats.Error) {
             info = try Self.info(at: path)
         } catch {
             return false
@@ -92,7 +92,7 @@ extension File.System.Stat {
 
     public static func isDirectory(at path: borrowing File.Path) -> Bool {
         let info: File.System.Metadata.Info
-        do throws(Kernel.File.Stats.Error) {
+        do throws(POSIX.Kernel.File.Stats.Error) {
             info = try Self.info(at: path)
         } catch {
             return false
@@ -102,7 +102,7 @@ extension File.System.Stat {
 
     public static func isSymlink(at path: borrowing File.Path) -> Bool {
         let info: File.System.Metadata.Info
-        do throws(Kernel.File.Stats.Error) {
+        do throws(POSIX.Kernel.File.Stats.Error) {
             info = try Self.info(at: path, links: .unfollowed)
         } catch {
             return false

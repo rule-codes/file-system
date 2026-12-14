@@ -6,11 +6,11 @@ extension File.System.Move {
 
         case destinationExists(File.Path)
 
-        case rename(Kernel.File.Move.Error)
+        case rename(POSIX.Kernel.File.Move.Error)
 
         case copy(File.System.Copy.Error)
 
-        case cleanup(Kernel.File.Delete.Error)
+        case cleanup(POSIX.Kernel.File.Delete.Error)
     }
 }
 

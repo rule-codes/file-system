@@ -18,8 +18,8 @@ extension File.System.Write {
 
 extension File.System.Write {
     internal static func fileExists(_ path: File.Path) -> Bool {
-        do throws(Kernel.File.Stats.Error) {
-            _ = try Kernel.File.Stats.lget(path: path.view)
+        do throws(POSIX.Kernel.File.Stats.Error) {
+            _ = try POSIX.Kernel.File.Stats.lget(path: path.view)
             return true
         } catch {
             return false
@@ -62,7 +62,7 @@ extension File.System.Write {
 
     internal static func writeAll(
         _ span: borrowing Swift.Span<Byte>,
-        to fd: borrowing Kernel.Descriptor
+        to fd: borrowing POSIX.Kernel.Descriptor
     ) throws(Self.Error) {
         let total = span.count
         if total == 0 { return }
@@ -74,7 +74,7 @@ extension File.System.Write {
                 let slice = unsafe UnsafeRawBufferPointer(rebasing: buffer[written...])
 
                 do {
-                    let rc = Int(clamping: unsafe try Kernel.IO.Write.write(fd, from: slice))
+                    let rc = Int(clamping: unsafe try POSIX.Kernel.IO.Write.write(fd, from: slice))
                     if rc > 0 {
                         written += rc
                         continue
@@ -86,7 +86,7 @@ extension File.System.Write {
                             "write returned 0"
                         )
                     }
-                } catch let error as Kernel.IO.Write.Error {
+                } catch let error as POSIX.Kernel.IO.Write.Error {
                     if case .blocking(.wouldBlock) = error { continue }
                     throw Self.Error.write(
                         written: written,
@@ -110,20 +110,20 @@ extension File.System.Write {
 extension File.System.Write {
 
     internal static func syncFile(
-        _ fd: borrowing Kernel.Descriptor,
+        _ fd: borrowing POSIX.Kernel.Descriptor,
         durability: File.System.Write.Durability
     ) throws(Self.Error) {
         switch durability {
         case .full:
-            do throws(Kernel.File.Flush.Error) {
-                try Kernel.File.Flush.flush(fd)
+            do throws(POSIX.Kernel.File.Flush.Error) {
+                try POSIX.Kernel.File.Flush.flush(fd)
             } catch {
                 throw .sync("fsync failed: \(error)")
             }
 
         case .dataOnly:
-            do throws(Kernel.File.Flush.Error) {
-                try Kernel.File.Flush.data(fd)
+            do throws(POSIX.Kernel.File.Flush.Error) {
+                try POSIX.Kernel.File.Flush.data(fd)
             } catch {
                 throw .sync("data sync failed: \(error)")
             }
@@ -134,10 +134,10 @@ extension File.System.Write {
     }
 
     internal static func closeFile(
-        _ fd: consuming Kernel.Descriptor
+        _ fd: consuming POSIX.Kernel.Descriptor
     ) throws(Self.Error) {
-        do throws(Kernel.Close.Error) {
-            try Kernel.Close.close(fd)
+        do throws(POSIX.Kernel.Close.Error) {
+            try POSIX.Kernel.Close.close(fd)
         } catch {
             throw .close("close failed: \(error)")
         }
@@ -150,8 +150,8 @@ extension File.System.Write {
         from source: File.Path,
         to dest: File.Path
     ) throws(Self.Error) {
-        do throws(Kernel.File.Move.Error) {
-            try Kernel.File.Move.move(from: source.view, to: dest.view)
+        do throws(POSIX.Kernel.File.Move.Error) {
+            try POSIX.Kernel.File.Move.move(from: source.view, to: dest.view)
         } catch {
             throw .rename(from: source, to: dest, "\(error)")
         }
@@ -161,8 +161,8 @@ extension File.System.Write {
         from source: File.Path,
         to dest: File.Path
     ) throws(Self.Error) {
-        do throws(Kernel.File.Move.Error) {
-            try Kernel.File.Move.exclusive(from: source.view, to: dest.view)
+        do throws(POSIX.Kernel.File.Move.Error) {
+            try POSIX.Kernel.File.Move.exclusive(from: source.view, to: dest.view)
         } catch {
             if case .exists = error {
                 throw .exists(path: dest)
@@ -177,17 +177,17 @@ extension File.System.Write {
         #if os(Windows)
             _ = path
         #else
-            let fd: Kernel.Descriptor
-            do throws(Kernel.File.Open.Error) {
-                fd = try Kernel.File.Open.open(path: path.view, mode: .read, permissions: .none, options: [.execClose])
+            let fd: POSIX.Kernel.Descriptor
+            do throws(POSIX.Kernel.File.Open.Error) {
+                fd = try POSIX.Kernel.File.Open.open(path: path.view, mode: .read, permissions: .none, options: [.execClose])
             } catch {
                 throw .directory(
                     path: path,
                     "fsync directory failed: \(error)"
                 )
             }
-            do throws(Kernel.File.Flush.Error) {
-                try Kernel.File.Flush.flush(fd)
+            do throws(POSIX.Kernel.File.Flush.Error) {
+                try POSIX.Kernel.File.Flush.flush(fd)
             } catch {
                 throw .directory(
                     path: path,

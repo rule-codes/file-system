@@ -3,10 +3,10 @@ public import Kernel
 extension File.Directory {
 
     public struct Iterator: ~Copyable {
-        private var _stream: Kernel.Directory.Stream?
+        private var _stream: POSIX.Kernel.Directory.Stream?
         private let _basePath: File.Path
 
-        private init(stream: Kernel.Directory.Stream, basePath: File.Path) {
+        private init(stream: POSIX.Kernel.Directory.Stream, basePath: File.Path) {
             self._stream = stream
             self._basePath = basePath
         }
@@ -22,9 +22,9 @@ extension File.Directory.Iterator {
     public static func open(
         at directory: File.Directory
     ) throws(Self.Error) -> File.Directory.Iterator {
-        let stream: Kernel.Directory.Stream
-        do throws(Kernel.Directory.Error) {
-            stream = try Kernel.Directory.open(at: directory.path.view)
+        let stream: POSIX.Kernel.Directory.Stream
+        do throws(POSIX.Kernel.Directory.Error) {
+            stream = try POSIX.Kernel.Directory.open(at: directory.path.view)
         } catch {
             throw .directory(error)
         }
@@ -38,8 +38,8 @@ extension File.Directory.Iterator {
         }
 
         while true {
-            let kernelEntry: Kernel.Directory.Entry?
-            do throws(Kernel.Directory.Error) {
+            let kernelEntry: POSIX.Kernel.Directory.Entry?
+            do throws(POSIX.Kernel.Directory.Error) {
                 kernelEntry = try stream.next()
             } catch {
                 throw .directory(error)
@@ -95,8 +95,8 @@ extension File.Directory.Iterator {
             return .other
         }
 
-        do throws(Kernel.File.Stats.Error) {
-            let stats = try Kernel.File.Stats.lget(path: entryPath.view)
+        do throws(POSIX.Kernel.File.Stats.Error) {
+            let stats = try POSIX.Kernel.File.Stats.lget(path: entryPath.view)
             switch stats.type {
             case .regular:
                 return .file

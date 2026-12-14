@@ -88,8 +88,8 @@ extension File.System.Write.Atomic {
         defer {
 
             if phase < .renamedPublished {
-                do throws(Kernel.File.Delete.Error) {
-                    try Kernel.File.Delete.delete(tempPath.view)
+                do throws(POSIX.Kernel.File.Delete.Error) {
+                    try POSIX.Kernel.File.Delete.delete(tempPath.view)
                 } catch {
 
                 }
@@ -169,9 +169,9 @@ extension File.System.Write.Atomic {
 extension File.System.Write.Atomic {
     private static func statIfExists(
         _ path: File.Path
-    ) -> Kernel.File.Stats? {
-        do throws(Kernel.File.Stats.Error) {
-            return try Kernel.File.Stats.lget(path: path.view)
+    ) -> POSIX.Kernel.File.Stats? {
+        do throws(POSIX.Kernel.File.Stats.Error) {
+            return try POSIX.Kernel.File.Stats.lget(path: path.view)
         } catch {
             return nil
         }
@@ -181,7 +181,7 @@ extension File.System.Write.Atomic {
 extension File.System.Write.Atomic {
 
     private struct TempFile: ~Copyable, Sendable {
-        var descriptor: Kernel.Descriptor?
+        var descriptor: POSIX.Kernel.Descriptor?
         let path: File.Path
     }
 
@@ -198,7 +198,7 @@ extension File.System.Write.Atomic {
                 message: "destination has no filename component"
             )
         }
-        let pid = Kernel.Process.ID.current
+        let pid = POSIX.Kernel.Process.ID.current
 
         for attempt in 0..<maxTempFileAttempts {
             let random: Swift.String
@@ -208,10 +208,10 @@ extension File.System.Write.Atomic {
             let tempComponent = File.Path.Component(unchecked: ".\(baseName.string).atomic.\(pid).\(random).tmp")
             let tempPath = parent.appending(tempComponent)
 
-            do throws(Kernel.File.Open.Error) {
+            do throws(POSIX.Kernel.File.Open.Error) {
 
-                var fd: Kernel.Descriptor = .invalid
-                fd = try Kernel.File.Open.open(path: tempPath.view, mode: .readWrite, permissions: .ownerReadWrite, options: [.create, .exclusive])
+                var fd: POSIX.Kernel.Descriptor = .invalid
+                fd = try POSIX.Kernel.File.Open.open(path: tempPath.view, mode: .readWrite, permissions: .ownerReadWrite, options: [.create, .exclusive])
                 return TempFile(descriptor: fd, path: tempPath)
             } catch {
                 if case .path(.exists) = error,
@@ -238,13 +238,13 @@ extension File.System.Write.Atomic {
 
 extension File.System.Write.Atomic {
     private static func applyMetadata(
-        from stats: Kernel.File.Stats,
-        to descriptor: borrowing Kernel.Descriptor,
+        from stats: POSIX.Kernel.File.Stats,
+        to descriptor: borrowing POSIX.Kernel.Descriptor,
         options: borrowing Options
     ) throws(Error) {
         if options.preservation.contains(.permissions) {
-            do throws(Kernel.File.Attributes.Error) {
-                try Kernel.File.Attributes.set(
+            do throws(POSIX.Kernel.File.Attributes.Error) {
+                try POSIX.Kernel.File.Attributes.set(
                     stats.permissions,
                     on: descriptor
                 )
@@ -265,8 +265,8 @@ extension File.System.Write.Atomic {
         }
 
         if case .preserve(let strict) = options.ownership {
-            do throws(Kernel.File.Chown.Error) {
-                try Kernel.File.Chown.fchown(
+            do throws(POSIX.Kernel.File.Chown.Error) {
+                try POSIX.Kernel.File.Chown.fchown(
                     descriptor,
                     uid: stats.uid,
                     gid: stats.gid
@@ -290,8 +290,8 @@ extension File.System.Write.Atomic {
         }
 
         if options.preservation.contains(.timestamps) {
-            do throws(Kernel.File.Times.Error) {
-                try Kernel.File.Times.set(
+            do throws(POSIX.Kernel.File.Times.Error) {
+                try POSIX.Kernel.File.Times.set(
                     access: stats.accessTime,
                     modification: stats.modificationTime,
                     on: descriptor

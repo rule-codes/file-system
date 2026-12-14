@@ -11,9 +11,9 @@ extension File.System.Parent.Check {
         _ path: File.Path,
         intermediates: File.System.Intermediates
     ) throws(Self.Error) {
-        let stats: Kernel.File.Stats
-        do throws(Kernel.File.Stats.Error) {
-            stats = try Kernel.File.Stats.get(path: path.view)
+        let stats: POSIX.Kernel.File.Stats
+        do throws(POSIX.Kernel.File.Stats.Error) {
+            stats = try POSIX.Kernel.File.Stats.get(path: path.view)
         } catch {
 
             switch error {

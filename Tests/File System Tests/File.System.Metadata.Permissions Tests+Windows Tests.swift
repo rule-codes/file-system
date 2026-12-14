@@ -38,8 +38,8 @@ import Testing
                 let filePath = dir.path / "readonly.txt"
                 try File.System.Write.Atomic.write([], to: filePath)
 
-                try Kernel.File.Attributes.set(
-                    Kernel.File.Permissions(rawValue: 0o444),
+                try Windows.Kernel.File.Attributes.set(
+                    Windows.Kernel.File.Permissions(rawValue: 0o444),
                     at: filePath.view
                 )
 

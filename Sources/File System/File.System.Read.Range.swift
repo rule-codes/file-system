@@ -9,15 +9,15 @@ extension File.System.Read.Range {
 
     public static func bytes(
         at path: borrowing File.Path,
-        from offset: Kernel.File.Offset,
-        count: Kernel.File.Size
+        from offset: POSIX.Kernel.File.Offset,
+        count: POSIX.Kernel.File.Size
     ) throws(Self.Error) -> [Byte] {
         let count = Int(count.underlying)
         guard count > 0 else { return [] }
 
-        var descriptor: Kernel.Descriptor = .invalid
-        do throws(Kernel.File.Open.Error) {
-            descriptor = try Kernel.File.Open.open(path: path.view, mode: .read, permissions: Kernel.File.Permissions(rawValue: 0), options: [])
+        var descriptor: POSIX.Kernel.Descriptor = .invalid
+        do throws(POSIX.Kernel.File.Open.Error) {
+            descriptor = try POSIX.Kernel.File.Open.open(path: path.view, mode: .read, permissions: POSIX.Kernel.File.Permissions(rawValue: 0), options: [])
         } catch {
             throw .open(error)
         }
@@ -28,11 +28,11 @@ extension File.System.Read.Range {
         var total = 0
         while total < count {
             let slice = unsafe UnsafeMutableRawBufferPointer(rebasing: buffer[total...])
-            do throws(Kernel.IO.Read.Error) {
-                let read = try unsafe Kernel.IO.Read.pread(
+            do throws(POSIX.Kernel.IO.Read.Error) {
+                let read = try unsafe POSIX.Kernel.IO.Read.pread(
                     descriptor,
                     into: slice,
-                    at: Kernel.File.Offset(offset.underlying + Int64(total))
+                    at: POSIX.Kernel.File.Offset(offset.underlying + Int64(total))
                 )
                 guard read > 0 else { break }
                 total += Int(clamping: read)

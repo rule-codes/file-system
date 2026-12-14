@@ -7,14 +7,14 @@ extension File {
         @usableFromInline
         internal var _descriptor: File.Descriptor
 
-        public let mode: Kernel.File.Open.Mode
+        public let mode: POSIX.Kernel.File.Open.Mode
 
         public let path: File.Path
 
         @usableFromInline
         internal init(
             descriptor: consuming File.Descriptor,
-            mode: Kernel.File.Open.Mode,
+            mode: POSIX.Kernel.File.Open.Mode,
             path: File.Path
         ) {
             self._descriptor = descriptor
@@ -29,21 +29,21 @@ extension File.Handle {
     @inlinable
     public static func open(
         _ path: borrowing File.Path,
-        mode: Kernel.File.Open.Mode,
-        options: Kernel.File.Open.Options = [.execClose]
-    ) throws(Kernel.File.Open.Error) -> File.Handle {
+        mode: POSIX.Kernel.File.Open.Mode,
+        options: POSIX.Kernel.File.Open.Options = [.execClose]
+    ) throws(POSIX.Kernel.File.Open.Error) -> File.Handle {
         let descriptor = try File.Descriptor.open(path, mode: mode, options: options)
         return File.Handle(descriptor: descriptor, mode: mode, path: copy path)
     }
 
     @inlinable
-    public mutating func read(count: Cardinal) throws(Kernel.IO.Read.Error) -> [Byte] {
+    public mutating func read(count: Cardinal) throws(POSIX.Kernel.IO.Read.Error) -> [Byte] {
         guard count > .zero else { return [] }
 
         let rawBuffer = UnsafeMutableRawBufferPointer.allocate(byteCount: Int(clamping: count), alignment: 1)
         defer { unsafe rawBuffer.deallocate() }
 
-        let bytesRead = try unsafe Kernel.IO.Read.read(
+        let bytesRead = try unsafe POSIX.Kernel.IO.Read.read(
             _descriptor.kernel,
             into: rawBuffer
         )
@@ -55,9 +55,9 @@ extension File.Handle {
     @inlinable
     public mutating func read(
         into span: inout Swift.MutableSpan<Byte>
-    ) throws(Kernel.IO.Read.Error) -> Cardinal {
+    ) throws(POSIX.Kernel.IO.Read.Error) -> Cardinal {
         guard !span.isEmpty else { return .zero }
-        return try Kernel.IO.Read.read(_descriptor.kernel, into: &span)
+        return try POSIX.Kernel.IO.Read.read(_descriptor.kernel, into: &span)
     }
 
     @inlinable
@@ -77,9 +77,9 @@ extension File.Handle {
         while totalWritten < buffer.count {
             let remaining = unsafe UnsafeRawBufferPointer(rebasing: buffer[totalWritten...])
             let written: Int
-            do throws(Kernel.IO.Write.Error) {
+            do throws(POSIX.Kernel.IO.Write.Error) {
                 written = Int(
-                    clamping: try unsafe Kernel.IO.Write.write(
+                    clamping: try unsafe POSIX.Kernel.IO.Write.write(
                         _descriptor.kernel,
                         from: remaining
                     )
@@ -99,15 +99,15 @@ extension File.Handle {
     package mutating func pwrite(
         _ buffer: UnsafeRawBufferPointer,
         at offset: Int64
-    ) throws(Kernel.IO.Write.Error) -> Int {
+    ) throws(POSIX.Kernel.IO.Write.Error) -> Int {
         guard unsafe !buffer.isEmpty else { return 0 }
 
-        do throws(Kernel.IO.Write.Error) {
+        do throws(POSIX.Kernel.IO.Write.Error) {
             return Int(
-                clamping: try unsafe Kernel.IO.Write.pwrite(
+                clamping: try unsafe POSIX.Kernel.IO.Write.pwrite(
                     _descriptor.kernel,
                     from: buffer,
-                    at: Kernel.File.Offset(offset)
+                    at: POSIX.Kernel.File.Offset(offset)
                 )
             )
         } catch let error {
@@ -115,7 +115,7 @@ extension File.Handle {
             #if !os(Windows)
                 if case .platform(let p) = error, p.code == .ESPIPE, offset == 0 {
                     return Int(
-                        clamping: try unsafe Kernel.IO.Write.write(
+                        clamping: try unsafe POSIX.Kernel.IO.Write.write(
                             _descriptor.kernel,
                             from: buffer
                         )
@@ -139,7 +139,7 @@ extension File.Handle {
         while totalWritten < buffer.count {
             let remaining = unsafe UnsafeRawBufferPointer(rebasing: buffer[totalWritten...])
             let written: Int
-            do throws(Kernel.IO.Write.Error) {
+            do throws(POSIX.Kernel.IO.Write.Error) {
                 written = try unsafe pwrite(remaining, at: currentOffset)
             } catch {
                 throw .write(error)
@@ -157,9 +157,9 @@ extension File.Handle {
     @inlinable
     public mutating func seek(
         to offset: Int64,
-        from whence: Kernel.File.Seek.Whence = .start
-    ) throws(Kernel.File.Seek.Error) -> Int64 {
-        try Kernel.File.Seek.seek(
+        from whence: POSIX.Kernel.File.Seek.Whence = .start
+    ) throws(POSIX.Kernel.File.Seek.Error) -> Int64 {
+        try POSIX.Kernel.File.Seek.seek(
             _descriptor.kernel,
             offset: offset,
             whence: whence
@@ -167,12 +167,12 @@ extension File.Handle {
     }
 
     @inlinable
-    public mutating func sync() throws(Kernel.File.Flush.Error) {
-        try Kernel.File.Flush.flush(_descriptor.kernel)
+    public mutating func sync() throws(POSIX.Kernel.File.Flush.Error) {
+        try POSIX.Kernel.File.Flush.flush(_descriptor.kernel)
     }
 
     @inlinable
-    public consuming func close() throws(Kernel.Close.Error) {
+    public consuming func close() throws(POSIX.Kernel.Close.Error) {
         try _descriptor.close()
     }
 }
@@ -188,13 +188,13 @@ extension File.Handle {
 extension File.Handle {
 
     @inlinable
-    public mutating func position() throws(Kernel.File.Seek.Error) -> Int64 {
+    public mutating func position() throws(POSIX.Kernel.File.Seek.Error) -> Int64 {
         try seek(to: 0, from: .current)
     }
 
     @discardableResult
     @inlinable
-    public mutating func rewind() throws(Kernel.File.Seek.Error) -> Int64 {
+    public mutating func rewind() throws(POSIX.Kernel.File.Seek.Error) -> Int64 {
         try seek(to: 0, from: .start)
     }
 

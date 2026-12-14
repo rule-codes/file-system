@@ -59,9 +59,9 @@ extension File.System.Link.Read.Target {
         of path: borrowing File.Path
     ) throws(Self.Error) -> File.Path {
 
-        let stats: Kernel.File.Stats
-        do throws(Kernel.File.Stats.Error) {
-            stats = try Kernel.File.Stats.lget(path: path.view)
+        let stats: POSIX.Kernel.File.Stats
+        do throws(POSIX.Kernel.File.Stats.Error) {
+            stats = try POSIX.Kernel.File.Stats.lget(path: path.view)
         } catch {
             throw .stat(error)
         }
@@ -70,8 +70,8 @@ extension File.System.Link.Read.Target {
             throw .notASymlink(copy path)
         }
 
-        do throws(Kernel.Link.Symbolic.Error) {
-            let target = try Kernel.Link.Symbolic.target(at: path.view)
+        do throws(POSIX.Kernel.Link.Symbolic.Error) {
+            let target = try POSIX.Kernel.Link.Symbolic.target(at: path.view)
             return File.Path(copying: target.view)
         } catch {
             throw .readlink(error)

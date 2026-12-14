@@ -41,7 +41,7 @@
                 let held = Array("made".utf8).map(Byte.init(bitPattern:))
                 let reading = File.System.Reading(
                     exists: { input in input.path == known },
-                    info: { input throws(Kernel.File.Stats.Error) in try File.System.Stat.info(at: input.path, links: input.links) },
+                    info: { input throws(POSIX.Kernel.File.Stats.Error) in try File.System.Stat.info(at: input.path, links: input.links) },
                     bytes: { _ throws(File.System.Read.Full.Error) in held },
                     list: { _ throws(File.Directory.Contents.Error) in [] }
                 )

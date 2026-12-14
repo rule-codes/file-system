@@ -14,21 +14,21 @@
         @inlinable
         public func open(
             _ path: borrowing File.Path,
-            mode: Kernel::Kernel.File.Open.Mode
-        ) async throws(File.System.IO.Error) -> Kernel::Kernel.Descriptor {
+            mode: POSIX.Kernel.File.Open.Mode
+        ) async throws(File.System.IO.Error) -> POSIX.Kernel.Descriptor {
             try await capabilities.open(path, mode)
         }
 
         @inlinable
         public func stat(
             _ path: borrowing File.Path
-        ) async throws(File.System.IO.Error) -> Kernel::Kernel.File.Stats {
+        ) async throws(File.System.IO.Error) -> POSIX.Kernel.File.Stats {
             try await capabilities.stat(path)
         }
 
         @inlinable
         public func read(
-            from fd: borrowing Kernel::Kernel.Descriptor,
+            from fd: borrowing POSIX.Kernel.Descriptor,
             into output: inout Span<Byte>.Output
         ) async throws(File.System.IO.Error) -> Cardinal {
             let read = try await capabilities.read(fd, &output)
@@ -37,7 +37,7 @@
 
         @inlinable
         public func write(
-            to fd: borrowing Kernel::Kernel.Descriptor,
+            to fd: borrowing POSIX.Kernel.Descriptor,
             from bytes: Span<Byte>
         ) async throws(File.System.IO.Error) -> Cardinal {
             let written = try await capabilities.write(fd, bytes)
@@ -52,7 +52,7 @@
         @_disfavoredOverload
         @inlinable
         public func read(
-            from fd: borrowing Kernel::Kernel.Descriptor,
+            from fd: borrowing POSIX.Kernel.Descriptor,
             into output: inout Span<Byte>.Output
         ) async throws(File.System.IO.Error) -> Int {
             try await capabilities.read(fd, &output)
@@ -66,14 +66,14 @@
         @_disfavoredOverload
         @inlinable
         public func write(
-            to fd: borrowing Kernel::Kernel.Descriptor,
+            to fd: borrowing POSIX.Kernel.Descriptor,
             from bytes: Span<Byte>
         ) async throws(File.System.IO.Error) -> Int {
             try await capabilities.write(fd, bytes)
         }
 
         @inlinable
-        public func close(_ fd: consuming Kernel::Kernel.Descriptor) async {
+        public func close(_ fd: consuming POSIX.Kernel.Descriptor) async {
             await capabilities.close(consume fd)
         }
     }
@@ -85,9 +85,9 @@
         ) -> IO<File.System.IO.Capabilities> {
             #if os(Linux)
                 if Linux.Kernel.IO.Uring.isSupported {
-                    let proactor: Kernel::Kernel.Completion.Actor?
-                    do throws(Kernel::Kernel.Completion.Error) {
-                        proactor = try Kernel::Kernel.Completion.Actor.shared()
+                    let proactor: POSIX.Kernel.Completion.Actor?
+                    do throws(POSIX.Kernel.Completion.Error) {
+                        proactor = try POSIX.Kernel.Completion.Actor.shared()
                     } catch {
                         proactor = nil
                     }
@@ -140,7 +140,7 @@
         extension IO where Capabilities == File.System.IO.Capabilities {
 
             public static func completions(
-                on completion: Kernel::Kernel.Completion.Actor,
+                on completion: POSIX.Kernel.Completion.Actor,
                 blockingOn executor: Thread::Thread.Executor
             ) -> IO<File.System.IO.Capabilities> {
                 let thread = Thread::Thread.Actor(executor: executor)
@@ -159,21 +159,21 @@
                             guard let base = buffer.baseAddress else {
                                 preconditionFailure("an output span with free capacity has a base address")
                             }
-                            let descriptor: Kernel::Kernel.Descriptor
-                            do throws(Kernel::Kernel.Descriptor.Duplicate.Error) {
-                                descriptor = try Kernel::Kernel.Descriptor.Duplicate.duplicate(fd)
+                            let descriptor: POSIX.Kernel.Descriptor
+                            do throws(POSIX.Kernel.Descriptor.Duplicate.Error) {
+                                descriptor = try POSIX.Kernel.Descriptor.Duplicate.duplicate(fd)
                             } catch {
                                 throw .platform(error.code)
                             }
                             let address = unsafe Memory.Address(base + initializedCount)
                             let length = Memory.Address.Count(UInt(buffer.count - initializedCount))
-                            do throws(Kernel::Kernel.Completion.Failure) {
+                            do throws(POSIX.Kernel.Completion.Failure) {
                                 let count = try await completion.submit(
                                     .read(address: address, length: length, offset: nil),
                                     descriptor: consume descriptor
-                                ) { event throws(Kernel::Kernel.Completion.Failure) in
+                                ) { event throws(POSIX.Kernel.Completion.Failure) in
                                     if let error = event.result.failure {
-                                        throw Kernel::Kernel.Completion.Failure(error)
+                                        throw POSIX.Kernel.Completion.Failure(error)
                                     }
                                     guard let value = event.result.value else {
                                         preconditionFailure("a successful completion carries a value")
@@ -194,21 +194,21 @@
                             guard let base = buffer.baseAddress else {
                                 preconditionFailure("a span with elements has a base address")
                             }
-                            let descriptor: Kernel::Kernel.Descriptor
-                            do throws(Kernel::Kernel.Descriptor.Duplicate.Error) {
-                                descriptor = try Kernel::Kernel.Descriptor.Duplicate.duplicate(fd)
+                            let descriptor: POSIX.Kernel.Descriptor
+                            do throws(POSIX.Kernel.Descriptor.Duplicate.Error) {
+                                descriptor = try POSIX.Kernel.Descriptor.Duplicate.duplicate(fd)
                             } catch {
                                 throw .platform(error.code)
                             }
                             let address = unsafe Memory.Address(base)
                             let length = Memory.Address.Count(UInt(buffer.count))
-                            do throws(Kernel::Kernel.Completion.Failure) {
+                            do throws(POSIX.Kernel.Completion.Failure) {
                                 return try await completion.submit(
                                     .write(address: address, length: length, offset: nil),
                                     descriptor: consume descriptor
-                                ) { event throws(Kernel::Kernel.Completion.Failure) in
+                                ) { event throws(POSIX.Kernel.Completion.Failure) in
                                     if let error = event.result.failure {
-                                        throw Kernel::Kernel.Completion.Failure(error)
+                                        throw POSIX.Kernel.Completion.Failure(error)
                                     }
                                     guard let value = event.result.value else {
                                         preconditionFailure("a successful completion carries a value")

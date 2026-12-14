@@ -12,7 +12,7 @@
                 func info(
                     at path: File.Path,
                     links: File.System.Link.Resolution
-                ) throws(Kernel.File.Stats.Error) -> File.System.Metadata.Info
+                ) throws(POSIX.Kernel.File.Stats.Error) -> File.System.Metadata.Info
 
                 func bytes(at path: File.Path) throws(File.System.Read.Full.Error) -> [Byte]
 
@@ -25,7 +25,7 @@
         public static var system: Self {
             Self(
                 exists: { input in File.System.Stat.exists(at: input.path) },
-                info: { input throws(Kernel.File.Stats.Error) in
+                info: { input throws(POSIX.Kernel.File.Stats.Error) in
                     try File.System.Stat.info(at: input.path, links: input.links)
                 },
                 bytes: { input throws(File.System.Read.Full.Error) in try File.System.Read.Full.bytes(at: input.path) },

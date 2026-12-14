@@ -66,8 +66,8 @@ extension File.System.Link.Hard {
         at path: borrowing File.Path,
         to existing: borrowing File.Path
     ) throws(Self.Error) {
-        do throws(Kernel.Link.Error) {
-            try Kernel.Link.create(at: path.view, to: existing.view)
+        do throws(POSIX.Kernel.Link.Error) {
+            try POSIX.Kernel.Link.create(at: path.view, to: existing.view)
         } catch {
             throw .link(error)
         }

@@ -8,7 +8,7 @@ extension File {
         internal let _open: File.Handle.Open
 
         @usableFromInline
-        internal init(path: File.Path, options: Kernel.File.Open.Options) {
+        internal init(path: File.Path, options: POSIX.Kernel.File.Open.Options) {
             self._open = File.Handle.Open(path: path, options: options)
         }
     }
@@ -20,7 +20,7 @@ extension File.Open {
     public var path: File.Path { _open.path }
 
     @inlinable
-    public var options: Kernel.File.Open.Options { _open.options }
+    public var options: POSIX.Kernel.File.Open.Options { _open.options }
 }
 
 extension File.Open {
@@ -121,7 +121,7 @@ extension File {
     @inlinable
     public static func open(
         _ path: borrowing File.Path,
-        options: Kernel.File.Open.Options = []
+        options: POSIX.Kernel.File.Open.Options = []
     ) -> Open {
         Open(path: copy path, options: options)
     }
@@ -134,7 +134,7 @@ extension File {
     }
 
     @inlinable
-    public func open(options: Kernel.File.Open.Options) -> Open {
+    public func open(options: POSIX.Kernel.File.Open.Options) -> Open {
         Open(path: path, options: options)
     }
 }

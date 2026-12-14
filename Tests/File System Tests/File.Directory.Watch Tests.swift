@@ -19,14 +19,14 @@
 
         extension File.Directory.Watch.Test {
 
-            static func touch(_ path: File.Path) throws(Either<Kernel.File.Open.Error, Kernel.Close.Error>) {
+            static func touch(_ path: File.Path) throws(Either<POSIX.Kernel.File.Open.Error, POSIX.Kernel.Close.Error>) {
                 let handle: File.Handle
-                do throws(Kernel.File.Open.Error) {
+                do throws(POSIX.Kernel.File.Open.Error) {
                     handle = try File.Handle.open(path, mode: .write, options: [.create, .execClose])
                 } catch {
                     throw .left(error)
                 }
-                do throws(Kernel.Close.Error) {
+                do throws(POSIX.Kernel.Close.Error) {
                     try handle.close()
                 } catch {
                     throw .right(error)
@@ -46,10 +46,10 @@
             }
 
             struct Node: Hashable {
-                let inode: Kernel.Inode
+                let inode: POSIX.Kernel.Inode
             }
 
-            static func node(_ path: File.Path) throws(Kernel.File.Stats.Error) -> Node {
+            static func node(_ path: File.Path) throws(POSIX.Kernel.File.Stats.Error) -> Node {
                 Node(inode: try File.System.Stat.info(at: path).inode)
             }
 
@@ -58,7 +58,7 @@
                 var count = 0
                 for entry in try File.Directory.Contents.list(at: File.Directory(table)) {
                     guard let path = entry.validPath else { continue }
-                    do throws(Kernel.File.Stats.Error) {
+                    do throws(POSIX.Kernel.File.Stats.Error) {
                         let info = try File.System.Stat.info(at: path)
                         if info.type == .directory, nodes.contains(Node(inode: info.inode)) { count += 1 }
                     } catch {
@@ -219,7 +219,7 @@
 
             @Test
             func `the descriptor limit a watch counts against is readable through Kernel`() throws {
-                let limit = try Kernel.Resource.Limit.get(.descriptors)
+                let limit = try POSIX.Kernel.Resource.Limit.get(.descriptors)
                 #expect(limit.current > 0)
                 #expect(limit.current <= limit.maximum)
             }

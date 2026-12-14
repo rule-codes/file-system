@@ -37,21 +37,21 @@ extension File.Stat {
 
     @inlinable
     public var info: File.System.Metadata.Info {
-        get throws(Kernel.File.Stats.Error) {
+        get throws(POSIX.Kernel.File.Stats.Error) {
             try File.System.Stat.info(at: path)
         }
     }
 
     @inlinable
-    public var size: Kernel.File.Size {
-        get throws(Kernel.File.Stats.Error) {
+    public var size: POSIX.Kernel.File.Size {
+        get throws(POSIX.Kernel.File.Stats.Error) {
             try info.size
         }
     }
 
     @inlinable
     public var permissions: File.System.Metadata.Permissions {
-        get throws(Kernel.File.Stats.Error) {
+        get throws(POSIX.Kernel.File.Stats.Error) {
             try info.permissions
         }
     }
@@ -59,8 +59,8 @@ extension File.Stat {
     @inlinable
     public func existing(
         links: File.System.Link.Resolution = .followed
-    ) throws(Kernel.File.Stats.Error) -> File.System.Metadata.Info? {
-        do throws(Kernel.File.Stats.Error) {
+    ) throws(POSIX.Kernel.File.Stats.Error) -> File.System.Metadata.Info? {
+        do throws(POSIX.Kernel.File.Stats.Error) {
             return try File.System.Stat.info(at: path, links: links)
         } catch {
             if case .platform(let p) = error, p.code.isNotFound {
@@ -72,7 +72,7 @@ extension File.Stat {
 
     @inlinable
     public var isEmpty: Bool {
-        get throws(Kernel.File.Stats.Error) {
+        get throws(POSIX.Kernel.File.Stats.Error) {
             try size.isZero
         }
     }

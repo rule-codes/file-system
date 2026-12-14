@@ -68,23 +68,23 @@ extension `File.System.Canonical Tests`.Test.Unit {
                 rawTarget.append(0)
 
                 try rawTarget.withUnsafeBufferPointer {
-                    pointer throws(Kernel.Directory.Create.Error) in
+                    pointer throws(POSIX.Kernel.Directory.Create.Error) in
                     let path = unsafe Path.Borrowed(pointer.baseAddress!, count: Cardinal(UInt(pointer.endIndex - 1)))
-                    try Kernel.Directory.Create.create(path)
+                    try POSIX.Kernel.Directory.Create.create(path)
                 }
                 defer {
                     try? rawTarget.withUnsafeBufferPointer {
-                        pointer throws(Kernel.Directory.Remove.Error) in
+                        pointer throws(POSIX.Kernel.Directory.Remove.Error) in
                         let path = unsafe Path.Borrowed(pointer.baseAddress!, count: Cardinal(UInt(pointer.endIndex - 1)))
-                        try Kernel.Directory.Remove.remove(path)
+                        try POSIX.Kernel.Directory.Remove.remove(path)
                     }
                 }
 
                 let link = directory.path / "link"
                 try rawTarget.withUnsafeBufferPointer {
-                    targetPointer throws(Kernel.Link.Symbolic.Error) in
+                    targetPointer throws(POSIX.Kernel.Link.Symbolic.Error) in
                     let target = unsafe Path.Borrowed(targetPointer.baseAddress!, count: Cardinal(UInt(targetPointer.endIndex - 1)))
-                    try Kernel.Link.Symbolic.create(target: target, at: link.view)
+                    try POSIX.Kernel.Link.Symbolic.create(target: target, at: link.view)
                 }
                 defer { try? File.System.Delete.delete(at: link) }
 

@@ -105,7 +105,7 @@ extension `File.Handle Tests`.Test.Unit {
         try File.Directory.temporary { dir in
             let filePath = dir.path / "non-existing.txt"
 
-            #expect(throws: Kernel.File.Open.Error.self) {
+            #expect(throws: POSIX.Kernel.File.Open.Error.self) {
                 _ = try File.Handle.open(filePath, mode: .read)
             }
         }

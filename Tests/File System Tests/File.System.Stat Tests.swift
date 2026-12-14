@@ -73,7 +73,7 @@ extension `File.System.Stat Tests`.Test.Unit {
     func `info throws for non-existing path`() throws {
         try File.Directory.temporary { dir in
             let filePath = dir.path / "non-existing"
-            #expect(throws: Kernel.File.Stats.Error.self) {
+            #expect(throws: POSIX.Kernel.File.Stats.Error.self) {
                 _ = try File.System.Stat.info(at: filePath)
             }
         }

@@ -4,7 +4,7 @@ extension File.Directory.Iterator {
 
     public enum Error: Swift.Error, Sendable {
 
-        case directory(Kernel.Directory.Error)
+        case directory(POSIX.Kernel.Directory.Error)
     }
 }
 

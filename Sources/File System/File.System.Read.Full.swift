@@ -14,14 +14,14 @@ extension File.System.Read.Full {
         body: (Swift.Span<Byte>) throws(E) -> R
     ) throws(Either<File.System.Read.Full.Error, E>) -> R {
 
-        var descriptor: Kernel.Descriptor = .invalid
-        do throws(Kernel.File.Open.Error) {
-            descriptor = try Kernel.File.Open.open(path: path.view, mode: .read, permissions: Kernel.File.Permissions(rawValue: 0), options: [])
+        var descriptor: POSIX.Kernel.Descriptor = .invalid
+        do throws(POSIX.Kernel.File.Open.Error) {
+            descriptor = try POSIX.Kernel.File.Open.open(path: path.view, mode: .read, permissions: POSIX.Kernel.File.Permissions(rawValue: 0), options: [])
         } catch {
             if case .platform = error {
-                let found: Kernel.File.Stats?
-                do throws(Kernel.File.Stats.Error) {
-                    found = try Kernel.File.Stats.get(path: path.view)
+                let found: POSIX.Kernel.File.Stats?
+                do throws(POSIX.Kernel.File.Stats.Error) {
+                    found = try POSIX.Kernel.File.Stats.get(path: path.view)
                 } catch {
                     found = nil
                 }
@@ -32,9 +32,9 @@ extension File.System.Read.Full {
             throw .left(.open(error))
         }
 
-        let stats: Kernel.File.Stats
-        do throws(Kernel.File.Stats.Error) {
-            stats = try Kernel.File.Stats.get(descriptor: descriptor)
+        let stats: POSIX.Kernel.File.Stats
+        do throws(POSIX.Kernel.File.Stats.Error) {
+            stats = try POSIX.Kernel.File.Stats.get(descriptor: descriptor)
         } catch {
             throw .left(.stat(error))
         }
@@ -55,7 +55,7 @@ extension File.System.Read.Full {
         }
 
         let buffer: [Byte]
-        do throws(Kernel.IO.Read.Error) {
+        do throws(POSIX.Kernel.IO.Read.Error) {
             buffer = try readAll(descriptor: descriptor, size: fileSize)
         } catch {
             throw .left(.read(error))
@@ -73,20 +73,20 @@ extension File.System.Read.Full {
 extension File.System.Read.Full {
 
     private static func readAll(
-        descriptor: borrowing Kernel.Descriptor,
+        descriptor: borrowing POSIX.Kernel.Descriptor,
         size: Int
-    ) throws(Kernel.IO.Read.Error) -> [Byte] {
+    ) throws(POSIX.Kernel.IO.Read.Error) -> [Byte] {
         let buffer = UnsafeMutableRawBufferPointer.allocate(byteCount: size, alignment: 1)
         defer { unsafe buffer.deallocate() }
 
         var totalRead = 0
         while totalRead < size {
             let slice = unsafe UnsafeMutableRawBufferPointer(rebasing: buffer[totalRead...])
-            do throws(Kernel.IO.Read.Error) {
-                let bytesRead = try unsafe Kernel.IO.Read.pread(
+            do throws(POSIX.Kernel.IO.Read.Error) {
+                let bytesRead = try unsafe POSIX.Kernel.IO.Read.pread(
                     descriptor,
                     into: slice,
-                    at: Kernel.File.Offset(Int64(totalRead))
+                    at: POSIX.Kernel.File.Offset(Int64(totalRead))
                 )
                 guard bytesRead > 0 else { break }
                 totalRead += Int(clamping: bytesRead)

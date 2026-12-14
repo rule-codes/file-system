@@ -344,7 +344,7 @@ extension `File.Name Tests` {
         @Test
         func `init(from: Kernel.Directory.Entry) strips trailing NUL terminator`() {
 
-            let entry = Kernel.Directory.Entry(rawName: [0x66, 0x69, 0x6C, 0x65, 0x00])
+            let entry = POSIX.Kernel.Directory.Entry(rawName: [0x66, 0x69, 0x6C, 0x65, 0x00])
             let name = File.Name(from: entry)
 
             let bytes = name.withSpan { span -> [UInt8] in

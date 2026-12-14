@@ -14,11 +14,11 @@ extension File.System.Move {
     ) throws(Self.Error) {
 
         let overwrite = options.overwrite
-        do throws(Kernel.File.Move.Error) {
+        do throws(POSIX.Kernel.File.Move.Error) {
             if overwrite {
-                try Kernel.File.Move.move(from: source.view, to: destination.view)
+                try POSIX.Kernel.File.Move.move(from: source.view, to: destination.view)
             } else {
-                try Kernel.File.Move.exclusive(from: source.view, to: destination.view)
+                try POSIX.Kernel.File.Move.exclusive(from: source.view, to: destination.view)
             }
         } catch {
 
@@ -40,8 +40,8 @@ extension File.System.Move {
     ) throws(Self.Error) {
 
         let isDirectory: Bool
-        do throws(Kernel.File.Stats.Error) {
-            isDirectory = try Kernel.File.Stats.lget(path: source.view).type == .directory
+        do throws(POSIX.Kernel.File.Stats.Error) {
+            isDirectory = try POSIX.Kernel.File.Stats.lget(path: source.view).type == .directory
         } catch {
             isDirectory = false
         }
@@ -77,14 +77,14 @@ extension File.System.Move {
             throw .copy(error)
         }
 
-        do throws(Kernel.File.Delete.Error) {
-            try Kernel.File.Delete.delete(source.view)
+        do throws(POSIX.Kernel.File.Delete.Error) {
+            try POSIX.Kernel.File.Delete.delete(source.view)
         } catch {
             throw .cleanup(error)
         }
     }
 
-    private static func cleanupError(_ error: File.System.Delete.Error) -> Kernel.File.Delete.Error {
+    private static func cleanupError(_ error: File.System.Delete.Error) -> POSIX.Kernel.File.Delete.Error {
         if case .unlink(let unlink) = error { return unlink }
         if error.isNotFound { return .notFound }
         if error.isPermissionDenied { return .permission }

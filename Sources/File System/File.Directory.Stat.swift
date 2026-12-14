@@ -32,14 +32,14 @@ extension File.Directory.Stat {
 
     @inlinable
     public var info: File.System.Metadata.Info {
-        get throws(Kernel.File.Stats.Error) {
+        get throws(POSIX.Kernel.File.Stats.Error) {
             try File.System.Stat.info(at: path)
         }
     }
 
     @inlinable
     public var permissions: File.System.Metadata.Permissions {
-        get throws(Kernel.File.Stats.Error) {
+        get throws(POSIX.Kernel.File.Stats.Error) {
             try info.permissions
         }
     }
@@ -56,8 +56,8 @@ extension File.Directory.Stat {
     extension File.Directory.Stat {
 
         public var available: UInt64 {
-            get throws(Kernel.File.System.Stats.Error) {
-                try Kernel.File.System.Stats.get(path: path.view).available
+            get throws(POSIX.Kernel.File.System.Stats.Error) {
+                try POSIX.Kernel.File.System.Stats.get(path: path.view).available
             }
         }
     }

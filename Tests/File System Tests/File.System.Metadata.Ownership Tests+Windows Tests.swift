@@ -72,8 +72,8 @@ import Testing
 
                 for (uid, gid, shouldSucceed) in testCases {
                     let ownership = File.System.Metadata.Ownership(
-                        uid: Kernel.User.ID(_unchecked: uid),
-                        gid: Kernel.Group.ID(_unchecked: gid)
+                        uid: Windows.Kernel.User.ID(_unchecked: uid),
+                        gid: Windows.Kernel.Group.ID(_unchecked: gid)
                     )
                     if shouldSucceed {
                         try File.System.Metadata.Ownership.set(ownership, at: filePath)

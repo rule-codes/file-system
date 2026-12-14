@@ -179,7 +179,7 @@ extension File.Directory.Walk {
                         }
                     } else if entry.type == .symbolicLink && options.followSymlinks {
                         let info: File.System.Metadata.Info?
-                        do throws(Kernel.File.Stats.Error) {
+                        do throws(POSIX.Kernel.File.Stats.Error) {
                             info = try File.System.Stat.info(at: entryPath)
                         } catch {
                             info = nil
@@ -265,7 +265,7 @@ extension File.Directory.Walk {
     @usableFromInline
     internal static func identity(at path: File.Path) -> Identity? {
         let info: File.System.Metadata.Info
-        do throws(Kernel.File.Stats.Error) {
+        do throws(POSIX.Kernel.File.Stats.Error) {
             info = try File.System.Stat.info(at: path)
         } catch {
             return nil

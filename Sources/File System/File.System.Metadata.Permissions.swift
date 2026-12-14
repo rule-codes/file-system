@@ -74,8 +74,8 @@ extension File.System.Metadata.Permissions {
 
     public init(at path: borrowing File.Path) throws(Self.Error) {
 
-        do throws(Kernel.File.Stats.Error) {
-            let stats = try Kernel.File.Stats.get(path: path.view)
+        do throws(POSIX.Kernel.File.Stats.Error) {
+            let stats = try POSIX.Kernel.File.Stats.get(path: path.view)
             self.init(rawValue: stats.permissions.rawValue)
         } catch {
             throw .stat(error)
@@ -93,8 +93,8 @@ extension File.System.Metadata.Permissions {
 
             return
         #else
-            do throws(Kernel.File.Attributes.Error) {
-                try Kernel.File.Attributes.set(
+            do throws(POSIX.Kernel.File.Attributes.Error) {
+                try POSIX.Kernel.File.Attributes.set(
                     permissions.kernel,
                     at: path.view
                 )
@@ -131,12 +131,12 @@ extension File.System.Metadata.Permissions: Binary.Serializable {
 extension File.System.Metadata.Permissions {
 
     @inlinable
-    public init(_ permissions: Kernel.File.Permissions) {
+    public init(_ permissions: POSIX.Kernel.File.Permissions) {
         self.init(rawValue: permissions.rawValue)
     }
 
     @inlinable
-    public var kernel: Kernel.File.Permissions {
-        Kernel.File.Permissions(rawValue: rawValue)
+    public var kernel: POSIX.Kernel.File.Permissions {
+        POSIX.Kernel.File.Permissions(rawValue: rawValue)
     }
 }

@@ -8,20 +8,20 @@
 
         public enum Error: Swift.Error, Sendable {
 
-            case open(Kernel.File.Open.Error)
+            case open(POSIX.Kernel.File.Open.Error)
 
-            case stat(Kernel.File.Stats.Error)
+            case stat(POSIX.Kernel.File.Stats.Error)
 
-            case read(Kernel.IO.Read.Error)
+            case read(POSIX.Kernel.IO.Read.Error)
 
-            case write(Kernel.IO.Write.Error)
+            case write(POSIX.Kernel.IO.Write.Error)
 
             case cancelled
 
             case platform(Error::Error.Code)
 
             #if os(Linux)
-                case lease(Kernel::Kernel.Lease.Error)
+                case lease(POSIX.Kernel.Lease.Error)
             #endif
         }
     }

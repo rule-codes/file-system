@@ -4,9 +4,9 @@ extension File.System.Read.Range {
 
     public enum Error: Swift.Error, Sendable {
 
-        case open(Kernel.File.Open.Error)
+        case open(POSIX.Kernel.File.Open.Error)
 
-        case read(Kernel.IO.Read.Error)
+        case read(POSIX.Kernel.IO.Read.Error)
     }
 }
 

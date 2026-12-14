@@ -12,8 +12,8 @@ extension File.System.Delete {
         contents: Contents = .kept
     ) throws(Error) {
 
-        let stats: Kernel.File.Stats
-        do throws(Kernel.File.Stats.Error) {
+        let stats: POSIX.Kernel.File.Stats
+        do throws(POSIX.Kernel.File.Stats.Error) {
             stats = try lstat(path)
         } catch {
             throw .stat(error)
@@ -43,18 +43,18 @@ extension File.System.Delete {
     @usableFromInline
     internal static func lstat(
         _ path: File.Path
-    ) throws(Kernel.File.Stats.Error) -> Kernel.File.Stats {
-        try Kernel.File.Stats.lget(path: path.view)
+    ) throws(POSIX.Kernel.File.Stats.Error) -> POSIX.Kernel.File.Stats {
+        try POSIX.Kernel.File.Stats.lget(path: path.view)
     }
 
     @usableFromInline
     internal static func unlink(at path: File.Path) throws(Error) {
-        do throws(Kernel.File.Delete.Error) {
+        do throws(POSIX.Kernel.File.Delete.Error) {
             try remove(path)
         } catch {
             #if os(Windows)
                 guard case .permission = error, clearReadOnly(path) else { throw .unlink(error) }
-                do throws(Kernel.File.Delete.Error) {
+                do throws(Windows.Kernel.File.Delete.Error) {
                     try remove(path)
                 } catch {
                     throw .unlink(error)
@@ -65,14 +65,14 @@ extension File.System.Delete {
         }
     }
 
-    private static func remove(_ path: File.Path) throws(Kernel.File.Delete.Error) {
-        try Kernel.File.Delete.delete(path.view)
+    private static func remove(_ path: File.Path) throws(POSIX.Kernel.File.Delete.Error) {
+        try POSIX.Kernel.File.Delete.delete(path.view)
     }
 
     #if os(Windows)
         private static func clearReadOnly(_ path: File.Path) -> Bool {
-            do throws(Kernel.File.Attributes.Error) {
-                try Kernel.File.Attributes.set(Kernel.File.Permissions(rawValue: 0o600), at: path.view)
+            do throws(Windows.Kernel.File.Attributes.Error) {
+                try Windows.Kernel.File.Attributes.set(Windows.Kernel.File.Permissions(rawValue: 0o600), at: path.view)
                 return true
             } catch {
                 return false
@@ -82,8 +82,8 @@ extension File.System.Delete {
 
     @usableFromInline
     internal static func rmdir(at path: File.Path) throws(Error) {
-        do throws(Kernel.Directory.Remove.Error) {
-            try Kernel.Directory.Remove.remove(path.view)
+        do throws(POSIX.Kernel.Directory.Remove.Error) {
+            try POSIX.Kernel.Directory.Remove.remove(path.view)
         } catch {
             throw .rmdir(error)
         }
@@ -94,9 +94,9 @@ extension File.System.Delete {
         at path: File.Path
     ) throws(Error) {
 
-        let stream: Kernel.Directory.Stream
-        do throws(Kernel.Directory.Error) {
-            stream = try Kernel.Directory.open(at: path.view)
+        let stream: POSIX.Kernel.Directory.Stream
+        do throws(POSIX.Kernel.Directory.Error) {
+            stream = try POSIX.Kernel.Directory.open(at: path.view)
         } catch {
             throw .directory(error)
         }
@@ -104,8 +104,8 @@ extension File.System.Delete {
             defer { stream.close() }
 
             while true {
-                let entry: Kernel.Directory.Entry?
-                do throws(Kernel.Directory.Error) {
+                let entry: POSIX.Kernel.Directory.Entry?
+                do throws(POSIX.Kernel.Directory.Error) {
                     entry = try stream.next()
                 } catch {
                     throw .directory(error)

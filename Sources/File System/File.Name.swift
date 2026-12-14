@@ -80,7 +80,7 @@ extension File.Name: CustomDebugStringConvertible {
 extension File.Name {
 
     @inlinable
-    public init(from entry: Kernel.Directory.Entry) {
+    public init(from entry: POSIX.Kernel.Directory.Entry) {
         self = entry.withName { view in
             let span = view.span
             var bytes: [Path::Path.Char] = []

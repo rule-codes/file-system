@@ -5,11 +5,11 @@ extension File.System.Metadata {
 
     public struct Ownership: Sendable, Equatable {
 
-        public var uid: Kernel.User.ID
+        public var uid: POSIX.Kernel.User.ID
 
-        public var gid: Kernel.Group.ID
+        public var gid: POSIX.Kernel.Group.ID
 
-        public init(uid: Kernel.User.ID, gid: Kernel.Group.ID) {
+        public init(uid: POSIX.Kernel.User.ID, gid: POSIX.Kernel.Group.ID) {
             self.uid = uid
             self.gid = gid
         }
@@ -63,15 +63,15 @@ extension File.System.Metadata.Ownership {
     public init(at path: borrowing File.Path) throws(Self.Error) {
         #if os(Windows)
 
-            do throws(Kernel.File.Stats.Error) {
-                _ = try Kernel.File.Stats.get(path: path.view)
+            do throws(Windows.Kernel.File.Stats.Error) {
+                _ = try Windows.Kernel.File.Stats.get(path: path.view)
             } catch {
                 throw .stat(error)
             }
             self.init(uid: 0, gid: 0)
         #else
-            do throws(Kernel.File.Stats.Error) {
-                let stats = try Kernel.File.Stats.get(path: path.view)
+            do throws(POSIX.Kernel.File.Stats.Error) {
+                let stats = try POSIX.Kernel.File.Stats.get(path: path.view)
                 self.init(uid: stats.uid, gid: stats.gid)
             } catch {
                 throw .stat(error)
@@ -87,8 +87,8 @@ extension File.System.Metadata.Ownership {
         at path: borrowing File.Path
     ) throws(Self.Error) {
 
-        do throws(Kernel.File.Chown.Error) {
-            try Kernel.File.Chown.chown(
+        do throws(POSIX.Kernel.File.Chown.Error) {
+            try POSIX.Kernel.File.Chown.chown(
                 path: path.view,
                 uid: ownership.uid,
                 gid: ownership.gid

@@ -63,7 +63,7 @@ extension `File.Descriptor Tests`.Test.Unit {
         try File.Directory.temporary { dir in
             let file = dir[try File.Path.Component("non-existing.txt")]
 
-            #expect(throws: Kernel.File.Open.Error.self) {
+            #expect(throws: POSIX.Kernel.File.Open.Error.self) {
                 _ = try File.Descriptor.open(file.path, mode: .read)
             }
         }
@@ -104,7 +104,7 @@ extension `File.Descriptor Tests`.Test.Unit {
             let file = dir[try File.Path.Component("test.bin")]
             try File.System.Write.Atomic.write([Byte]().span, to: file.path)
 
-            #expect(throws: Kernel.File.Open.Error.self) {
+            #expect(throws: POSIX.Kernel.File.Open.Error.self) {
                 _ = try File.Descriptor.open(
                     file.path,
                     mode: .write,

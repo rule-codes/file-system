@@ -301,7 +301,7 @@ extension `File.System Tests`.Test.Unit {
             )
 
             var didThrow = false
-            do throws(Kernel.File.Seek.Error) {
+            do throws(POSIX.Kernel.File.Seek.Error) {
                 _ = try handle.seek(to: -1, from: .start)
             } catch {
                 didThrow = true
@@ -372,7 +372,7 @@ extension `File.System Tests`.Test.Unit {
                     == .symbolicLink
             )
 
-            #expect(throws: Kernel.File.Stats.Error.self) {
+            #expect(throws: POSIX.Kernel.File.Stats.Error.self) {
                 _ = try File.System.Stat.info(at: linkPath)
             }
 
@@ -401,7 +401,7 @@ extension `File.System Tests`.Test.Unit {
                     == .symbolicLink
             )
 
-            #expect(throws: Kernel.File.Stats.Error.self) {
+            #expect(throws: POSIX.Kernel.File.Stats.Error.self) {
                 _ = try File.System.Stat.info(at: linkA)
             }
         }
@@ -418,7 +418,7 @@ extension `File.System Tests`.Test.Unit {
                     == .symbolicLink
             )
 
-            #expect(throws: Kernel.File.Stats.Error.self) {
+            #expect(throws: POSIX.Kernel.File.Stats.Error.self) {
                 _ = try File.System.Stat.info(at: linkPath)
             }
         }
@@ -582,7 +582,7 @@ extension `File.System Tests`.Test.Unit {
                 unsafe chmod(path, 0o000)
                 defer { unsafe chmod(path, 0o644) }
 
-                #expect(throws: Kernel.File.Open.Error.self) {
+                #expect(throws: POSIX.Kernel.File.Open.Error.self) {
                     _ = try File.Handle.open(filePath, mode: .read)
                 }
             }

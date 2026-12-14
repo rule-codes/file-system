@@ -7,7 +7,7 @@
 
         extension File.Directory.Watch {
             internal actor State {
-                nonisolated private let events: Kernel.Event.Actor
+                nonisolated private let events: POSIX.Kernel.Event.Actor
 
                 // swift-linter:disable:next lock without reason
                 // REASON: resume() runs in a task cancellation handler, which is synchronous and off the actor; it must take the waiting continuation without an await.
@@ -28,8 +28,8 @@
                 private var finished = false
 
                 internal init(path: File.Path, options: Options) throws(File.Directory.Watch.Error) {
-                    do throws(Kernel.Event.Failure) {
-                        self.events = try Kernel.Event.Actor.shared()
+                    do throws(POSIX.Kernel.Event.Failure) {
+                        self.events = try POSIX.Kernel.Event.Actor.shared()
                     } catch {
                         throw .events(error)
                     }
@@ -50,11 +50,11 @@
 
         extension File.Directory.Watch.State {
             private struct Watched {
-                let id: Kernel.Event.ID
+                let id: POSIX.Kernel.Event.ID
                 let task: Task<Void, Never>
             }
 
-            private static let interest: Kernel.Event.Interest = [.change, .rename, .delete, .revoke]
+            private static let interest: POSIX.Kernel.Event.Interest = [.change, .rename, .delete, .revoke]
 
             nonisolated internal var unownedExecutor: UnownedSerialExecutor {
                 unsafe events.unownedExecutor
@@ -112,7 +112,7 @@
                 }
             }
 
-            private func receive(_ id: Kernel.Event.ID, _ path: File.Path) async {
+            private func receive(_ id: POSIX.Kernel.Event.ID, _ path: File.Path) async {
                 guard watched[path]?.id == id, !finished else { return }
                 do throws(File.Directory.Watch.Error) {
                     try await rescan(path)
@@ -169,24 +169,24 @@
                 let limit = Int(clamping: options.limit)
                 guard watched.count < limit else { throw .limit(limit) }
 
-                let descriptor: Kernel.Descriptor
-                do throws(Kernel.File.Open.Error) {
-                    descriptor = try Kernel.File.Open.open(path: path.view, mode: .read, permissions: Kernel.File.Permissions(rawValue: 0), options: [.eventOnly, .execClose, .noFollow])
+                let descriptor: POSIX.Kernel.Descriptor
+                do throws(POSIX.Kernel.File.Open.Error) {
+                    descriptor = try POSIX.Kernel.File.Open.open(path: path.view, mode: .read, permissions: POSIX.Kernel.File.Permissions(rawValue: 0), options: [.eventOnly, .execClose, .noFollow])
                 } catch {
                     if case .handle(.limit) = error { throw .open(path, error) }
                     guard path == root else { return false }
                     throw .open(path, error)
                 }
 
-                let id: Kernel.Event.ID
-                do throws(Kernel.Event.Failure) {
+                let id: POSIX.Kernel.Event.ID
+                do throws(POSIX.Kernel.Event.Failure) {
                     id = try await events.register(descriptor, interest: Self.interest)
                 } catch {
                     throw .events(error)
                 }
                 let task = Task { [weak self, events] in
                     while true {
-                        do throws(Kernel.Event.Failure) {
+                        do throws(POSIX.Kernel.Event.Failure) {
                             try await events.wait(for: id, interest: Self.interest)
                         } catch {
                             return

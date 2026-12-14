@@ -30,8 +30,8 @@ extension File.Read {
 
     @inlinable
     public func bytes(
-        from offset: Kernel.File.Offset,
-        count: Kernel.File.Size
+        from offset: POSIX.Kernel.File.Offset,
+        count: POSIX.Kernel.File.Size
     ) throws(File.System.Read.Range.Error) -> [Byte] {
         try File.System.Read.Range.bytes(at: path, from: offset, count: count)
     }

@@ -6,10 +6,10 @@ extension File.Descriptor {
 
         public let path: File.Path
 
-        public let options: Kernel.File.Open.Options
+        public let options: POSIX.Kernel.File.Open.Options
 
         @usableFromInline
-        internal init(path: File.Path, options: Kernel.File.Open.Options) {
+        internal init(path: File.Path, options: POSIX.Kernel.File.Open.Options) {
             self.path = path
             self.options = options
         }
@@ -23,11 +23,11 @@ extension File.Descriptor.Open {
 
     @usableFromInline
     internal func scoped<Result, E: Swift.Error>(
-        mode: Kernel.File.Open.Mode,
+        mode: POSIX.Kernel.File.Open.Mode,
         _ body: (inout File.Descriptor) throws(E) -> Result
     ) throws(Error<E>) -> Result {
         var descriptor: File.Descriptor
-        do throws(Kernel.File.Open.Error) {
+        do throws(POSIX.Kernel.File.Open.Error) {
             descriptor = try File.Descriptor.open(path, mode: mode, options: options)
         } catch {
             throw .open(error)
@@ -42,7 +42,7 @@ extension File.Descriptor.Open {
             throw .operation(error)
         }
 
-        do throws(Kernel.Close.Error) {
+        do throws(POSIX.Kernel.Close.Error) {
             try descriptor.close()
         } catch {
             throw .close(error)
@@ -52,11 +52,11 @@ extension File.Descriptor.Open {
 
     @usableFromInline
     internal func scoped<Result, E: Swift.Error>(
-        mode: Kernel.File.Open.Mode,
+        mode: POSIX.Kernel.File.Open.Mode,
         _ body: (inout File.Descriptor) async throws(E) -> Result
     ) async throws(Error<E>) -> Result {
         var descriptor: File.Descriptor
-        do throws(Kernel.File.Open.Error) {
+        do throws(POSIX.Kernel.File.Open.Error) {
             descriptor = try File.Descriptor.open(path, mode: mode, options: options)
         } catch {
             throw .open(error)
@@ -71,7 +71,7 @@ extension File.Descriptor.Open {
             throw .operation(error)
         }
 
-        do throws(Kernel.Close.Error) {
+        do throws(POSIX.Kernel.Close.Error) {
             try descriptor.close()
         } catch {
             throw .close(error)
@@ -103,14 +103,14 @@ extension File.Descriptor.Open {
     public func read<Result, E: Swift.Error>(
         _ body: (inout File.Descriptor) throws(E) -> Result
     ) throws(Error<E>) -> Result {
-        try scoped(mode: Kernel.File.Open.Mode.read, body)
+        try scoped(mode: POSIX.Kernel.File.Open.Mode.read, body)
     }
 
     @inlinable
     public func read<Result, E: Swift.Error>(
         _ body: (inout File.Descriptor) async throws(E) -> Result
     ) async throws(Error<E>) -> Result {
-        try await scoped(mode: Kernel.File.Open.Mode.read, body)
+        try await scoped(mode: POSIX.Kernel.File.Open.Mode.read, body)
     }
 }
 
@@ -120,14 +120,14 @@ extension File.Descriptor.Open {
     public func write<Result, E: Swift.Error>(
         _ body: (inout File.Descriptor) throws(E) -> Result
     ) throws(Error<E>) -> Result {
-        try scoped(mode: Kernel.File.Open.Mode.write, body)
+        try scoped(mode: POSIX.Kernel.File.Open.Mode.write, body)
     }
 
     @inlinable
     public func write<Result, E: Swift.Error>(
         _ body: (inout File.Descriptor) async throws(E) -> Result
     ) async throws(Error<E>) -> Result {
-        try await scoped(mode: Kernel.File.Open.Mode.write, body)
+        try await scoped(mode: POSIX.Kernel.File.Open.Mode.write, body)
     }
 }
 
@@ -140,7 +140,7 @@ extension File.Descriptor.Open {
         var opts = options
         opts.insert(.append)
         return try File.Descriptor.Open(path: path, options: opts).scoped(
-            mode: Kernel.File.Open.Mode.write,
+            mode: POSIX.Kernel.File.Open.Mode.write,
             body
         )
     }
@@ -152,7 +152,7 @@ extension File.Descriptor.Open {
         var opts = options
         opts.insert(.append)
         return try await File.Descriptor.Open(path: path, options: opts).scoped(
-            mode: Kernel.File.Open.Mode.write,
+            mode: POSIX.Kernel.File.Open.Mode.write,
             body
         )
     }
@@ -180,7 +180,7 @@ extension File.Descriptor {
     @inlinable
     public static func open(
         _ path: borrowing File.Path,
-        options: Kernel.File.Open.Options = []
+        options: POSIX.Kernel.File.Open.Options = []
     ) -> Open {
         Open(path: copy path, options: options)
     }

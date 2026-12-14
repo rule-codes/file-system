@@ -4,9 +4,9 @@ extension File.System.Write.Append {
 
     public enum Error: Swift.Error, Sendable {
 
-        case open(Kernel.File.Open.Error)
+        case open(POSIX.Kernel.File.Open.Error)
 
-        case write(Kernel.IO.Write.Error)
+        case write(POSIX.Kernel.IO.Write.Error)
 
         case shortWrite(written: Int, expected: Int)
     }
@@ -97,9 +97,9 @@ extension File.System.Write.Append {
         options: File.System.Create.Options = .init()
     ) throws(Self.Error) {
 
-        var descriptor: Kernel.Descriptor = .invalid
-        do throws(Kernel.File.Open.Error) {
-            descriptor = try Kernel.File.Open.open(
+        var descriptor: POSIX.Kernel.Descriptor = .invalid
+        do throws(POSIX.Kernel.File.Open.Error) {
+            descriptor = try POSIX.Kernel.File.Open.open(
                 path: path.view,
                 mode: .write,
                 permissions: (options.permissions ?? File.System.Metadata.Permissions.default.file).kernel,
@@ -117,15 +117,15 @@ extension File.System.Write.Append {
     }
 
     private static func writeAll(
-        _ descriptor: borrowing Kernel.Descriptor,
+        _ descriptor: borrowing POSIX.Kernel.Descriptor,
         from buffer: UnsafeRawBufferPointer
     ) throws(Self.Error) {
         var totalWritten = 0
         while totalWritten < buffer.count {
             let slice = unsafe UnsafeRawBufferPointer(rebasing: buffer[totalWritten...])
             let written: Int
-            do throws(Kernel.IO.Write.Error) {
-                let count = try unsafe Kernel.IO.Write.write(descriptor, from: slice)
+            do throws(POSIX.Kernel.IO.Write.Error) {
+                let count = try unsafe POSIX.Kernel.IO.Write.write(descriptor, from: slice)
                 written = Int(clamping: count)
             } catch {
 
