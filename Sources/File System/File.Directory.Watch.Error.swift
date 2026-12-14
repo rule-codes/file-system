@@ -2,7 +2,7 @@
     #if os(macOS) || os(iOS) || os(tvOS) || os(watchOS) || os(visionOS)
 
         public import Thread_Event
-        public import Kernel
+        internal import Kernel
 
         extension File.Directory.Watch {
 

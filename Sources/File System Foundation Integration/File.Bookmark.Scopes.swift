@@ -2,20 +2,18 @@
 
     import Foundation
     import Path_Foundation_Integration
-    import Synchronization
 
     extension File.Bookmark {
 
-        public final class Scopes: Sendable {
+        @MainActor
+        public final class Scopes {
 
-            // swift-linter:disable:next lock without reason
-            // REASON: open(_:as:) and close are synchronous and called from code that cannot await; the lock keeps the class Sendable without an actor hop.
-            private let open = Mutex<[Swift.String: URL]>([:])
+            private var open: [Swift.String: URL] = [:]
 
-            public init() {}
+            nonisolated public init() {}
 
-            deinit {
-                for url in open.withLock({ $0.values }) { url.stopAccessingSecurityScopedResource() }
+            isolated deinit {
+                for url in open.values { url.stopAccessingSecurityScopedResource() }
             }
         }
     }
@@ -31,13 +29,12 @@
         }
 
         public func close(_ key: Swift.String) {
-            open.withLock { $0.removeValue(forKey: key) }?.stopAccessingSecurityScopedResource()
+            open.removeValue(forKey: key)?.stopAccessingSecurityScopedResource()
         }
 
         private func hold(_ url: URL, as key: Swift.String) {
             guard url.startAccessingSecurityScopedResource() else { return }
-            let previous = open.withLock { $0.updateValue(url, forKey: key) }
-            previous?.stopAccessingSecurityScopedResource()
+            open.updateValue(url, forKey: key)?.stopAccessingSecurityScopedResource()
         }
     }
 

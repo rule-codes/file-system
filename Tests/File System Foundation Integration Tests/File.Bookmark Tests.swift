@@ -46,7 +46,7 @@
             #expect(try File.System.Canonical.resolve(bookmark.resolve().path) == folder)
         }
 
-        @Test func `a resolved folder is bookmarked again, and its scope opens and closes under a key`() throws {
+        @Test @MainActor func `a resolved folder is bookmarked again, and its scope opens and closes under a key`() throws {
             let folder = try File.Bookmark.Test.folder()
             defer { File.Bookmark.Test.remove(folder) }
 
