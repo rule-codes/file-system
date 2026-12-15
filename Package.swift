@@ -29,6 +29,7 @@ let package = Package(
     ],
     dependencies: [
         .package(url: "https://github.com/rule-codes/environment", branch: "main"),
+        .package(url: "https://github.com/rule-codes/file", branch: "main"),
         .package(url: "https://github.com/rule-codes/kernel", branch: "main", traits: [.trait(name: "Glob", condition: .when(traits: ["Glob"]))]),
         .package(url: "https://github.com/rule-codes/linux-kernel", branch: "main"),
         .package(url: "https://github.com/rule-codes/iso-9899", branch: "main", traits: ["String"]),
@@ -64,6 +65,7 @@ let package = Package(
             name: "File System",
             dependencies: [
                 .product(name: "Environment", package: "environment"),
+                .product(name: "File", package: "file"),
                 .product(name: "Kernel", package: "kernel"),
                 .product(name: "Kernel Core", package: "kernel"),
                 .product(name: "Path", package: "path"),
