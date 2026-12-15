@@ -184,6 +184,11 @@
                 } catch {
                     throw .events(error)
                 }
+                guard !finished, watched[path] == nil, watched.count < limit else {
+                    await events.deregister(id)
+                    if finished || watched[path] != nil { return false }
+                    throw .limit(limit)
+                }
                 let task = Task { [weak self, events] in
                     while true {
                         do throws(POSIX.Kernel.Event.Failure) {
