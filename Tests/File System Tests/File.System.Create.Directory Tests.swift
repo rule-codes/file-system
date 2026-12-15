@@ -18,7 +18,7 @@ extension `File.System.Create.Directory Tests` {
 
 extension `File.System.Create.Directory Tests`.Test.Unit {
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `Create directory at path`() throws {
         try File.Directory.temporary { dir in
             let testDir = dir.path / "test-dir"
@@ -30,7 +30,7 @@ extension `File.System.Create.Directory Tests`.Test.Unit {
         }
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `Create directory throws if already exists`() throws {
         try File.Directory.temporary { dir in
             let testDir = dir.path / "test-dir"
@@ -42,7 +42,7 @@ extension `File.System.Create.Directory Tests`.Test.Unit {
         }
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `Create directory throws if parent doesn't exist`() throws {
         try File.Directory.temporary { dir in
             let nonExistentPath = dir.path / "nonexistent" / "child"
@@ -53,7 +53,7 @@ extension `File.System.Create.Directory Tests`.Test.Unit {
         }
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `Create directory with createIntermediates`() throws {
         try File.Directory.temporary { dir in
             let nestedPath = dir.path / "a" / "b" / "c"
@@ -65,7 +65,7 @@ extension `File.System.Create.Directory Tests`.Test.Unit {
         }
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `Create directory without createIntermediates fails for nested path`() throws {
         try File.Directory.temporary { dir in
             let nestedPath = dir.path / "a" / "b" / "c"
@@ -76,7 +76,7 @@ extension `File.System.Create.Directory Tests`.Test.Unit {
         }
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `Create directory with custom permissions`() throws {
         try File.Directory.temporary { dir in
             let testDir = dir.path / "test-dir"
@@ -106,7 +106,7 @@ extension `File.System.Create.Directory Tests`.Test.Unit {
         #expect(options.permissions == permissions)
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `Create directory variant`() throws {
         try File.Directory.temporary { dir in
             let testDir = dir.path / "test-dir"
@@ -116,7 +116,7 @@ extension `File.System.Create.Directory Tests`.Test.Unit {
         }
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `Create directory with options variant`() throws {
         try File.Directory.temporary { dir in
             let nestedPath = dir.path / "nested" / "dir"

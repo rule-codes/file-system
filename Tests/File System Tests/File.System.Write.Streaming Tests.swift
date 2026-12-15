@@ -22,7 +22,7 @@ extension `File.System.Write.Streaming Tests` {
 
 extension `File.System.Write.Streaming Tests`.Test.Unit {
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `Write multiple chunks and read back`() throws {
         try File.Directory.temporary { dir in
             let chunks: [[Byte]] = byteChunks(
@@ -41,7 +41,7 @@ extension `File.System.Write.Streaming Tests`.Test.Unit {
         }
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `Write empty chunks array`() throws {
         try File.Directory.temporary { dir in
             let chunks: [[Byte]] = []
@@ -56,7 +56,7 @@ extension `File.System.Write.Streaming Tests`.Test.Unit {
         }
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `Write single chunk`() throws {
         try File.Directory.temporary { dir in
             let chunks: [[Byte]] = byteChunks([1, 2, 3, 4, 5])
@@ -71,7 +71,7 @@ extension `File.System.Write.Streaming Tests`.Test.Unit {
         }
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `Write chunks with empty chunk in middle`() throws {
         try File.Directory.temporary { dir in
             let chunks: [[Byte]] = byteChunks(
@@ -90,7 +90,7 @@ extension `File.System.Write.Streaming Tests`.Test.Unit {
         }
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `Write large file in chunks`() throws {
         try File.Directory.temporary { dir in
 
@@ -109,7 +109,7 @@ extension `File.System.Write.Streaming Tests`.Test.Unit {
         }
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `Write from lazy sequence`() throws {
         try File.Directory.temporary { dir in
 
@@ -130,7 +130,7 @@ extension `File.System.Write.Streaming Tests`.Test.Unit {
         }
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `Atomic write (default) creates file`() throws {
         try File.Directory.temporary { dir in
             let chunks: [[Byte]] = byteChunks([1, 2, 3])
@@ -145,7 +145,7 @@ extension `File.System.Write.Streaming Tests`.Test.Unit {
         }
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `Atomic write with explicit options`() throws {
         try File.Directory.temporary { dir in
             let chunks: [[Byte]] = byteChunks([4, 5, 6])
@@ -163,7 +163,7 @@ extension `File.System.Write.Streaming Tests`.Test.Unit {
         }
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `Direct write creates file`() throws {
         try File.Directory.temporary { dir in
             let chunks: [[Byte]] = byteChunks([7, 8, 9])
@@ -181,7 +181,7 @@ extension `File.System.Write.Streaming Tests`.Test.Unit {
         }
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `Atomic noClobber prevents overwrite`() throws {
         try File.Directory.temporary { dir in
             let filePath = dir.path / "test.txt"
@@ -202,7 +202,7 @@ extension `File.System.Write.Streaming Tests`.Test.Unit {
         }
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `Direct create strategy prevents overwrite`() throws {
         try File.Directory.temporary { dir in
             let filePath = dir.path / "test.txt"
@@ -225,7 +225,7 @@ extension `File.System.Write.Streaming Tests`.Test.Unit {
         }
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `Direct truncate replaces existing`() throws {
         try File.Directory.temporary { dir in
             let filePath = dir.path / "test.txt"
@@ -244,7 +244,7 @@ extension `File.System.Write.Streaming Tests`.Test.Unit {
         }
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `parentNotFound error for invalid path`() {
         #expect(throws: File.System.Write.Streaming.Error.self) {
             let chunks: [[Byte]] = byteChunks([1, 2, 3])
@@ -351,7 +351,7 @@ extension `File.System.Write.Streaming Tests`.Test.Unit {
 extension `File.System.Write.Streaming Tests`.Test.Integration {
 
     #if !os(Windows)
-        @Test
+        @Test(.timeLimit(.minutes(1)))
         func `Atomic streaming write keeps the replaced file's permissions`() throws {
             try File.Directory.temporary { dir in
                 let filePath = dir.path / "kept.txt"
@@ -366,7 +366,7 @@ extension `File.System.Write.Streaming Tests`.Test.Integration {
         }
     #endif
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `createIntermediates creates directories with execute bit`() throws {
         try File.Directory.temporary { dir in
             let nested = dir.path / "subdir" / "file.txt"
@@ -391,7 +391,7 @@ extension `File.System.Write.Streaming Tests`.Test.Integration {
         }
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `createIntermediates allows subsequent file creation in same directory`() throws {
         try File.Directory.temporary { dir in
             let first = dir.path / "newdir" / "first.txt"
@@ -411,7 +411,7 @@ extension `File.System.Write.Streaming Tests`.Test.Integration {
         }
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `createIntermediates creates multiple levels of directories`() throws {
         try File.Directory.temporary { dir in
             let nested = dir.path / "a" / "b" / "c" / "file.txt"
@@ -425,7 +425,7 @@ extension `File.System.Write.Streaming Tests`.Test.Integration {
         }
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `default createIntermediates false throws for missing parent`() throws {
         try File.Directory.temporary { dir in
             let nested = dir.path / "nonexistent" / "file.txt"
@@ -436,7 +436,7 @@ extension `File.System.Write.Streaming Tests`.Test.Integration {
         }
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `createIntermediates preserves existing directories`() throws {
         try File.Directory.temporary { dir in
             let subdir = dir.path / "existing"
@@ -458,7 +458,7 @@ extension `File.System.Write.Streaming Tests`.Test.Integration {
         }
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `createIntermediates works with noClobber strategy`() throws {
         try File.Directory.temporary { dir in
             let nested = dir.path / "a" / "b" / "file.txt"
@@ -475,7 +475,7 @@ extension `File.System.Write.Streaming Tests`.Test.Integration {
         }
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `createIntermediates is independent of Options`() throws {
         try File.Directory.temporary { dir in
 

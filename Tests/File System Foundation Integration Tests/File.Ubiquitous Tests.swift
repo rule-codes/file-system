@@ -12,7 +12,7 @@
     }
 
     extension File.Ubiquitous.Test.Unit {
-        @Test func `a plain file outside iCloud is local, and downloading it returns at once`() async throws {
+        @Test(.timeLimit(.minutes(1))) func `a plain file outside iCloud is local, and downloading it returns at once`() async throws {
             let url = FileManager.default.temporaryDirectory.appending(path: "file-ubiquitous-\(UUID().uuidString).txt")
             try Data("text".utf8).write(to: url)
             // swift-linter:disable:next try optional

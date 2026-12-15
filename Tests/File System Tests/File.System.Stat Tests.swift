@@ -19,7 +19,7 @@ extension `File.System.Stat Tests` {
 
 extension `File.System.Stat Tests`.Test.Unit {
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `exists returns true for existing file`() throws {
         try File.Directory.temporary { dir in
             let filePath = dir.path / "test.txt"
@@ -29,7 +29,7 @@ extension `File.System.Stat Tests`.Test.Unit {
         }
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `exists returns true for existing directory`() throws {
         try File.Directory.temporary { dir in
             let subDir = dir.path / "subdir"
@@ -39,7 +39,7 @@ extension `File.System.Stat Tests`.Test.Unit {
         }
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `exists returns false for non-existing path`() throws {
         try File.Directory.temporary { dir in
             let filePath = dir.path / "non-existing"
@@ -47,7 +47,7 @@ extension `File.System.Stat Tests`.Test.Unit {
         }
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `info returns regular type for file`() throws {
         try File.Directory.temporary { dir in
             let filePath = dir.path / "test.txt"
@@ -58,7 +58,7 @@ extension `File.System.Stat Tests`.Test.Unit {
         }
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `info returns directory type for directory`() throws {
         try File.Directory.temporary { dir in
             let subDir = dir.path / "subdir"
@@ -69,18 +69,18 @@ extension `File.System.Stat Tests`.Test.Unit {
         }
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `info throws for non-existing path`() throws {
         try File.Directory.temporary { dir in
             let filePath = dir.path / "non-existing"
-            #expect(throws: POSIX.Kernel.File.Stats.Error.self) {
+            #expect(throws: Kernel.File.Stats.Error.self) {
                 _ = try File.System.Stat.info(at: filePath)
             }
         }
     }
 
     #if !os(Windows)
-        @Test
+        @Test(.timeLimit(.minutes(1)))
         func `info(followSymlinks: false) returns symbolicLink type for symlink`() throws {
             try File.Directory.temporary { dir in
                 let targetPath = dir.path / "target.txt"
@@ -98,7 +98,7 @@ extension `File.System.Stat Tests`.Test.Unit {
         }
     #endif
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `info(followSymlinks: false) returns regular type for file (not symlink)`() throws {
         try File.Directory.temporary { dir in
             let filePath = dir.path / "test.txt"
@@ -109,7 +109,7 @@ extension `File.System.Stat Tests`.Test.Unit {
         }
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `info(followSymlinks: false) returns directory type for directory (not symlink)`() throws {
         try File.Directory.temporary { dir in
             let subDir = dir.path / "subdir"
@@ -120,7 +120,7 @@ extension `File.System.Stat Tests`.Test.Unit {
         }
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `info returns correct type for file`() throws {
         try File.Directory.temporary { dir in
             let filePath = dir.path / "test.txt"
@@ -136,7 +136,7 @@ extension `File.System.Stat Tests`.Test.Unit {
         }
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `info returns correct type for directory`() throws {
         try File.Directory.temporary { dir in
             let subDir = dir.path / "subdir"
@@ -149,7 +149,7 @@ extension `File.System.Stat Tests`.Test.Unit {
 
     #if !os(Windows)
 
-        @Test
+        @Test(.timeLimit(.minutes(1)))
         func `info returns correct type for symlink`() throws {
             try File.Directory.temporary { dir in
                 let targetPath = dir.path / "target.txt"
@@ -168,7 +168,7 @@ extension `File.System.Stat Tests`.Test.Unit {
         }
     #endif
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `async exists works`() throws {
         try File.Directory.temporary { dir in
             let filePath = dir.path / "test.txt"
@@ -179,7 +179,7 @@ extension `File.System.Stat Tests`.Test.Unit {
         }
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `async info returns regular type for file`() throws {
         try File.Directory.temporary { dir in
             let filePath = dir.path / "test.txt"
@@ -192,7 +192,7 @@ extension `File.System.Stat Tests`.Test.Unit {
 
     #if !os(Windows)
 
-        @Test
+        @Test(.timeLimit(.minutes(1)))
         func `info(followSymlinks: false) returns symbolicLink type for symlink (Handle API)`()
             throws
         {
@@ -221,7 +221,7 @@ extension `File.System.Stat Tests`.Test.Unit {
             }
         }
 
-        @Test
+        @Test(.timeLimit(.minutes(1)))
         func `info(followSymlinks: false) returns different inode than info for symlink`() throws {
             try File.Directory.temporary { dir in
                 let targetPath = dir.path / "target.txt"
@@ -252,7 +252,7 @@ extension `File.System.Stat Tests`.Test.Unit {
         }
     #endif
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `info(followSymlinks: false) same as info for regular file`() throws {
         try File.Directory.temporary { dir in
             let filePath = dir.path / "regular.txt"

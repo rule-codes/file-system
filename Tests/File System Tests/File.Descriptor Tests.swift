@@ -18,7 +18,7 @@ extension `File.Descriptor Tests` {
 
 extension `File.Descriptor Tests`.Test.Unit {
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `Open file in read mode`() throws {
         try File.Directory.temporary { dir in
             let file = dir[try File.Path.Component("test.bin")]
@@ -32,7 +32,7 @@ extension `File.Descriptor Tests`.Test.Unit {
         }
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `Open file in write mode`() throws {
         try File.Directory.temporary { dir in
             let file = dir[try File.Path.Component("test.bin")]
@@ -45,7 +45,7 @@ extension `File.Descriptor Tests`.Test.Unit {
         }
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `Open file in readWrite mode`() throws {
         try File.Directory.temporary { dir in
             let file = dir[try File.Path.Component("test.bin")]
@@ -58,18 +58,18 @@ extension `File.Descriptor Tests`.Test.Unit {
         }
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `Open non-existing file throws error`() throws {
         try File.Directory.temporary { dir in
             let file = dir[try File.Path.Component("non-existing.txt")]
 
-            #expect(throws: POSIX.Kernel.File.Open.Error.self) {
+            #expect(throws: Kernel.File.Open.Error.self) {
                 _ = try File.Descriptor.open(file.path, mode: .read)
             }
         }
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `Open with create option creates file`() throws {
         try File.Directory.temporary { dir in
             let file = dir[try File.Path.Component("new-file.txt")]
@@ -82,7 +82,7 @@ extension `File.Descriptor Tests`.Test.Unit {
         }
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `Open with truncate option truncates file`() throws {
         try File.Directory.temporary { dir in
             let file = dir[try File.Path.Component("test.bin")]
@@ -98,13 +98,13 @@ extension `File.Descriptor Tests`.Test.Unit {
         }
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `Open with exclusive and create on existing file throws`() throws {
         try File.Directory.temporary { dir in
             let file = dir[try File.Path.Component("test.bin")]
             try File.System.Write.Atomic.write([Byte]().span, to: file.path)
 
-            #expect(throws: POSIX.Kernel.File.Open.Error.self) {
+            #expect(throws: Kernel.File.Open.Error.self) {
                 _ = try File.Descriptor.open(
                     file.path,
                     mode: .write,
@@ -114,7 +114,7 @@ extension `File.Descriptor Tests`.Test.Unit {
         }
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `Close makes descriptor invalid`() throws {
         try File.Directory.temporary { dir in
             let file = dir[try File.Path.Component("test.bin")]
@@ -128,7 +128,7 @@ extension `File.Descriptor Tests`.Test.Unit {
         }
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `Double close throws alreadyClosed`() throws {
         try File.Directory.temporary { dir in
             let file = dir[try File.Path.Component("test.bin")]

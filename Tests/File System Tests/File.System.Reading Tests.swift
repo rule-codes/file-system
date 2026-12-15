@@ -8,7 +8,7 @@
     extension File.System.Reading {
         @Suite
         struct Test {
-            @Test
+            @Test(.timeLimit(.minutes(1)))
             func `Reading and writing answered by the file system give what the file system holds`() throws {
                 let reading = File.System.Reading.system
                 let writing = File.System.Writing.system
@@ -35,13 +35,13 @@
                 }
             }
 
-            @Test
+            @Test(.timeLimit(.minutes(1)))
             func `Reading answered by a value touches no file`() throws {
                 let known: File.Path = "/nowhere/known"
                 let held = Array("made".utf8).map(Byte.init(bitPattern:))
                 let reading = File.System.Reading(
                     exists: { input in input.path == known },
-                    info: { input throws(POSIX.Kernel.File.Stats.Error) in try File.System.Stat.info(at: input.path, links: input.links) },
+                    info: { input throws(Kernel.File.Stats.Error) in try File.System.Stat.info(at: input.path, links: input.links) },
                     bytes: { _ throws(File.System.Read.Full.Error) in held },
                     list: { _ throws(File.Directory.Contents.Error) in [] }
                 )

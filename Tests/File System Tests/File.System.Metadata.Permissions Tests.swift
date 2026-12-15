@@ -88,7 +88,7 @@ extension `File.System.Metadata.Permissions Tests`.Test.Unit {
         #expect(defaultDir.contains(.other.execute))
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `Get permissions of file`() throws {
         try File.Directory.temporary { dir in
             let filePath = dir.path / "test.txt"
@@ -102,7 +102,7 @@ extension `File.System.Metadata.Permissions Tests`.Test.Unit {
 
     #if !os(Windows)
 
-        @Test
+        @Test(.timeLimit(.minutes(1)))
         func `Set permissions of file`() throws {
             try File.Directory.temporary { dir in
                 let filePath = dir.path / "test.txt"
@@ -123,7 +123,7 @@ extension `File.System.Metadata.Permissions Tests`.Test.Unit {
             }
         }
 
-        @Test
+        @Test(.timeLimit(.minutes(1)))
         func `Permissions roundtrip`() throws {
             try File.Directory.temporary { dir in
                 let filePath = dir.path / "test.txt"
@@ -148,7 +148,7 @@ extension `File.System.Metadata.Permissions Tests`.Test.Unit {
             }
         }
 
-        @Test
+        @Test(.timeLimit(.minutes(1)))
         func `Get permissions of non-existent file throws error with isNotFound`() throws {
             try File.Directory.temporary { dir in
                 let nonExistent = try dir.path.appending("non-existent-\(Int.random(in: (0..<Int.max))).tmp")
@@ -162,7 +162,7 @@ extension `File.System.Metadata.Permissions Tests`.Test.Unit {
             }
         }
 
-        @Test
+        @Test(.timeLimit(.minutes(1)))
         func `Set permissions of non-existent file throws error with isNotFound`() throws {
             try File.Directory.temporary { dir in
                 let nonExistent = try dir.path.appending("non-existent-\(Int.random(in: (0..<Int.max))).tmp")

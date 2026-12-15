@@ -16,7 +16,7 @@ extension `File.System.Canonical Tests` {
 }
 
 extension `File.System.Canonical Tests`.Test.Unit {
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `Resolve existing directory`() throws {
         try File.Directory.temporary { directory in
             let resolved = try File.System.Canonical.resolve(directory.path)
@@ -25,7 +25,7 @@ extension `File.System.Canonical Tests`.Test.Unit {
     }
 
     #if !os(Windows)
-        @Test
+        @Test(.timeLimit(.minutes(1)))
         func `Resolve symbolic link target`() throws {
             try File.Directory.temporary { directory in
                 let target = directory.path / "target"
@@ -40,7 +40,7 @@ extension `File.System.Canonical Tests`.Test.Unit {
         }
 
         #if os(Linux) || os(Android)
-            @Test
+            @Test(.timeLimit(.minutes(1)))
             func `Resolve preserves native path code units`() throws {
                 try File.Directory.temporary { directory in
                     let bytes: [File.Path.Char] = [0xFF]
@@ -55,7 +55,7 @@ extension `File.System.Canonical Tests`.Test.Unit {
             }
         #endif
 
-        @Test
+        @Test(.timeLimit(.minutes(1)))
         func `Resolve represents a physical target with a control character`() throws {
             try File.Directory.temporary { directory in
                 var rawTarget: [File.Path.Char] = []
@@ -68,23 +68,23 @@ extension `File.System.Canonical Tests`.Test.Unit {
                 rawTarget.append(0)
 
                 try rawTarget.withUnsafeBufferPointer {
-                    pointer throws(POSIX.Kernel.Directory.Create.Error) in
+                    pointer throws(Kernel.Directory.Create.Error) in
                     let path = unsafe Path.Borrowed(pointer.baseAddress!, count: Cardinal(UInt(pointer.endIndex - 1)))
-                    try POSIX.Kernel.Directory.Create.create(path)
+                    try Kernel.Directory.Create.create(path)
                 }
                 defer {
                     try? rawTarget.withUnsafeBufferPointer {
-                        pointer throws(POSIX.Kernel.Directory.Remove.Error) in
+                        pointer throws(Kernel.Directory.Remove.Error) in
                         let path = unsafe Path.Borrowed(pointer.baseAddress!, count: Cardinal(UInt(pointer.endIndex - 1)))
-                        try POSIX.Kernel.Directory.Remove.remove(path)
+                        try Kernel.Directory.Remove.remove(path)
                     }
                 }
 
                 let link = directory.path / "link"
                 try rawTarget.withUnsafeBufferPointer {
-                    targetPointer throws(POSIX.Kernel.Link.Symbolic.Error) in
+                    targetPointer throws(Kernel.Link.Symbolic.Error) in
                     let target = unsafe Path.Borrowed(targetPointer.baseAddress!, count: Cardinal(UInt(targetPointer.endIndex - 1)))
-                    try POSIX.Kernel.Link.Symbolic.create(target: target, at: link.view)
+                    try Kernel.Link.Symbolic.create(target: target, at: link.view)
                 }
                 defer { try? File.System.Delete.delete(at: link) }
 
@@ -94,7 +94,7 @@ extension `File.System.Canonical Tests`.Test.Unit {
         }
     #endif
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `Resolve nonexistent path reports not found`() throws {
         try File.Directory.temporary { directory in
             let nonexistent = directory.path / "nonexistent"
@@ -112,7 +112,7 @@ extension `File.System.Canonical Tests`.Test.Unit {
 
 #if !os(Windows)
     extension `File.System.Canonical Tests`.Test.`Edge Case` {
-        @Test
+        @Test(.timeLimit(.minutes(1)))
         func `Resolve symbolic link loop reports loop`() throws {
             try File.Directory.temporary { directory in
                 let first = directory.path / "first"

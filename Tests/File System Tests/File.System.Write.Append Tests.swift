@@ -18,7 +18,7 @@ extension `File.System.Write.Append Tests` {
 
 extension `File.System.Write.Append Tests`.Test.Unit {
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `Append to existing file`() throws {
         try File.Directory.temporary { dir in
             let path = dir.path / "test.bin"
@@ -34,7 +34,7 @@ extension `File.System.Write.Append Tests`.Test.Unit {
         }
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `Append creates file if not exists`() throws {
         try File.Directory.temporary { dir in
             let path = dir.path / "new.bin"
@@ -53,7 +53,7 @@ extension `File.System.Write.Append Tests`.Test.Unit {
 
     #if !os(Windows)
 
-        @Test
+        @Test(.timeLimit(.minutes(1)))
         func `Append creates a new file with the permissions asked for`() throws {
             try File.Directory.temporary { dir in
                 let path = dir.path / "private.log"
@@ -65,7 +65,7 @@ extension `File.System.Write.Append Tests`.Test.Unit {
 
     #endif
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `Append leaves an existing file's permissions as they are`() throws {
         try File.Directory.temporary { dir in
             let path = dir.path / "shared.log"
@@ -76,7 +76,7 @@ extension `File.System.Write.Append Tests`.Test.Unit {
         }
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `Append empty data`() throws {
         try File.Directory.temporary { dir in
             let path = dir.path / "test.bin"
@@ -92,7 +92,7 @@ extension `File.System.Write.Append Tests`.Test.Unit {
         }
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `Multiple appends`() throws {
         try File.Directory.temporary { dir in
             let path = dir.path / "test.bin"
@@ -113,7 +113,7 @@ extension `File.System.Write.Append Tests`.Test.Unit {
         }
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `Append to empty file`() throws {
         try File.Directory.temporary { dir in
             let path = dir.path / "test.bin"
@@ -130,7 +130,7 @@ extension `File.System.Write.Append Tests`.Test.Unit {
         }
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `Append large data`() throws {
         try File.Directory.temporary { dir in
             let path = dir.path / "test.bin"
@@ -147,7 +147,7 @@ extension `File.System.Write.Append Tests`.Test.Unit {
         }
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `Append to directory throws error`() throws {
         try File.Directory.temporary { dir in
             let path = dir.path
@@ -225,14 +225,14 @@ extension `File.System.Write.Append Tests`.Test.Unit {
 }
 
 extension `File.System.Write.Append Tests`.Test.`Edge Case` {
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `advance throws shortWrite when a syscall reports zero progress`() {
         #expect(throws: File.System.Write.Append.Error.self) {
             _ = try File.System.Write.Append.advance(totalWritten: 2, by: 0, expected: 8)
         }
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `advance shortWrite carries the written and expected byte counts`() {
         do throws(File.System.Write.Append.Error) {
             _ = try File.System.Write.Append.advance(totalWritten: 2, by: 0, expected: 8)
@@ -247,7 +247,7 @@ extension `File.System.Write.Append Tests`.Test.`Edge Case` {
         }
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `advance accumulates progress when a syscall reports bytes written`() throws {
         let total = try File.System.Write.Append.advance(totalWritten: 2, by: 4, expected: 8)
         #expect(total == 6)

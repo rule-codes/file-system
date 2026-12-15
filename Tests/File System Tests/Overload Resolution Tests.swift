@@ -115,7 +115,7 @@ extension `Overload Resolution Tests`.`Overload Resolution` {
 }
 
 extension `Overload Resolution Tests`.`Overload Resolution`.`Non Throwing Closure` {
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `Contents iterate infers Never`() throws {
         try File.Directory.temporary { dir in
             try File.System.Write.Atomic.write([], to: dir.path / "a.txt")
@@ -125,7 +125,7 @@ extension `Overload Resolution Tests`.`Overload Resolution`.`Non Throwing Closur
         }
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `Walk iterate infers Never`() throws {
         try File.Directory.temporary { dir in
             try File.System.Create.Directory.create(at: dir.path / "sub")
@@ -135,7 +135,7 @@ extension `Overload Resolution Tests`.`Overload Resolution`.`Non Throwing Closur
         }
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `Read full infers Never`() throws {
         try File.Directory.temporary { dir in
             let path = dir.path / "payload.bin"
@@ -148,7 +148,7 @@ extension `Overload Resolution Tests`.`Overload Resolution`.`Non Throwing Closur
 }
 
 extension `Overload Resolution Tests`.`Overload Resolution`.`Throwing Closure` {
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `Contents iterate propagates the closure error`() throws {
         try File.Directory.temporary { dir in
             try File.System.Write.Atomic.write([], to: dir.path / "a.txt")
@@ -162,7 +162,7 @@ extension `Overload Resolution Tests`.`Overload Resolution`.`Throwing Closure` {
         }
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `Walk iterate propagates the closure error`() throws {
         try File.Directory.temporary { dir in
             try File.System.Write.Atomic.write([], to: dir.path / "a.txt")
@@ -176,7 +176,7 @@ extension `Overload Resolution Tests`.`Overload Resolution`.`Throwing Closure` {
         }
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `Read full propagates the closure error`() throws {
         try File.Directory.temporary { dir in
             let path = dir.path / "payload.bin"
@@ -195,7 +195,7 @@ extension `Overload Resolution Tests`.`Overload Resolution`.`Throwing Closure` {
 
 extension `Overload Resolution Tests`.`Overload Resolution`.`Never Elimination` {
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `Contents list surfaces the directory error`() throws {
         try File.Directory.temporary { dir in
             let missing = File.Directory(dir.path / "missing")
@@ -206,7 +206,7 @@ extension `Overload Resolution Tests`.`Overload Resolution`.`Never Elimination` 
         }
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `Walk surfaces the traversal error`() throws {
         try File.Directory.temporary { dir in
             let missing = File.Directory(dir.path / "missing")
@@ -217,7 +217,7 @@ extension `Overload Resolution Tests`.`Overload Resolution`.`Never Elimination` 
         }
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `Walk filters keep their concrete error type`() throws {
         try File.Directory.temporary { dir in
             try File.System.Create.Directory.create(at: dir.path / "sub")

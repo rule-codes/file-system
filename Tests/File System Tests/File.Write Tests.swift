@@ -10,7 +10,7 @@ import Testing
     }
 
     extension File.Write.Test {
-        @Test
+        @Test(.timeLimit(.minutes(1)))
         func `a file append creates gets the permissions asked for`() throws {
             try File.Directory.temporary { dir in
                 let path = dir.path / "private.log"

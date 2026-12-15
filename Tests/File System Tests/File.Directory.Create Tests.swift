@@ -23,7 +23,7 @@ extension File.Directory.Create.Test {
         try File(path / "gone").delete.existing()
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `in an async context the synchronous create and delete keep their meaning`() async throws {
         try await File.Directory.temporary { dir in
             let path = dir.path / "a" / "b"
@@ -38,7 +38,7 @@ extension File.Directory.Create.Test {
 
 #if Threads
     extension File.Directory.Create.Test {
-        @Test
+        @Test(.timeLimit(.minutes(1)))
         func `the thread pool forms create and delete on the pool they are given`() async throws {
             try await File.Directory.temporary { dir in
                 let path = dir.path / "a" / "b"

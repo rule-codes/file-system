@@ -17,7 +17,7 @@ extension `File.Directory.Iterator Tests` {
 }
 
 extension `File.Directory.Iterator Tests`.Test.Unit {
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `open on valid directory succeeds`() throws {
         try File.Directory.temporary { dir in
             let iterator = try File.Directory.Iterator.open(at: dir)
@@ -25,7 +25,7 @@ extension `File.Directory.Iterator Tests`.Test.Unit {
         }
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `next returns nil for empty directory`() throws {
         try File.Directory.temporary { dir in
             var iterator = try File.Directory.Iterator.open(at: dir)
@@ -36,7 +36,7 @@ extension `File.Directory.Iterator Tests`.Test.Unit {
         }
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `next returns entries for non-empty directory`() throws {
         try File.Directory.temporary { dir in
 
@@ -58,7 +58,7 @@ extension `File.Directory.Iterator Tests`.Test.Unit {
         }
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `iterator skips . and .. entries`() throws {
         try File.Directory.temporary { dir in
             var iterator = try File.Directory.Iterator.open(at: dir)
@@ -76,7 +76,7 @@ extension `File.Directory.Iterator Tests`.Test.Unit {
         }
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `close is idempotent`() throws {
         try File.Directory.temporary { dir in
             let iterator = try File.Directory.Iterator.open(at: dir)
@@ -123,7 +123,7 @@ extension `File.Directory.Iterator Tests`.Test.Unit {
 }
 
 extension `File.Directory.Iterator Tests`.Test.`Edge Case` {
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `open on non-existent directory throws pathNotFound`() throws {
         let directory = File.Directory(File.Path("/nonexistent-dir-\(Int.random(in: (0..<Int.max)))"))
 
@@ -132,7 +132,7 @@ extension `File.Directory.Iterator Tests`.Test.`Edge Case` {
         }
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `open on file throws notADirectory`() throws {
         try File.Directory.temporary { dir in
 

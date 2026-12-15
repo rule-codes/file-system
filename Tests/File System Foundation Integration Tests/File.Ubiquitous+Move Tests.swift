@@ -21,7 +21,7 @@
             return url
         }
 
-        @Test func `a coordinated move to a taken name takes the first free numbered name and replaces nothing`() throws {
+        @Test(.timeLimit(.minutes(1))) func `a coordinated move to a taken name takes the first free numbered name and replaces nothing`() throws {
             let folder = try Self.folder()
             // swift-linter:disable:next try optional
             // REASON: FileManager.removeItem throws untyped; a temporary folder left behind is no failure.
@@ -40,7 +40,7 @@
             #expect(!FileManager.default.fileExists(atPath: folder.appending(path: "scan.pdf").path(percentEncoded: false)))
         }
 
-        @Test func `a file outside iCloud has no conflict, and settling it writes nothing`() throws {
+        @Test(.timeLimit(.minutes(1))) func `a file outside iCloud has no conflict, and settling it writes nothing`() throws {
             let folder = try Self.folder()
             // swift-linter:disable:next try optional
             // REASON: FileManager.removeItem throws untyped; a temporary folder left behind is no failure.
@@ -63,7 +63,7 @@
     import Testing
 
     extension File.Ubiquitous.Test.Unit {
-        @Test func `a container that is not the app's is not given`() {
+        @Test(.timeLimit(.minutes(1))) func `a container that is not the app's is not given`() {
             #expect(File.Ubiquitous.container("iCloud.com.example.not-this-app") == nil)
         }
     }

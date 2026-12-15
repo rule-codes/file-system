@@ -36,7 +36,7 @@ extension `File.System.Metadata.Ownership Tests`.Test.Unit {
     }
 
     #if os(macOS) || os(Linux)
-        @Test
+        @Test(.timeLimit(.minutes(1)))
         func `Get ownership of file`() throws {
             try File.Directory.temporary { dir in
                 let filePath = dir.path / "test.txt"
@@ -63,7 +63,7 @@ extension `File.System.Metadata.Ownership Tests`.Test.Unit {
         }
     #endif
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `Set ownership to same owner succeeds`() throws {
         try File.Directory.temporary { dir in
             let filePath = dir.path / "test.txt"
@@ -80,7 +80,7 @@ extension `File.System.Metadata.Ownership Tests`.Test.Unit {
         }
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `Get ownership of non-existent file throws error with isNotFound`() throws {
         try File.Directory.temporary { dir in
             let path = dir.path / "non-existent.txt"
@@ -96,7 +96,7 @@ extension `File.System.Metadata.Ownership Tests`.Test.Unit {
 
     #if !os(Windows)
 
-        @Test
+        @Test(.timeLimit(.minutes(1)))
         func `Set ownership of non-existent file throws error with isNotFound`() throws {
             try File.Directory.temporary { dir in
                 let path = dir.path / "non-existent.txt"

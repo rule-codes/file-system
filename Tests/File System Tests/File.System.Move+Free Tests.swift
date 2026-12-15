@@ -29,7 +29,7 @@ extension `File.System.Move Tests`.Test.Unit {
         #expect(try File.Path.Component("archive.tar.gz").numbered(2).string == "archive.tar 2.gz")
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `A free move to a free name keeps that name`() throws {
         try File.Directory.temporary { dir in
             try Self.write("a", to: dir.path / "a.txt")
@@ -40,7 +40,7 @@ extension `File.System.Move Tests`.Test.Unit {
         }
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `A free move to a taken name takes the first free numbered name and replaces nothing`() throws {
         try File.Directory.temporary { dir in
             try Self.write("first", to: dir.path / "Report.txt")
@@ -54,7 +54,7 @@ extension `File.System.Move Tests`.Test.Unit {
         }
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `A free move of a file that already has the name leaves it where it is`() throws {
         try File.Directory.temporary { dir in
             try Self.write("a", to: dir.path / "Report.txt")
@@ -64,7 +64,7 @@ extension `File.System.Move Tests`.Test.Unit {
         }
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `A free move of a missing file fails as not found`() throws {
         try File.Directory.temporary { dir in
             #expect(throws: File.System.Move.Error.self) {
@@ -85,7 +85,7 @@ extension `File.System.Write.Atomic Tests` {
 
 extension `File.System.Write.Atomic Tests`.`Free Test`.Unit {
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `A free write takes the first free numbered name and replaces nothing`() throws {
         try File.Directory.temporary { dir in
             let path = dir.path / "Report.txt"
@@ -117,7 +117,7 @@ extension `File.System.Read.Full Tests` {
 
 extension `File.System.Read.Full Tests`.`Bytes Test`.Unit {
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `The whole file reads as its bytes, and a missing one fails as not found`() throws {
         try File.Directory.temporary { dir in
             let bytes = Swift.Array("letter".utf8).map(Byte.init(bitPattern:))

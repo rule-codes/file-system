@@ -18,7 +18,7 @@ extension `File.System.Move Tests` {
 
 extension `File.System.Move Tests`.Test.Unit {
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `Move file to new location`() throws {
         try File.Directory.temporary { dir in
             let sourcePath = dir.path / "source.bin"
@@ -43,7 +43,7 @@ extension `File.System.Move Tests`.Test.Unit {
         }
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `Move removes source file`() throws {
         try File.Directory.temporary { dir in
             let sourcePath = dir.path / "source.bin"
@@ -59,7 +59,7 @@ extension `File.System.Move Tests`.Test.Unit {
         }
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `Move empty file`() throws {
         try File.Directory.temporary { dir in
             let sourcePath = dir.path / "source.bin"
@@ -75,7 +75,7 @@ extension `File.System.Move Tests`.Test.Unit {
         }
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `Rename file in same directory`() throws {
         try File.Directory.temporary { dir in
             let sourcePath = dir.path / "source.bin"
@@ -92,7 +92,7 @@ extension `File.System.Move Tests`.Test.Unit {
         }
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `Move with overwrite option`() throws {
         try File.Directory.temporary { dir in
             let sourcePath = dir.path / "source.bin"
@@ -114,7 +114,7 @@ extension `File.System.Move Tests`.Test.Unit {
         }
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `Move without overwrite throws when destination exists`() throws {
         try File.Directory.temporary { dir in
             let sourcePath = dir.path / "source.bin"
@@ -145,7 +145,7 @@ extension `File.System.Move Tests`.Test.Unit {
         #expect(options.overwrite == true)
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `Move non-existent source throws sourceNotFound`() throws {
         try File.Directory.temporary { dir in
             let sourcePath = dir.path / "non-existent.bin"
@@ -157,7 +157,7 @@ extension `File.System.Move Tests`.Test.Unit {
         }
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `Move to existing file without overwrite throws error with isDestinationExists`() throws {
         try File.Directory.temporary { dir in
             let sourcePath = dir.path / "source.bin"
@@ -178,7 +178,7 @@ extension `File.System.Move Tests`.Test.Unit {
         }
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `isSourceNotFound semantic accessor`() throws {
         try File.Directory.temporary { dir in
             let sourcePath = dir.path / "non-existent.bin"
@@ -194,7 +194,7 @@ extension `File.System.Move Tests`.Test.Unit {
         }
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `isDestinationExists semantic accessor`() throws {
         try File.Directory.temporary { dir in
             let sourcePath = dir.path / "source.bin"
@@ -241,7 +241,7 @@ extension `File.System.Move Tests`.Test.Unit {
 #if !os(Windows)
     extension `File.System.Move Tests`.Test.`Edge Case` {
 
-        @Test
+        @Test(.timeLimit(.minutes(1)))
         func `Move without overwrite refuses a destination its stat cannot see`() throws {
             try File.Directory.temporary { dir in
                 let sourcePath = dir.path / "source.bin"
@@ -271,7 +271,7 @@ extension `File.System.Move Tests`.Test.Unit {
 
 extension `File.System.Move Tests`.Test.Integration {
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `Cross-volume fallback moves a directory with its contents`() throws {
         try File.Directory.temporary { dir in
             let sourcePath = dir.path / "source"
@@ -290,7 +290,7 @@ extension `File.System.Move Tests`.Test.Integration {
         }
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `Cross-volume fallback refuses an existing directory destination without overwrite`() throws {
         try File.Directory.temporary { dir in
             let sourcePath = dir.path / "source"

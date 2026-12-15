@@ -8,7 +8,7 @@ import Testing
 #if os(Windows)
     extension `File.System.Metadata.Ownership Tests`.Test.Unit {
 
-        @Test
+        @Test(.timeLimit(.minutes(1)))
         func `Get ownership on Windows returns zero values`() throws {
             try File.Directory.temporary { dir in
                 let filePath = dir.path / "test.txt"
@@ -21,7 +21,7 @@ import Testing
             }
         }
 
-        @Test
+        @Test(.timeLimit(.minutes(1)))
         func `Set ownership to a different identity throws on Windows`() throws {
             try File.Directory.temporary { dir in
                 let filePath = dir.path / "test.txt"
@@ -39,7 +39,7 @@ import Testing
             }
         }
 
-        @Test
+        @Test(.timeLimit(.minutes(1)))
         func `Set ownership to same owner succeeds on Windows`() throws {
             try File.Directory.temporary { dir in
                 let filePath = dir.path / "test.txt"
@@ -56,7 +56,7 @@ import Testing
             }
         }
 
-        @Test
+        @Test(.timeLimit(.minutes(1)))
         func `Set ownership on Windows succeeds only for the synthesized identity`() throws {
             try File.Directory.temporary { dir in
                 let filePath = dir.path / "test.txt"
@@ -72,8 +72,8 @@ import Testing
 
                 for (uid, gid, shouldSucceed) in testCases {
                     let ownership = File.System.Metadata.Ownership(
-                        uid: Windows.Kernel.User.ID(_unchecked: uid),
-                        gid: Windows.Kernel.Group.ID(_unchecked: gid)
+                        uid: Kernel.User.ID(_unchecked: uid),
+                        gid: Kernel.Group.ID(_unchecked: gid)
                     )
                     if shouldSucceed {
                         try File.System.Metadata.Ownership.set(ownership, at: filePath)
@@ -90,7 +90,7 @@ import Testing
             }
         }
 
-        @Test
+        @Test(.timeLimit(.minutes(1)))
         func `Get ownership of directory on Windows`() throws {
             try File.Directory.temporary { dir in
                 let subPath = dir.path / "subdir"

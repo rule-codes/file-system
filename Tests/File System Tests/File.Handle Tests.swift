@@ -26,7 +26,7 @@ extension `File.Handle Tests` {
 
 extension `File.Handle Tests`.Test.Unit {
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `Open file for reading`() throws {
         try File.Directory.temporary { dir in
             let content: [Byte] = ([1, 2, 3, 4, 5] as [UInt8]).map(Byte.init(bitPattern:))
@@ -42,7 +42,7 @@ extension `File.Handle Tests`.Test.Unit {
         }
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `Open file for writing`() throws {
         try File.Directory.temporary { dir in
             let filePath = dir.path / "test.bin"
@@ -57,7 +57,7 @@ extension `File.Handle Tests`.Test.Unit {
         }
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `Open file for read/write`() throws {
         try File.Directory.temporary { dir in
             let filePath = dir.path / "test.bin"
@@ -72,7 +72,7 @@ extension `File.Handle Tests`.Test.Unit {
         }
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `Open file for append`() throws {
         try File.Directory.temporary { dir in
             let filePath = dir.path / "test.bin"
@@ -87,7 +87,7 @@ extension `File.Handle Tests`.Test.Unit {
         }
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `Open with create option`() throws {
         try File.Directory.temporary { dir in
             let filePath = dir.path / "test.txt"
@@ -100,18 +100,18 @@ extension `File.Handle Tests`.Test.Unit {
         }
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `Open non-existing file throws error`() throws {
         try File.Directory.temporary { dir in
             let filePath = dir.path / "non-existing.txt"
 
-            #expect(throws: POSIX.Kernel.File.Open.Error.self) {
+            #expect(throws: Kernel.File.Open.Error.self) {
                 _ = try File.Handle.open(filePath, mode: .read)
             }
         }
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `Read bytes from file`() throws {
         try File.Directory.temporary { dir in
             let content: [Byte] = ([10, 20, 30, 40, 50] as [UInt8]).map(Byte.init(bitPattern:))
@@ -125,7 +125,7 @@ extension `File.Handle Tests`.Test.Unit {
         }
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `Read partial bytes`() throws {
         try File.Directory.temporary { dir in
             let content: [Byte] = ([1, 2, 3, 4, 5, 6, 7, 8, 9, 10] as [UInt8]).map(Byte.init(bitPattern:))
@@ -143,7 +143,7 @@ extension `File.Handle Tests`.Test.Unit {
         }
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `Read at EOF returns empty`() throws {
         try File.Directory.temporary { dir in
             let content: [Byte] = ([1, 2, 3] as [UInt8]).map(Byte.init(bitPattern:))
@@ -159,7 +159,7 @@ extension `File.Handle Tests`.Test.Unit {
         }
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `Read more than available returns available`() throws {
         try File.Directory.temporary { dir in
             let content: [Byte] = ([1, 2, 3] as [UInt8]).map(Byte.init(bitPattern:))
@@ -174,7 +174,7 @@ extension `File.Handle Tests`.Test.Unit {
         }
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `Write bytes to file`() throws {
         try File.Directory.temporary { dir in
             let filePath = dir.path / "test.bin"
@@ -193,7 +193,7 @@ extension `File.Handle Tests`.Test.Unit {
         }
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `Write empty data`() throws {
         try File.Directory.temporary { dir in
             let filePath = dir.path / "test.bin"
@@ -213,7 +213,7 @@ extension `File.Handle Tests`.Test.Unit {
         }
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `Seek from start`() throws {
         try File.Directory.temporary { dir in
             let content: [Byte] = ([1, 2, 3, 4, 5, 6, 7, 8, 9, 10] as [UInt8]).map(Byte.init(bitPattern:))
@@ -231,7 +231,7 @@ extension `File.Handle Tests`.Test.Unit {
         }
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `Seek from current`() throws {
         try File.Directory.temporary { dir in
             let content: [Byte] = ([1, 2, 3, 4, 5, 6, 7, 8, 9, 10] as [UInt8]).map(Byte.init(bitPattern:))
@@ -250,7 +250,7 @@ extension `File.Handle Tests`.Test.Unit {
         }
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `Seek from end`() throws {
         try File.Directory.temporary { dir in
             let content: [Byte] = ([1, 2, 3, 4, 5, 6, 7, 8, 9, 10] as [UInt8]).map(Byte.init(bitPattern:))
@@ -268,7 +268,7 @@ extension `File.Handle Tests`.Test.Unit {
         }
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `Get current position`() throws {
         try File.Directory.temporary { dir in
             let content: [Byte] = ([1, 2, 3, 4, 5] as [UInt8]).map(Byte.init(bitPattern:))
@@ -286,7 +286,7 @@ extension `File.Handle Tests`.Test.Unit {
         }
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `Sync flushes to disk`() throws {
         try File.Directory.temporary { dir in
             let filePath = dir.path / "test.txt"
@@ -304,7 +304,7 @@ extension `File.Handle Tests`.Test.Unit {
 }
 
 extension `File.Handle Tests`.Test.Unit {
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `pwrite writes at absolute offset`() throws {
         try File.Directory.temporary { dir in
             let filePath = dir.path / "pwrite_test.bin"
@@ -336,7 +336,7 @@ extension `File.Handle Tests`.Test.Unit {
         }
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `pwrite does not advance file position`() throws {
         try File.Directory.temporary { dir in
             let filePath = dir.path / "pwrite_pos_test.bin"
@@ -361,7 +361,7 @@ extension `File.Handle Tests`.Test.Unit {
         }
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `pwrite overwrites at specified offset`() throws {
         try File.Directory.temporary { dir in
             let filePath = dir.path / "pwrite_overwrite.bin"
@@ -385,7 +385,7 @@ extension `File.Handle Tests`.Test.Unit {
         }
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `pwrite with empty buffer returns 0`() throws {
         try File.Directory.temporary { dir in
             let filePath = dir.path / "pwrite_empty.bin"
@@ -402,7 +402,7 @@ extension `File.Handle Tests`.Test.Unit {
         }
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `pwriteAll writes all bytes`() throws {
         try File.Directory.temporary { dir in
             let filePath = dir.path / "pwriteall_test.bin"
@@ -428,7 +428,7 @@ extension `File.Handle Tests`.Test.Unit {
         }
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `pwriteAll at non-zero offset`() throws {
         try File.Directory.temporary { dir in
             let filePath = dir.path / "pwriteall_offset.bin"
@@ -459,14 +459,14 @@ extension `File.Handle Tests`.Test.Unit {
 }
 
 extension `File.Handle Tests`.Test.`Edge Case` {
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `advance throws shortWrite when a syscall reports zero progress`() {
         #expect(throws: File.Handle.Error.self) {
             _ = try File.Handle.advance(totalWritten: 3, by: 0, expected: 10)
         }
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `advance shortWrite carries the written and expected byte counts`() {
         do throws(File.Handle.Error) {
             _ = try File.Handle.advance(totalWritten: 3, by: 0, expected: 10)
@@ -482,7 +482,7 @@ extension `File.Handle Tests`.Test.`Edge Case` {
         }
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `advance accumulates progress when a syscall reports bytes written`() throws {
         let total = try File.Handle.advance(totalWritten: 3, by: 4, expected: 10)
         #expect(total == 7)

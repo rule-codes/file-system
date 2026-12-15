@@ -72,7 +72,7 @@ extension `File.System.Write.Streaming.Commit.Policy Tests`.Test.Unit {
         }
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `Policy is Sendable`() {
         let policy = File.System.Write.Streaming.Commit.Policy.atomic()
         Task {

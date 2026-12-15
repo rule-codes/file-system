@@ -27,7 +27,7 @@ import Testing
             }
         }
 
-        @Test
+        @Test(.timeLimit(.minutes(1)))
         func `Create symlink to file`() throws {
             try File.Directory.temporary { dir in
                 guard Self.canCreateSymlinks(in: dir) else {
@@ -50,7 +50,7 @@ import Testing
             }
         }
 
-        @Test
+        @Test(.timeLimit(.minutes(1)))
         func `Create symlink to directory`() throws {
             try File.Directory.temporary { dir in
                 guard Self.canCreateSymlinks(in: dir) else {
@@ -76,7 +76,7 @@ import Testing
             }
         }
 
-        @Test
+        @Test(.timeLimit(.minutes(1)))
         func `Read symlink target`() throws {
             try File.Directory.temporary { dir in
                 guard Self.canCreateSymlinks(in: dir) else {
@@ -95,7 +95,7 @@ import Testing
             }
         }
 
-        @Test
+        @Test(.timeLimit(.minutes(1)))
         func `Stat on symlink follows link by default`() throws {
             try File.Directory.temporary { dir in
                 guard Self.canCreateSymlinks(in: dir) else {
@@ -114,7 +114,7 @@ import Testing
             }
         }
 
-        @Test
+        @Test(.timeLimit(.minutes(1)))
         func `info(followSymlinks: false) on symlink returns symlink info`() throws {
             try File.Directory.temporary { dir in
                 guard Self.canCreateSymlinks(in: dir) else {
@@ -132,7 +132,7 @@ import Testing
             }
         }
 
-        @Test
+        @Test(.timeLimit(.minutes(1)))
         func `Read target of non-symlink fails`() throws {
             try File.Directory.temporary { dir in
                 let filePath = dir.path / "regular.txt"
@@ -147,7 +147,7 @@ import Testing
             }
         }
 
-        @Test
+        @Test(.timeLimit(.minutes(1)))
         func `Read target of non-existent path fails`() throws {
             try File.Directory.temporary { dir in
                 let nonExistent = dir.path / "nonexistent"

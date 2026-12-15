@@ -28,7 +28,7 @@
             return Swift.String(decoding: bytes, as: UTF8.self)
         }
 
-        @Test
+        @Test(.timeLimit(.minutes(1)))
         func `The record percent-encodes the path, keeps its slashes, and dates it in the zone given`() throws {
             let path = File.Path("/home/someone/Brief van de gemeente.pdf")
             let instant = Time.Instant(secondsSinceUnixEpoch: 1_798_675_200)
@@ -38,7 +38,7 @@
             #expect(record.hasPrefix("[Trash Info]\nPath=/home/someone/Brief%20van%20de%20gemeente.pdf\nDeletionDate="))
         }
 
-        @Test
+        @Test(.timeLimit(.minutes(1)))
         func `A file moves into the XDG home trash with its record, and a second of its name is numbered`() throws {
             try File.Directory.temporary { dir in
                 let previous = unsafe getenv("XDG_DATA_HOME").map { unsafe Swift.String(cString: $0) }
@@ -58,7 +58,7 @@
             }
         }
 
-        @Test
+        @Test(.timeLimit(.minutes(1)))
         func `Trashing a missing file fails as missing`() throws {
             try File.Directory.temporary { dir in
                 #expect(throws: File.System.Trash.Error.missing) {

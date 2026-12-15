@@ -8,7 +8,7 @@ import Testing
 
     extension `File.Directory.Walk Tests`.Test.Unit {
 
-        @Test
+        @Test(.timeLimit(.minutes(1)))
         func `Walk empty directory`() throws {
             try File.Directory.temporary { dir in
                 let subdir = dir.path / "empty"
@@ -19,7 +19,7 @@ import Testing
             }
         }
 
-        @Test
+        @Test(.timeLimit(.minutes(1)))
         func `Walk directory with files`() throws {
             try File.Directory.temporary { dir in
 
@@ -33,7 +33,7 @@ import Testing
             }
         }
 
-        @Test
+        @Test(.timeLimit(.minutes(1)))
         func `Walk directory with subdirectories`() throws {
             try File.Directory.temporary { dir in
 
@@ -51,7 +51,7 @@ import Testing
             }
         }
 
-        @Test
+        @Test(.timeLimit(.minutes(1)))
         func `Walk respects depth`() throws {
             try File.Directory.temporary { dir in
 
@@ -74,7 +74,7 @@ import Testing
             }
         }
 
-        @Test
+        @Test(.timeLimit(.minutes(1)))
         func `Walk can exclude hidden files`() throws {
             try File.Directory.temporary { dir in
 
@@ -94,7 +94,7 @@ import Testing
             }
         }
 
-        @Test
+        @Test(.timeLimit(.minutes(1)))
         func `Walk handles Windows path separators`() throws {
             try File.Directory.temporary { dir in
                 let subPath = dir.path / "subdir"
@@ -108,7 +108,7 @@ import Testing
             }
         }
 
-        @Test
+        @Test(.timeLimit(.minutes(1)))
         func `Walk handles files with spaces`() throws {
             try File.Directory.temporary { dir in
                 let spaceName = "file with spaces.txt"
@@ -123,7 +123,7 @@ import Testing
             }
         }
 
-        @Test
+        @Test(.timeLimit(.minutes(1)))
         func `Walk handles deep nesting`() throws {
             try File.Directory.temporary { dir in
 

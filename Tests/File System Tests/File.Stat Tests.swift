@@ -11,7 +11,7 @@ extension `File.Stat Tests` {
 }
 
 extension `File.Stat Tests`.Test {
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `ifExists is nil for a missing file and the info otherwise`() throws {
         try File.Directory.temporary { dir in
             let path = dir.path / "stat.bin"

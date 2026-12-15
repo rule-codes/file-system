@@ -7,7 +7,7 @@ import Testing
 #if os(Windows)
     extension `File.System.Metadata.Permissions Tests`.Test.Unit {
 
-        @Test
+        @Test(.timeLimit(.minutes(1)))
         func `Get permissions on Windows synthesizes 0o644 for a regular writable file`() throws {
             try File.Directory.temporary { dir in
                 let filePath = dir.path / "test.txt"
@@ -18,7 +18,7 @@ import Testing
             }
         }
 
-        @Test
+        @Test(.timeLimit(.minutes(1)))
         func `Get permissions on Windows for a directory includes execute bits`() throws {
             try File.Directory.temporary { dir in
                 let subdirPath = dir.path / "subdir"
@@ -32,14 +32,14 @@ import Testing
             }
         }
 
-        @Test
+        @Test(.timeLimit(.minutes(1)))
         func `Get permissions on Windows for a readonly file clears owner-write`() throws {
             try File.Directory.temporary { dir in
                 let filePath = dir.path / "readonly.txt"
                 try File.System.Write.Atomic.write([], to: filePath)
 
-                try Windows.Kernel.File.Attributes.set(
-                    Windows.Kernel.File.Permissions(rawValue: 0o444),
+                try Kernel.File.Attributes.set(
+                    Kernel.File.Permissions(rawValue: 0o444),
                     at: filePath.view
                 )
 
@@ -48,7 +48,7 @@ import Testing
             }
         }
 
-        @Test
+        @Test(.timeLimit(.minutes(1)))
         func `Set permissions on Windows is no-op`() throws {
             try File.Directory.temporary { dir in
                 let filePath = dir.path / "test.txt"
@@ -62,7 +62,7 @@ import Testing
             }
         }
 
-        @Test
+        @Test(.timeLimit(.minutes(1)))
         func `Permissions roundtrip on Windows preserves default`() throws {
             try File.Directory.temporary { dir in
                 let filePath = dir.path / "test.txt"
@@ -85,7 +85,7 @@ import Testing
             }
         }
 
-        @Test
+        @Test(.timeLimit(.minutes(1)))
         func `File is readable after creation`() throws {
             try File.Directory.temporary { dir in
                 let filePath = dir.path / "readable.txt"

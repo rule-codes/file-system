@@ -10,7 +10,7 @@ import Testing
 
     extension `File.System Tests`.Test.`Edge Case` {
 
-        @Test
+        @Test(.timeLimit(.minutes(1)))
         func `Handle Windows drive letter paths`() throws {
 
             var buffer = [UInt16](repeating: 0, count: Int(MAX_PATH))
@@ -24,7 +24,7 @@ import Testing
             #expect(File.System.Stat.exists(at: path))
         }
 
-        @Test
+        @Test(.timeLimit(.minutes(1)))
         func `Handle Windows UNC-style paths in temp`() throws {
             try File.Directory.temporary { dir in
 
@@ -34,7 +34,7 @@ import Testing
             }
         }
 
-        @Test
+        @Test(.timeLimit(.minutes(1)))
         func `Create and read file with Windows line endings`() throws {
             try File.Directory.temporary { dir in
                 let filePath = dir.path / "crlf.txt"
@@ -50,7 +50,7 @@ import Testing
             }
         }
 
-        @Test
+        @Test(.timeLimit(.minutes(1)))
         func `Handle long file names on Windows`() throws {
             try File.Directory.temporary { dir in
 
@@ -67,7 +67,7 @@ import Testing
             }
         }
 
-        @Test
+        @Test(.timeLimit(.minutes(1)))
         func `Handle files with spaces in name`() throws {
             try File.Directory.temporary { dir in
                 let filePath = dir.path / "file with spaces.txt"
@@ -82,7 +82,7 @@ import Testing
             }
         }
 
-        @Test
+        @Test(.timeLimit(.minutes(1)))
         func `File stat returns valid info on Windows`() throws {
             try File.Directory.temporary { dir in
                 let filePath = dir.path / "test.txt"
@@ -98,7 +98,7 @@ import Testing
             }
         }
 
-        @Test
+        @Test(.timeLimit(.minutes(1)))
         func `Directory stat returns correct type`() throws {
             try File.Directory.temporary { dir in
                 let subPath = dir.path / "subdir"
@@ -109,7 +109,7 @@ import Testing
             }
         }
 
-        @Test
+        @Test(.timeLimit(.minutes(1)))
         func `File deletion works on Windows`() throws {
             try File.Directory.temporary { dir in
                 let filePath = dir.path / "deleteme.txt"
@@ -123,7 +123,7 @@ import Testing
             }
         }
 
-        @Test
+        @Test(.timeLimit(.minutes(1)))
         func `Directory deletion works on Windows`() throws {
             try File.Directory.temporary { dir in
                 let subPath = dir.path / "deletedir"

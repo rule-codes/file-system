@@ -20,7 +20,7 @@ extension `File.System.Link.Hard Tests` {
 
     extension `File.System.Link.Hard Tests`.Test.Unit {
 
-        @Test
+        @Test(.timeLimit(.minutes(1)))
         func `Create hard link to file`() throws {
             try File.Directory.temporary { dir in
                 let existingPath = dir.path / "source.bin"
@@ -44,7 +44,7 @@ extension `File.System.Link.Hard Tests` {
             }
         }
 
-        @Test
+        @Test(.timeLimit(.minutes(1)))
         func `Hard link shares inode with original`() throws {
             try File.Directory.temporary { dir in
                 let existingPath = dir.path / "source.bin"
@@ -63,7 +63,7 @@ extension `File.System.Link.Hard Tests` {
             }
         }
 
-        @Test
+        @Test(.timeLimit(.minutes(1)))
         func `Modifying hard link modifies original`() throws {
             try File.Directory.temporary { dir in
                 let existingPath = dir.path / "source.bin"
@@ -87,7 +87,7 @@ extension `File.System.Link.Hard Tests` {
             }
         }
 
-        @Test
+        @Test(.timeLimit(.minutes(1)))
         func `Deleting original does not delete hard link`() throws {
             try File.Directory.temporary { dir in
                 let existingPath = dir.path / "source.bin"
@@ -109,7 +109,7 @@ extension `File.System.Link.Hard Tests` {
             }
         }
 
-        @Test
+        @Test(.timeLimit(.minutes(1)))
         func `Create hard link to non-existent file throws error with isSourceNotFound`() throws {
             try File.Directory.temporary { dir in
                 let existingPath = dir.path / "non-existent.bin"
@@ -124,7 +124,7 @@ extension `File.System.Link.Hard Tests` {
             }
         }
 
-        @Test
+        @Test(.timeLimit(.minutes(1)))
         func `Create hard link at existing path throws error with isAlreadyExists`() throws {
             try File.Directory.temporary { dir in
                 let existingPath = dir.path / "source.bin"

@@ -18,7 +18,7 @@ extension `File.System.Metadata.Attributes Tests` {
 
 extension `File.System.Metadata.Attributes Tests`.Test.Unit {
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `A set attribute reads back and is listed`() throws {
         try File.Directory.temporary { dir in
             let filePath = dir.path / "letter.txt"
@@ -37,7 +37,7 @@ extension `File.System.Metadata.Attributes Tests`.Test.Unit {
         }
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `Setting an attribute again replaces its value`() throws {
         try File.Directory.temporary { dir in
             let filePath = dir.path / "letter.txt"
@@ -53,7 +53,7 @@ extension `File.System.Metadata.Attributes Tests`.Test.Unit {
         }
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `A removed attribute reads as absent`() throws {
         try File.Directory.temporary { dir in
             let filePath = dir.path / "letter.txt"
@@ -72,7 +72,7 @@ extension `File.System.Metadata.Attributes Tests`.Test.Unit {
 
 extension `File.System.Metadata.Attributes Tests`.Test.`Edge Case` {
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `An attribute the file never had reads as absent`() throws {
         try File.Directory.temporary { dir in
             let filePath = dir.path / "letter.txt"
@@ -83,7 +83,7 @@ extension `File.System.Metadata.Attributes Tests`.Test.`Edge Case` {
         }
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `Removing an attribute the file never had is not an error`() throws {
         try File.Directory.temporary { dir in
             let filePath = dir.path / "letter.txt"
@@ -94,7 +94,7 @@ extension `File.System.Metadata.Attributes Tests`.Test.`Edge Case` {
         }
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `An empty value is kept as empty, not as absent`() throws {
         try File.Directory.temporary { dir in
             let filePath = dir.path / "letter.txt"
@@ -107,7 +107,7 @@ extension `File.System.Metadata.Attributes Tests`.Test.`Edge Case` {
         }
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `A missing file throws`() throws {
         let filePath = File.Path("/nonexistent-\(Swift.UInt64.random(in: 0 ... .max))/letter.txt")
         #expect(throws: File.System.Metadata.Attributes.Error.self) {
