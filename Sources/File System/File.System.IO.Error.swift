@@ -18,6 +18,8 @@
 
             case cancelled
 
+            case shutdown
+
             case platform(Error::Error.Code)
 
             #if os(Linux)

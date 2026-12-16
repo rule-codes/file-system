@@ -12,6 +12,9 @@
                 case .cancelled:
                     return .cancelled
 
+                case .shutdown:
+                    return .shutdown
+
                 case .invalidDescriptor:
                     return .platform(.EBADF)
 
