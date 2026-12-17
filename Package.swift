@@ -33,7 +33,14 @@ let package = Package(
         .package(url: "https://github.com/rule-codes/kernel", branch: "main", traits: [.trait(name: "Glob", condition: .when(traits: ["Glob"]))]),
         .package(url: "https://github.com/rule-codes/linux-kernel", branch: "main"),
         .package(url: "https://github.com/rule-codes/iso-9899", branch: "main", traits: ["String"]),
-        .package(url: "https://github.com/rule-codes/thread", branch: "main", traits: ["Completion", "Event"]),
+        .package(
+            url: "https://github.com/rule-codes/thread",
+            branch: "main",
+            traits: [
+                .trait(name: "Completion", condition: .when(traits: ["IO"])),
+                .trait(name: "Event", condition: .when(traits: ["Watch"])),
+            ]
+        ),
         .package(url: "https://github.com/rule-codes/io", branch: "main"),
         .package(
             url: "https://github.com/rule-codes/either",
@@ -77,15 +84,16 @@ let package = Package(
                 .product(name: "ISO 9945 Kernel Time", package: "iso-9945", condition: .when(platforms: [.linux])),
                 .product(name: "Time", package: "time", condition: .when(platforms: [.linux])),
                 .product(name: "Linux Kernel", package: "linux-kernel", condition: .when(platforms: [.linux])),
-                // Unconditional until SwiftPM resolves mixed trait requests (rule-codes/toolchain-issues#1);
-                // the code stays behind #if Watch and #if IO.
+                // Unconditional: Threads is also enabled by Glob, and SwiftPM ignores a condition
+                // on a trait that another trait enables (rule-codes/toolchain-issues#49).
+                // The code stays behind #if Threads and #if IO.
                 .product(name: "Thread", package: "thread"),
-                .product(name: "Glob", package: "glob"),
-                .product(name: "Kernel Glob", package: "kernel"),
-                .product(name: "Thread Event", package: "thread"),
-                .product(name: "Thread Completion", package: "thread"),
-                .product(name: "Span", package: "span"),
-                .product(name: "Memory", package: "memory"),
+                .product(name: "Glob", package: "glob", condition: .when(traits: ["Glob"])),
+                .product(name: "Kernel Glob", package: "kernel", condition: .when(traits: ["Glob"])),
+                .product(name: "Thread Event", package: "thread", condition: .when(traits: ["Watch"])),
+                .product(name: "Thread Completion", package: "thread", condition: .when(traits: ["IO"])),
+                .product(name: "Span", package: "span", condition: .when(traits: ["IO"])),
+                .product(name: "Memory", package: "memory", condition: .when(traits: ["IO"])),
             ]
         ),
         .target(
