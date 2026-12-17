@@ -4,13 +4,13 @@ extension File.System.Delete {
 
     public enum Error: Swift.Error, Sendable {
 
-        case stat(POSIX.Kernel.File.Stats.Error)
+        case stat(Kernel.File.Stats.Error)
 
-        case unlink(POSIX.Kernel.File.Delete.Error)
+        case unlink(Kernel.File.Delete.Error)
 
-        case rmdir(POSIX.Kernel.Directory.Remove.Error)
+        case rmdir(Kernel.Directory.Remove.Error)
 
-        case directory(POSIX.Kernel.Directory.Error)
+        case directory(Kernel.Directory.Error)
     }
 }
 

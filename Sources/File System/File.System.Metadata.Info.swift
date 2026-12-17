@@ -4,7 +4,7 @@ extension File.System.Metadata {
 
     public struct Info: Sendable {
 
-        public let size: POSIX.Kernel.File.Size
+        public let size: Kernel.File.Size
 
         public let permissions: Permissions
 
@@ -14,21 +14,21 @@ extension File.System.Metadata {
 
         public let type: Kind
 
-        public let inode: POSIX.Kernel.Inode
+        public let inode: Kernel.Inode
 
-        public let device: POSIX.Kernel.Device
+        public let device: Kernel.Device
 
-        public let linkCount: POSIX.Kernel.Link.Count
+        public let linkCount: Kernel.Link.Count
 
         public init(
-            size: POSIX.Kernel.File.Size,
+            size: Kernel.File.Size,
             permissions: Permissions,
             owner: Ownership,
             times: Times,
             type: Kind,
-            inode: POSIX.Kernel.Inode,
-            device: POSIX.Kernel.Device,
-            linkCount: POSIX.Kernel.Link.Count
+            inode: Kernel.Inode,
+            device: Kernel.Device,
+            linkCount: Kernel.Link.Count
         ) {
             self.size = size
             self.permissions = permissions

@@ -4,7 +4,7 @@ extension File.System.Create.Directory {
 
     public enum Error: Swift.Error, Equatable, Sendable {
 
-        case mkdir(POSIX.Kernel.Directory.Create.Error)
+        case mkdir(Kernel.Directory.Create.Error)
     }
 }
 

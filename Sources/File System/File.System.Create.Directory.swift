@@ -23,10 +23,10 @@ extension File.System.Create.Directory {
 
     private static func mkdir(
         at path: File.Path,
-        permissions: POSIX.Kernel.File.Permissions
+        permissions: Kernel.File.Permissions
     ) throws(Self.Error) {
-        do throws(POSIX.Kernel.Directory.Create.Error) {
-            try POSIX.Kernel.Directory.Create.create(path.view, permissions: permissions)
+        do throws(Kernel.Directory.Create.Error) {
+            try Kernel.Directory.Create.create(path.view, permissions: permissions)
         } catch {
             throw .mkdir(error)
         }
@@ -34,12 +34,12 @@ extension File.System.Create.Directory {
 
     private static func createIntermediates(
         at path: File.Path,
-        permissions: POSIX.Kernel.File.Permissions
+        permissions: Kernel.File.Permissions
     ) throws(Self.Error) {
 
         let existsAsDirectory: Bool
-        do throws(POSIX.Kernel.File.Stats.Error) {
-            let stats = try POSIX.Kernel.File.Stats.get(path: path.view)
+        do throws(Kernel.File.Stats.Error) {
+            let stats = try Kernel.File.Stats.get(path: path.view)
             existsAsDirectory = stats.type == .directory
         } catch {
 
@@ -54,14 +54,14 @@ extension File.System.Create.Directory {
             try createIntermediates(at: parentPath, permissions: permissions)
         }
 
-        do throws(POSIX.Kernel.Directory.Create.Error) {
-            try POSIX.Kernel.Directory.Create.create(path.view, permissions: permissions)
+        do throws(Kernel.Directory.Create.Error) {
+            try Kernel.Directory.Create.create(path.view, permissions: permissions)
         } catch {
 
             if case .exists = error {
                 let isDir: Bool
-                do throws(POSIX.Kernel.File.Stats.Error) {
-                    let stats = try POSIX.Kernel.File.Stats.get(path: path.view)
+                do throws(Kernel.File.Stats.Error) {
+                    let stats = try Kernel.File.Stats.get(path: path.view)
                     isDir = stats.type == .directory
                 } catch {
                     isDir = false

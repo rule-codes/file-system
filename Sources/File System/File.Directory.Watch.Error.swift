@@ -8,9 +8,9 @@
 
             public enum Error: Swift.Error, Sendable, Equatable {
 
-                case events(POSIX.Kernel.Event.Failure)
+                case events(Kernel.Event.Failure)
 
-                case open(File.Path, POSIX.Kernel.File.Open.Error)
+                case open(File.Path, Kernel.File.Open.Error)
 
                 case list(File.Path, File.Directory.Contents.Error)
 

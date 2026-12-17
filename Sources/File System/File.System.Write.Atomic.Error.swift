@@ -39,7 +39,7 @@ extension File.System.Write.Atomic {
             message: Swift.String
         )
 
-        case timestampPreservationFailed(POSIX.Kernel.File.Times.Error)
+        case timestampPreservationFailed(Kernel.File.Times.Error)
 
         case renameFailed(
             from: File.Path,

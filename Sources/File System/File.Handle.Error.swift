@@ -4,7 +4,7 @@ extension File.Handle {
 
     public enum Error: Swift.Error, Sendable {
 
-        case write(POSIX.Kernel.IO.Write.Error)
+        case write(Kernel.IO.Write.Error)
 
         case shortWrite(written: Int, expected: Int)
     }

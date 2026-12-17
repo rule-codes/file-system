@@ -4,7 +4,7 @@ extension File.Directory.Walk {
 
     @usableFromInline
     internal struct Identity: Hashable {
-        let device: POSIX.Kernel.Device
-        let inode: POSIX.Kernel.Inode
+        let device: Kernel.Device
+        let inode: Kernel.Inode
     }
 }

@@ -52,8 +52,8 @@ extension File.System.Link.Symbolic {
         at path: borrowing File.Path,
         pointingTo target: borrowing File.Path
     ) throws(Self.Error) {
-        do throws(POSIX.Kernel.Link.Symbolic.Error) {
-            try POSIX.Kernel.Link.Symbolic.create(target: target.view, at: path.view)
+        do throws(Kernel.Link.Symbolic.Error) {
+            try Kernel.Link.Symbolic.create(target: target.view, at: path.view)
         } catch {
             throw .symlink(error)
         }

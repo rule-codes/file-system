@@ -8,9 +8,9 @@ extension File.System {
 
 extension File.System.Copy {
 
-    public typealias Options = POSIX.Kernel.File.Copy.Options
+    public typealias Options = Kernel.File.Copy.Options
 
-    public typealias Error = POSIX.Kernel.File.Copy.Error
+    public typealias Error = Kernel.File.Copy.Error
 }
 
 extension File.System.Copy {
@@ -20,7 +20,7 @@ extension File.System.Copy {
         to destination: borrowing File.Path,
         options: Options = .init()
     ) throws(Error) {
-        try POSIX.Kernel.File.Copy.copy(
+        try Kernel.File.Copy.copy(
             from: source.view,
             to: destination.view,
             options: options
@@ -49,7 +49,7 @@ extension File.System.Copy {
     ) throws(Error) {
 
         let sourceInfo: File.System.Metadata.Info
-        do throws(POSIX.Kernel.File.Stats.Error) {
+        do throws(Kernel.File.Stats.Error) {
             sourceInfo = try File.System.Stat.info(at: source)
         } catch {
             throw .sourceNotFound
@@ -147,7 +147,7 @@ extension File.System.Copy {
     ) throws(Error) {
 
         let info: File.System.Metadata.Info
-        do throws(POSIX.Kernel.File.Stats.Error) {
+        do throws(Kernel.File.Stats.Error) {
             info = try File.System.Stat.info(at: source)
         } catch {
 
@@ -177,15 +177,15 @@ extension File.System.Copy {
         ) throws(Error) {
 
             let targetPath: File.Path
-            do throws(POSIX.Kernel.Link.Symbolic.Error) {
-                let target = try POSIX.Kernel.Link.Symbolic.target(at: source.view)
+            do throws(Kernel.Link.Symbolic.Error) {
+                let target = try Kernel.Link.Symbolic.target(at: source.view)
                 targetPath = File.Path(copying: target.view)
             } catch {
                 throw .operation("symlink read failed: \(error)")
             }
 
-            do throws(POSIX.Kernel.Link.Symbolic.Error) {
-                try POSIX.Kernel.Link.Symbolic.create(
+            do throws(Kernel.Link.Symbolic.Error) {
+                try Kernel.Link.Symbolic.create(
                     target: targetPath.view,
                     at: destination.view
                 )
@@ -220,14 +220,14 @@ extension File.System.Copy {
         #if !os(Windows)
 
             let sourceInfo: File.System.Metadata.Info
-            do throws(POSIX.Kernel.File.Stats.Error) {
+            do throws(Kernel.File.Stats.Error) {
                 sourceInfo = try File.System.Stat.info(at: source)
             } catch {
                 return
             }
 
-            do throws(POSIX.Kernel.File.Attributes.Error) {
-                try POSIX.Kernel.File.Attributes.set(sourceInfo.permissions.kernel, at: destination.view)
+            do throws(Kernel.File.Attributes.Error) {
+                try Kernel.File.Attributes.set(sourceInfo.permissions.kernel, at: destination.view)
             } catch {
 
             }
@@ -241,14 +241,14 @@ extension File.System.Copy {
         #if !os(Windows)
 
             let sourceInfo: File.System.Metadata.Info
-            do throws(POSIX.Kernel.File.Stats.Error) {
+            do throws(Kernel.File.Stats.Error) {
                 sourceInfo = try File.System.Stat.info(at: source)
             } catch {
                 return
             }
 
-            do throws(POSIX.Kernel.File.Times.Error) {
-                try POSIX.Kernel.File.Times.set(
+            do throws(Kernel.File.Times.Error) {
+                try Kernel.File.Times.set(
                     access: sourceInfo.times.access,
                     modification: sourceInfo.times.modification,
                     at: destination.view

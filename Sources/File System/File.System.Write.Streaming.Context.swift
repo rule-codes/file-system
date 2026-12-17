@@ -4,7 +4,7 @@ extension File.System.Write.Streaming {
 
     public struct Context: ~Copyable, Sendable {
 
-        public var descriptor: POSIX.Kernel.Descriptor
+        public var descriptor: Kernel.Descriptor
 
         public let destination: Destination
 
@@ -15,7 +15,7 @@ extension File.System.Write.Streaming {
         public let strategy: Atomic.Strategy?
 
         public init(
-            descriptor: consuming POSIX.Kernel.Descriptor,
+            descriptor: consuming Kernel.Descriptor,
             destination: Destination,
             durability: File.System.Write.Durability,
             isAtomic: Bool,

@@ -4,11 +4,11 @@ extension File.System.Read.Full {
 
     public enum Error: Swift.Error, Sendable {
 
-        case open(POSIX.Kernel.File.Open.Error)
+        case open(Kernel.File.Open.Error)
 
-        case stat(POSIX.Kernel.File.Stats.Error)
+        case stat(Kernel.File.Stats.Error)
 
-        case read(POSIX.Kernel.IO.Read.Error)
+        case read(Kernel.IO.Read.Error)
 
         case isDirectory(File.Path)
     }

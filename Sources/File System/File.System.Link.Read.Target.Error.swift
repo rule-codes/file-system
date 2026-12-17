@@ -4,9 +4,9 @@ public import Kernel
 extension File.System.Link.Read.Target {
     public enum Error: Swift.Error, Sendable {
 
-        case stat(POSIX.Kernel.File.Stats.Error)
+        case stat(Kernel.File.Stats.Error)
 
-        case readlink(POSIX.Kernel.Link.Symbolic.Error)
+        case readlink(Kernel.Link.Symbolic.Error)
 
         case notASymlink(File.Path)
     }

@@ -3,11 +3,11 @@ import Kernel
 extension File.Directory.Contents {
 
     public struct Iterator: IteratorProtocol {
-        internal let _stream: POSIX.Kernel.Directory.Stream
+        internal let _stream: Kernel.Directory.Stream
         internal var _finished: Bool = false
-        internal var _lastError: POSIX.Kernel.Directory.Error? = nil
+        internal var _lastError: Kernel.Directory.Error? = nil
 
-        internal init(stream: POSIX.Kernel.Directory.Stream) {
+        internal init(stream: Kernel.Directory.Stream) {
             self._stream = stream
         }
     }
@@ -17,7 +17,7 @@ extension File.Directory.Contents.Iterator {
     public mutating func next() -> File.Name? {
         guard !_finished else { return nil }
 
-        do throws(POSIX.Kernel.Directory.Error) {
+        do throws(Kernel.Directory.Error) {
             guard let entry = try _stream.next() else {
                 _finished = true
                 return nil
@@ -41,9 +41,9 @@ extension File.Directory.Contents {
     public static func iterator(
         at directory: File.Directory
     ) throws(Self.Error) -> (iterator: Iterator, handle: Iterator.Handle) {
-        let stream: POSIX.Kernel.Directory.Stream
-        do throws(POSIX.Kernel.Directory.Error) {
-            stream = try POSIX.Kernel.Directory.open(at: directory.path.view)
+        let stream: Kernel.Directory.Stream
+        do throws(Kernel.Directory.Error) {
+            stream = try Kernel.Directory.open(at: directory.path.view)
         } catch {
             throw mapKernelError(error, path: directory.path)
         }
@@ -70,7 +70,7 @@ extension File.Directory.Contents {
 extension File.Directory.Contents {
 
     private static func mapKernelReadError(
-        _ error: POSIX.Kernel.Directory.Error,
+        _ error: Kernel.Directory.Error,
         path: File.Path
     ) -> File.Directory.Contents.Error {
         switch error {

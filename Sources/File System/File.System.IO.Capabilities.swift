@@ -12,53 +12,53 @@
             public let open:
                 @Sendable (
                     borrowing File.Path,
-                    POSIX.Kernel.File.Open.Mode
-                ) async throws(File.System.IO.Error) -> POSIX.Kernel.Descriptor
+                    Kernel.File.Open.Mode
+                ) async throws(File.System.IO.Error) -> Kernel.Descriptor
 
-            public let close: @Sendable (consuming POSIX.Kernel.Descriptor) async -> Void
+            public let close: @Sendable (consuming Kernel.Descriptor) async -> Void
 
             public let read:
                 @Sendable (
-                    borrowing POSIX.Kernel.Descriptor,
+                    borrowing Kernel.Descriptor,
                     inout Span<Byte>.Output
                 ) async throws(File.System.IO.Error) -> Int
 
             public let write:
                 @Sendable (
-                    borrowing POSIX.Kernel.Descriptor,
+                    borrowing Kernel.Descriptor,
                     Span<Byte>
                 ) async throws(File.System.IO.Error) -> Int
 
             public let stat:
                 @Sendable (
                     borrowing File.Path
-                ) async throws(File.System.IO.Error) -> POSIX.Kernel.File.Stats
+                ) async throws(File.System.IO.Error) -> Kernel.File.Stats
 
             #if os(Linux)
-                public let completion: POSIX.Kernel.Completion.Actor?
+                public let completion: Kernel.Completion.Actor?
             #endif
 
             public init(
                 open:
                     @Sendable @escaping (
                         borrowing File.Path,
-                        POSIX.Kernel.File.Open.Mode
-                    ) async throws(File.System.IO.Error) -> POSIX.Kernel.Descriptor,
-                close: @Sendable @escaping (consuming POSIX.Kernel.Descriptor) async -> Void,
+                        Kernel.File.Open.Mode
+                    ) async throws(File.System.IO.Error) -> Kernel.Descriptor,
+                close: @Sendable @escaping (consuming Kernel.Descriptor) async -> Void,
                 read:
                     @Sendable @escaping (
-                        borrowing POSIX.Kernel.Descriptor,
+                        borrowing Kernel.Descriptor,
                         inout Span<Byte>.Output
                     ) async throws(File.System.IO.Error) -> Int,
                 write:
                     @Sendable @escaping (
-                        borrowing POSIX.Kernel.Descriptor,
+                        borrowing Kernel.Descriptor,
                         Span<Byte>
                     ) async throws(File.System.IO.Error) -> Int,
                 stat:
                     @Sendable @escaping (
                         borrowing File.Path
-                    ) async throws(File.System.IO.Error) -> POSIX.Kernel.File.Stats
+                    ) async throws(File.System.IO.Error) -> Kernel.File.Stats
             ) {
                 self.open = open
                 self.close = close
@@ -75,24 +75,24 @@
                     open:
                         @Sendable @escaping (
                             borrowing File.Path,
-                            POSIX.Kernel.File.Open.Mode
-                        ) async throws(File.System.IO.Error) -> POSIX.Kernel.Descriptor,
-                    close: @Sendable @escaping (consuming POSIX.Kernel.Descriptor) async -> Void,
+                            Kernel.File.Open.Mode
+                        ) async throws(File.System.IO.Error) -> Kernel.Descriptor,
+                    close: @Sendable @escaping (consuming Kernel.Descriptor) async -> Void,
                     read:
                         @Sendable @escaping (
-                            borrowing POSIX.Kernel.Descriptor,
+                            borrowing Kernel.Descriptor,
                             inout Span<Byte>.Output
                         ) async throws(File.System.IO.Error) -> Int,
                     write:
                         @Sendable @escaping (
-                            borrowing POSIX.Kernel.Descriptor,
+                            borrowing Kernel.Descriptor,
                             Span<Byte>
                         ) async throws(File.System.IO.Error) -> Int,
                     stat:
                         @Sendable @escaping (
                             borrowing File.Path
-                        ) async throws(File.System.IO.Error) -> POSIX.Kernel.File.Stats,
-                    completion: POSIX.Kernel.Completion.Actor
+                        ) async throws(File.System.IO.Error) -> Kernel.File.Stats,
+                    completion: Kernel.Completion.Actor
                 ) {
                     self.open = open
                     self.close = close

@@ -368,17 +368,17 @@ extension File.System.Write.Streaming {
 
     private static func preservePermissions(
         of destination: File.Path,
-        on descriptor: borrowing POSIX.Kernel.Descriptor,
+        on descriptor: borrowing Kernel.Descriptor,
         tempPath: File.Path
     ) throws(Error) {
-        let stats: POSIX.Kernel.File.Stats
-        do throws(POSIX.Kernel.File.Stats.Error) {
-            stats = try POSIX.Kernel.File.Stats.lget(path: destination.view)
+        let stats: Kernel.File.Stats
+        do throws(Kernel.File.Stats.Error) {
+            stats = try Kernel.File.Stats.lget(path: destination.view)
         } catch {
             return
         }
-        do throws(POSIX.Kernel.File.Attributes.Error) {
-            try POSIX.Kernel.File.Attributes.set(stats.permissions, on: descriptor)
+        do throws(Kernel.File.Attributes.Error) {
+            try Kernel.File.Attributes.set(stats.permissions, on: descriptor)
         } catch {
             let code: Error::Error.Code
             switch error {
@@ -397,8 +397,8 @@ extension File.System.Write.Streaming {
 
     public static func cleanup(_ context: borrowing Context) {
         if let tempPath = context.destination.temporary {
-            do throws(POSIX.Kernel.File.Delete.Error) {
-                try POSIX.Kernel.File.Delete.delete(tempPath.view)
+            do throws(Kernel.File.Delete.Error) {
+                try Kernel.File.Delete.delete(tempPath.view)
             } catch {
 
             }
@@ -410,18 +410,18 @@ extension File.System.Write.Streaming {
     private static func createFile(
         at path: File.Path,
         exclusive: Bool
-    ) throws(Error) -> POSIX.Kernel.Descriptor {
-        var options: POSIX.Kernel.File.Open.Options = [.create, .execClose]
+    ) throws(Error) -> Kernel.Descriptor {
+        var options: Kernel.File.Open.Options = [.create, .execClose]
         if exclusive {
             options.insert(.exclusive)
         } else {
             options.insert(.truncate)
         }
 
-        do throws(POSIX.Kernel.File.Open.Error) {
+        do throws(Kernel.File.Open.Error) {
 
-            var descriptor: POSIX.Kernel.Descriptor = .invalid
-            descriptor = try POSIX.Kernel.File.Open.open(path: path.view, mode: .write, permissions: .standard, options: options)
+            var descriptor: Kernel.Descriptor = .invalid
+            descriptor = try Kernel.File.Open.open(path: path.view, mode: .write, permissions: .standard, options: options)
             return descriptor
         } catch {
             throw .fileCreationFailed(

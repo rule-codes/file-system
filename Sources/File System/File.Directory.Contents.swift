@@ -33,17 +33,17 @@ extension File.Directory.Contents {
     ) throws(Either<File.Directory.Contents.Error, E>) {
         let path = directory.path
 
-        let stream: POSIX.Kernel.Directory.Stream
-        do throws(POSIX.Kernel.Directory.Error) {
-            stream = try POSIX.Kernel.Directory.open(at: path.view)
+        let stream: Kernel.Directory.Stream
+        do throws(Kernel.Directory.Error) {
+            stream = try Kernel.Directory.open(at: path.view)
         } catch {
             throw .left(mapKernelError(error, path: path))
         }
         defer { stream.close() }
 
         while true {
-            let kernelEntry: POSIX.Kernel.Directory.Entry?
-            do throws(POSIX.Kernel.Directory.Error) {
+            let kernelEntry: Kernel.Directory.Entry?
+            do throws(Kernel.Directory.Error) {
                 kernelEntry = try stream.next()
             } catch {
                 throw .left(mapKernelError(error, path: path))
@@ -82,7 +82,7 @@ extension File.Directory.Contents {
 extension File.Directory.Contents {
 
     internal static func mapKernelError(
-        _ error: POSIX.Kernel.Directory.Error,
+        _ error: Kernel.Directory.Error,
         path: File.Path
     ) -> File.Directory.Contents.Error {
         switch error {
@@ -115,7 +115,7 @@ extension File.Directory.Contents {
 extension File.Directory.Contents {
 
     private static func mapEntryType(
-        _ kernelType: POSIX.Kernel.File.Stats.Kind?,
+        _ kernelType: Kernel.File.Stats.Kind?,
         name: File.Name,
         parent: File.Path
     ) -> File.Directory.Entry.Kind {
@@ -149,8 +149,8 @@ extension File.Directory.Contents {
     ) -> File.Directory.Entry.Kind {
         let entryPath = parent / name.entryComponent
 
-        do throws(POSIX.Kernel.File.Stats.Error) {
-            let stats = try POSIX.Kernel.File.Stats.lget(path: entryPath.view)
+        do throws(Kernel.File.Stats.Error) {
+            let stats = try Kernel.File.Stats.lget(path: entryPath.view)
             switch stats.type {
             case .regular:
                 return .file

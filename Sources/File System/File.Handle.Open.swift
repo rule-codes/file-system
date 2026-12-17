@@ -6,10 +6,10 @@ extension File.Handle {
 
         public let path: File.Path
 
-        public let options: POSIX.Kernel.File.Open.Options
+        public let options: Kernel.File.Open.Options
 
         @usableFromInline
-        internal init(path: File.Path, options: POSIX.Kernel.File.Open.Options) {
+        internal init(path: File.Path, options: Kernel.File.Open.Options) {
             self.path = path
             self.options = options
         }
@@ -23,11 +23,11 @@ extension File.Handle.Open {
 
     @usableFromInline
     internal func scoped<Result, E: Swift.Error>(
-        mode: POSIX.Kernel.File.Open.Mode,
+        mode: Kernel.File.Open.Mode,
         _ body: (inout File.Handle) throws(E) -> Result
     ) throws(Error<E>) -> Result {
         var handle: File.Handle
-        do throws(POSIX.Kernel.File.Open.Error) {
+        do throws(Kernel.File.Open.Error) {
             handle = try File.Handle.open(path, mode: mode, options: options)
         } catch {
             throw .open(error)
@@ -37,14 +37,14 @@ extension File.Handle.Open {
         do throws(E) {
             result = try body(&handle)
         } catch {
-            do throws(POSIX.Kernel.Close.Error) {
+            do throws(Kernel.Close.Error) {
                 try handle.close()
             } catch {
             }
             throw .operation(error)
         }
 
-        do throws(POSIX.Kernel.Close.Error) {
+        do throws(Kernel.Close.Error) {
             try handle.close()
         } catch {
             throw .close(error)
@@ -54,11 +54,11 @@ extension File.Handle.Open {
 
     @usableFromInline
     internal func scoped<Result, E: Swift.Error>(
-        mode: POSIX.Kernel.File.Open.Mode,
+        mode: Kernel.File.Open.Mode,
         _ body: (inout File.Handle) async throws(E) -> Result
     ) async throws(Error<E>) -> Result {
         var handle: File.Handle
-        do throws(POSIX.Kernel.File.Open.Error) {
+        do throws(Kernel.File.Open.Error) {
             handle = try File.Handle.open(path, mode: mode, options: options)
         } catch {
             throw .open(error)
@@ -68,14 +68,14 @@ extension File.Handle.Open {
         do throws(E) {
             result = try await body(&handle)
         } catch {
-            do throws(POSIX.Kernel.Close.Error) {
+            do throws(Kernel.Close.Error) {
                 try handle.close()
             } catch {
             }
             throw .operation(error)
         }
 
-        do throws(POSIX.Kernel.Close.Error) {
+        do throws(Kernel.Close.Error) {
             try handle.close()
         } catch {
             throw .close(error)
@@ -107,14 +107,14 @@ extension File.Handle.Open {
     public func read<Result, E: Swift.Error>(
         _ body: (inout File.Handle) throws(E) -> Result
     ) throws(Error<E>) -> Result {
-        try scoped(mode: POSIX.Kernel.File.Open.Mode.read, body)
+        try scoped(mode: Kernel.File.Open.Mode.read, body)
     }
 
     @inlinable
     public func read<Result, E: Swift.Error>(
         _ body: (inout File.Handle) async throws(E) -> Result
     ) async throws(Error<E>) -> Result {
-        try await scoped(mode: POSIX.Kernel.File.Open.Mode.read, body)
+        try await scoped(mode: Kernel.File.Open.Mode.read, body)
     }
 }
 
@@ -124,14 +124,14 @@ extension File.Handle.Open {
     public func write<Result, E: Swift.Error>(
         _ body: (inout File.Handle) throws(E) -> Result
     ) throws(Error<E>) -> Result {
-        try scoped(mode: POSIX.Kernel.File.Open.Mode.write, body)
+        try scoped(mode: Kernel.File.Open.Mode.write, body)
     }
 
     @inlinable
     public func write<Result, E: Swift.Error>(
         _ body: (inout File.Handle) async throws(E) -> Result
     ) async throws(Error<E>) -> Result {
-        try await scoped(mode: POSIX.Kernel.File.Open.Mode.write, body)
+        try await scoped(mode: Kernel.File.Open.Mode.write, body)
     }
 }
 
@@ -180,7 +180,7 @@ extension File.Handle {
     @inlinable
     public static func open(
         _ path: borrowing File.Path,
-        options: POSIX.Kernel.File.Open.Options = []
+        options: Kernel.File.Open.Options = []
     ) -> Open {
         Open(path: copy path, options: options)
     }

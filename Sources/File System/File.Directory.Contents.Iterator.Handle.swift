@@ -7,9 +7,9 @@ extension File.Directory.Contents.Iterator {
     // it only closes it, from `close(_:)` or from `deinit`, and the iterator that reads it is not `Sendable`,
     // so the stream is read and closed by the one owner of the iterator and its handle.
     public final class Handle: @unchecked Sendable {
-        internal let stream: POSIX.Kernel.Directory.Stream
+        internal let stream: Kernel.Directory.Stream
 
-        internal init(stream: POSIX.Kernel.Directory.Stream) {
+        internal init(stream: Kernel.Directory.Stream) {
             self.stream = stream
         }
 
