@@ -1,4 +1,5 @@
 public import Kernel
+import Kernel_File
 
 extension File.Handle.Open {
     public enum Error<ClosureError: Swift.Error>: Swift.Error, Sendable {

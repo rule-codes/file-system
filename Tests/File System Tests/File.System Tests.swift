@@ -1,5 +1,6 @@
 import File_System_Test_Support
 import Kernel
+import Kernel_File
 import Tagged
 import Testing
 

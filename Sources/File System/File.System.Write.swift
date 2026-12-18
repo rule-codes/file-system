@@ -1,4 +1,5 @@
 import Kernel
+import Kernel_File
 
 extension File.System {
     public enum Write {}

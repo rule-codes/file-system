@@ -1,4 +1,5 @@
 public import Kernel
+public import Kernel_File
 
 extension File.Directory {
 

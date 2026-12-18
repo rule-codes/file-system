@@ -1,4 +1,5 @@
 @_spi(Syscall) public import Kernel
+import Kernel_File
 
 extension File {
 

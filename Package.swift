@@ -74,7 +74,10 @@ let package = Package(
                 .product(name: "Environment", package: "environment"),
                 .product(name: "File", package: "file"),
                 .product(name: "Kernel", package: "kernel"),
-                .product(name: "Kernel Core", package: "kernel"),
+                .product(name: "Kernel Completion", package: "kernel"),
+                .product(name: "Kernel Event", package: "kernel"),
+                .product(name: "Kernel File", package: "kernel"),
+                .product(name: "Kernel Thread", package: "kernel"),
                 .product(name: "Path", package: "path"),
                 .product(name: "ISO 9899 String", package: "iso-9899"),
                 .product(name: "String ASCII", package: "string"),
@@ -101,6 +104,7 @@ let package = Package(
             dependencies: [
                 .target(name: "File System"),
                 .product(name: "Kernel", package: "kernel"),
+                .product(name: "Kernel File", package: "kernel"),
                 .product(name: "Interface", package: "interface"),
             ]
         ),
@@ -108,6 +112,7 @@ let package = Package(
             name: "File System Test Support",
             dependencies: [
                 .target(name: "File System"),
+                .product(name: "Kernel", package: "kernel"),
                 .product(name: "Kernel Test Support", package: "kernel"),
             ],
             path: "Tests/Support"
@@ -144,6 +149,8 @@ let package = Package(
                 .product(name: "Either", package: "either"),
                 .product(name: "Glob", package: "glob"),
                 .product(name: "Kernel", package: "kernel"),
+                .product(name: "Kernel Completion", package: "kernel"),
+                .product(name: "Kernel File", package: "kernel"),
                 .product(name: "ISO 9945 Kernel Time", package: "iso-9945", condition: .when(platforms: [.linux])),
                 .product(name: "Time", package: "time", condition: .when(platforms: [.linux])),
                 .product(

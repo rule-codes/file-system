@@ -1,5 +1,6 @@
 import ISO_9899_String
 public import Kernel
+public import Kernel_File
 
 extension File.System {
 

@@ -1,5 +1,7 @@
 #if IO
     public import Kernel
+    import Kernel_File
+    import Kernel_Completion
     public import Span
     #if os(Linux)
         public import Thread_Completion

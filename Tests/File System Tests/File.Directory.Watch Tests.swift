@@ -5,6 +5,7 @@
 
         import Either
         import Kernel
+        import Kernel_File
         @testable import File_System
         import File_System_Test_Support
 

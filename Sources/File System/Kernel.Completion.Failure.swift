@@ -3,6 +3,7 @@
 
         public import Thread_Completion
         import Kernel
+        import Kernel_Completion
 
         extension Kernel.Completion.Failure {
 

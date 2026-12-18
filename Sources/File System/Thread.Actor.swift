@@ -1,5 +1,6 @@
 #if IO
     public import Kernel
+    import Kernel_File
     public import Span
     public import Thread
 

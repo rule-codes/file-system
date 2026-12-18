@@ -3,6 +3,8 @@
 
         public import Thread_Event
         internal import Kernel
+        import Kernel_File
+        import Kernel_Event
 
         extension File.Directory.Watch {
 

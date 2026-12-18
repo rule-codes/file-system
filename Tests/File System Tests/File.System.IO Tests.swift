@@ -4,6 +4,7 @@
     import File_System_Test_Support
     import IO
     @_spi(Syscall) import Kernel
+    import Kernel_File
     import Kernel_Test_Support
     import Memory
     import Span

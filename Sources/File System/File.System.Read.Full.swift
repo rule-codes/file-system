@@ -1,6 +1,7 @@
 import Binary
 import Either
 public import Kernel
+import Kernel_File
 
 extension File.System.Read {
 

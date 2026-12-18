@@ -4,6 +4,8 @@
         import File_System
         import IO
         @_spi(Syscall) import Kernel
+        import Kernel_File
+        import Kernel_Completion
         import Linux_Kernel
         import Memory
         import Span
