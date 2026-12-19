@@ -42,9 +42,6 @@
                 isolated deinit {
                     for entry in watched.values {
                         entry.task.cancel()
-                        // swift-linter:disable:next isolation assumption
-                        // REASON: an isolated deinit runs on this actor's executor, which is the executor of events (unownedExecutor).
-                        events.assumeIsolated { $0.deregister(entry.id) }
                     }
                 }
             }
@@ -52,7 +49,7 @@
 
         extension File.Directory.Watch.State {
             private struct Watched {
-                let id: Kernel.Event.ID
+                let registration: Kernel.Event.Registration
                 let task: Task<Void, Never>
             }
 
@@ -114,8 +111,8 @@
                 }
             }
 
-            private func receive(_ id: Kernel.Event.ID, _ path: File.Path) async {
-                guard watched[path]?.id == id, !finished else { return }
+            private func receive(_ registration: Kernel.Event.Registration, _ path: File.Path) async {
+                guard watched[path]?.registration === registration, !finished else { return }
                 do throws(File.Directory.Watch.Error) {
                     try await rescan(path)
                 } catch {
@@ -180,29 +177,29 @@
                     throw .open(path, error)
                 }
 
-                let id: Kernel.Event.ID
+                let registration: Kernel.Event.Registration
                 do throws(Kernel.Event.Failure) {
-                    id = try await events.register(descriptor, interest: Self.interest)
+                    registration = try await events.register(descriptor, for: Self.interest)
                 } catch {
                     throw .events(error)
                 }
                 guard !finished, watched[path] == nil, watched.count < limit else {
-                    await events.deregister(id)
+                    await Kernel.Event.Registration.close(registration)
                     if finished || watched[path] != nil { return false }
                     throw .limit(limit)
                 }
-                let task = Task { [weak self, events] in
+                let task = Task { [weak self] in
                     while true {
                         do throws(Kernel.Event.Failure) {
-                            try await events.wait(for: id, interest: Self.interest)
+                            try await registration.wait(for: Self.interest)
                         } catch {
                             return
                         }
                         guard let state = self else { return }
-                        await state.receive(id, path)
+                        await state.receive(registration, path)
                     }
                 }
-                watched[path] = Watched(id: id, task: task)
+                watched[path] = Watched(registration: registration, task: task)
                 queue(path)
                 return true
             }
@@ -221,7 +218,6 @@
                 for (candidate, entry) in watched where candidate.hasPrefix(path) {
                     watched[candidate] = nil
                     entry.task.cancel()
-                    await events.deregister(entry.id)
                 }
                 pending.removeAll { $0.hasPrefix(path) }
             }
@@ -233,7 +229,6 @@
                 pending.removeAll()
                 for entry in entries {
                     entry.task.cancel()
-                    await events.deregister(entry.id)
                 }
             }
         }
