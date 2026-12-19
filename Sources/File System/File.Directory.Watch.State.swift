@@ -215,20 +215,27 @@
 
         extension File.Directory.Watch.State {
             private func drop(_ path: File.Path) async {
-                for (candidate, entry) in watched where candidate.hasPrefix(path) {
-                    watched[candidate] = nil
-                    entry.task.cancel()
-                }
+                let paths = watched.keys.filter { $0.hasPrefix(path) }
                 pending.removeAll { $0.hasPrefix(path) }
+                await close(paths.compactMap { watched.removeValue(forKey: $0) })
             }
 
             private func finish() async {
                 finished = true
-                let entries = watched.values
-                watched.removeAll()
+                var removed: [File.Path: Watched] = [:]
+                swap(&removed, &watched)
                 pending.removeAll()
-                for entry in entries {
-                    entry.task.cancel()
+                await close(Array((consume removed).values))
+            }
+
+            private func close(_ removed: consuming [Watched]) async {
+                let tasks = removed.map(\.task)
+                var registrations = removed.map(\.registration)
+                _ = consume removed
+                for task in tasks { task.cancel() }
+                for task in tasks { await task.value }
+                while !registrations.isEmpty {
+                    await Kernel.Event.Registration.close(registrations.removeLast())
                 }
             }
         }
