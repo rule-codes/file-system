@@ -2,6 +2,7 @@
     import File_System
     import File_System_Interface
     import Kernel
+    import Kernel_File
     import File_System_Test_Support
     import Testing
 
