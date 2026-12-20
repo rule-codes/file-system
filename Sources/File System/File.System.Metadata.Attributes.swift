@@ -1,5 +1,5 @@
 public import Kernel
-import Kernel_File
+public import Kernel_File
 
 extension File.System.Metadata {
 
