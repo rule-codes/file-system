@@ -92,7 +92,6 @@ let package = Package(
                 // The code stays behind #if Threads and #if IO.
                 .product(name: "Thread", package: "thread"),
                 .product(name: "Glob", package: "glob", condition: .when(traits: ["Glob"])),
-                .product(name: "Kernel Glob", package: "kernel", condition: .when(traits: ["Glob"])),
                 .product(name: "Thread Event", package: "thread", condition: .when(traits: ["Watch"])),
                 .product(name: "Thread Completion", package: "thread", condition: .when(traits: ["IO"])),
                 .product(name: "Span", package: "span", condition: .when(traits: ["IO"])),
@@ -103,9 +102,9 @@ let package = Package(
             name: "File System Interface",
             dependencies: [
                 .target(name: "File System"),
-                .product(name: "Kernel", package: "kernel"),
-                .product(name: "Kernel File", package: "kernel"),
-                .product(name: "Interface", package: "interface"),
+                .product(name: "Kernel", package: "kernel", condition: .when(traits: ["Interface"])),
+                .product(name: "Kernel File", package: "kernel", condition: .when(traits: ["Interface"])),
+                .product(name: "Interface", package: "interface", condition: .when(traits: ["Interface"])),
             ]
         ),
         .target(

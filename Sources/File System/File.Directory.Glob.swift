@@ -1,6 +1,6 @@
 #if Glob
     public import Glob
-    public import Kernel_Glob
+    public import Kernel_File
 
     extension File.Directory {
 
