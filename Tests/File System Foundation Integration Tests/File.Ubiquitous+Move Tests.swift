@@ -23,8 +23,6 @@
 
         @Test(.timeLimit(.minutes(1))) func `a coordinated move to a taken name takes the first free numbered name and replaces nothing`() throws {
             let folder = try Self.folder()
-            // swift-linter:disable:next try optional
-            // REASON: FileManager.removeItem throws untyped; a temporary folder left behind is no failure.
             defer { try? FileManager.default.removeItem(at: folder) }
             try Data("kept".utf8).write(to: folder.appending(path: "Report.pdf"))
             try Data("moved".utf8).write(to: folder.appending(path: "scan.pdf"))
@@ -42,8 +40,6 @@
 
         @Test(.timeLimit(.minutes(1))) func `a file outside iCloud has no conflict, and settling it writes nothing`() throws {
             let folder = try Self.folder()
-            // swift-linter:disable:next try optional
-            // REASON: FileManager.removeItem throws untyped; a temporary folder left behind is no failure.
             defer { try? FileManager.default.removeItem(at: folder) }
             try Data("text".utf8).write(to: folder.appending(path: "Report.pdf"))
             let file = try File.Path(folder.appending(path: "Report.pdf"))

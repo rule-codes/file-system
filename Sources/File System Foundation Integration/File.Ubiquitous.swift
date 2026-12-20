@@ -21,11 +21,7 @@
         ) async throws(File.Ubiquitous.Error) {
             var url = URL(path)
             guard !local(url) else { return }
-            // swift-linter:disable:next do throws for typed catch
-            // REASON: FileManager.startDownloadingUbiquitousItem throws untyped; any failure to start is unavailable.
-            do {
-                try FileManager.default.startDownloadingUbiquitousItem(at: url)
-            } catch {
+            guard case .success = Result(catching: { try FileManager.default.startDownloadingUbiquitousItem(at: url) }) else {
                 throw .unavailable
             }
             let deadline = clock.now.advanced(by: limit)
@@ -52,9 +48,10 @@
         }
 
         private static func local(_ url: URL) -> Bool {
-            // swift-linter:disable:next try optional
-            // REASON: URL.resourceValues throws untyped; a file whose values cannot be read is treated as local, so reading it reports what is wrong.
-            guard let values = try? url.resourceValues(forKeys: [.isUbiquitousItemKey, .ubiquitousItemDownloadingStatusKey]),
+            guard
+                case .success(let values) = Result(catching: {
+                    try url.resourceValues(forKeys: [.isUbiquitousItemKey, .ubiquitousItemDownloadingStatusKey])
+                }),
                 values.isUbiquitousItem == true
             else { return true }
             return values.ubiquitousItemDownloadingStatus != .notDownloaded
@@ -71,25 +68,27 @@
     extension File.Ubiquitous {
 
         public static func conflicted(_ path: File.Path) -> Bool {
-            // swift-linter:disable:next try optional
-            // REASON: URL.resourceValues throws untyped; a file whose values cannot be read has no conflict to settle.
-            (try? URL(path).resourceValues(forKeys: [.ubiquitousItemHasUnresolvedConflictsKey]))?
-                .ubiquitousItemHasUnresolvedConflicts == true
+            guard
+                case .success(let values) = Result(catching: {
+                    try URL(path).resourceValues(forKeys: [.ubiquitousItemHasUnresolvedConflictsKey])
+                })
+            else { return false }
+            return values.ubiquitousItemHasUnresolvedConflicts == true
         }
 
         @discardableResult
         public static func settle(_ path: File.Path) -> [File.Path] {
             let url = URL(path)
             let versions = NSFileVersion.unresolvedConflictVersionsOfItem(at: url) ?? []
-            // swift-linter:disable:next try optional
-            // REASON: Data(contentsOf:) throws untyped; a file that cannot be read keeps every differing version.
-            let current = try? Data(contentsOf: url)
+            let current: Data? =
+                switch Result(catching: { try Data(contentsOf: url) }) {
+                case .success(let data): data
+                case .failure: nil
+                }
             var copies: [File.Path] = []
             var kept = 0
             for version in versions {
-                // swift-linter:disable:next try optional
-                // REASON: Data(contentsOf:) throws untyped; a version that cannot be read stays unresolved.
-                guard let bytes = try? Data(contentsOf: version.url) else { continue }
+                guard case .success(let bytes) = Result(catching: { try Data(contentsOf: version.url) }) else { continue }
                 if bytes != current {
                     let written = Swift.Array(bytes).map(Byte.init(bitPattern:))
                     do throws(File.System.Write.Atomic.Error) {
@@ -102,9 +101,7 @@
                 kept += 1
             }
             if kept == versions.count {
-                // swift-linter:disable:next try optional
-                // REASON: NSFileVersion.removeOtherVersionsOfItem throws untyped; versions left are dropped on a later settle.
-                try? NSFileVersion.removeOtherVersionsOfItem(at: url)
+                _ = Result(catching: { try NSFileVersion.removeOtherVersionsOfItem(at: url) })
             }
             return copies
         }

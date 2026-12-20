@@ -18,8 +18,6 @@
             let file = try File.Path(url)
 
             let trashed = try File.System.Trash.move(file)
-            // swift-linter:disable:next try optional
-            // REASON: FileManager.removeItem throws untyped; a test file left in the trash is no failure.
             defer { try? FileManager.default.removeItem(at: URL(trashed)) }
 
             #expect(!FileManager.default.fileExists(atPath: url.path(percentEncoded: false)))

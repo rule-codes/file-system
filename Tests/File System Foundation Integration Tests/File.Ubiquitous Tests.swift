@@ -15,8 +15,6 @@
         @Test(.timeLimit(.minutes(1))) func `a plain file outside iCloud is local, and downloading it returns at once`() async throws {
             let url = FileManager.default.temporaryDirectory.appending(path: "file-ubiquitous-\(UUID().uuidString).txt")
             try Data("text".utf8).write(to: url)
-            // swift-linter:disable:next try optional
-            // REASON: FileManager.removeItem throws untyped; a temporary file left behind is no failure.
             defer { try? FileManager.default.removeItem(at: url) }
             let file = try File.Path(url)
 

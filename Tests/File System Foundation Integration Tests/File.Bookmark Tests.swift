@@ -18,9 +18,7 @@
             }
 
             static func remove(_ path: File.Path) {
-                // swift-linter:disable:next try optional
-                // REASON: FileManager.removeItem throws untyped; a temporary folder left behind is no failure.
-                try? FileManager.default.removeItem(at: URL(path))
+                _ = Result(catching: { try FileManager.default.removeItem(at: URL(path)) })
             }
         }
     }

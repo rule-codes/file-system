@@ -11,8 +11,7 @@
             internal actor State {
                 nonisolated private let events: Kernel.Event.Actor
 
-                // swift-linter:disable:next lock without reason
-                // REASON: resume() runs in a task cancellation handler, which is synchronous and off the actor; it must take the waiting continuation without an await.
+                // SAFETY: resume() runs in a task cancellation handler, which is synchronous and off the actor; it must take the waiting continuation without an await.
                 nonisolated private let waiter = Mutex<CheckedContinuation<Void, Never>?>(nil)
 
                 private let root: File.Path

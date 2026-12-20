@@ -15,8 +15,7 @@
 
     extension File.Ubiquitous {
 
-        // swift-linter:disable:next unchecked sendable without reason
-        // REASON: query, observations and last change only on `queue`, a serial OperationQueue.
+        // SAFETY: query, observations and last change only on `queue`, a serial OperationQueue.
         final class Observer: @unchecked Sendable {
             let queue: OperationQueue
             let identifier: Swift.String?

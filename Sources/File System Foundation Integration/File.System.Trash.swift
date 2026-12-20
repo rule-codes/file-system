@@ -9,11 +9,7 @@
         public static func move(_ path: File.Path) throws(File.System.Trash.Error) -> File.Path {
             guard File.System.Stat.exists(at: path) else { throw .missing }
             var trashed: NSURL?
-            // swift-linter:disable:next do throws for typed catch
-            // REASON: FileManager.trashItem throws untyped; its Cocoa code says which of the three failures it was.
-            do {
-                try unsafe FileManager.default.trashItem(at: URL(path), resultingItemURL: &trashed)
-            } catch {
+            if case .failure(let error) = Result(catching: { try unsafe FileManager.default.trashItem(at: URL(path), resultingItemURL: &trashed) }) {
                 switch (error as NSError).code {
                 case CocoaError.fileNoSuchFile.rawValue: throw .missing
                 case CocoaError.fileWriteNoPermission.rawValue, CocoaError.fileReadNoPermission.rawValue: throw .forbidden

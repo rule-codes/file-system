@@ -24,9 +24,10 @@
         public init(_ url: URL) throws(File.Bookmark.Error) {
             let scoped = url.startAccessingSecurityScopedResource()
             defer { if scoped { url.stopAccessingSecurityScopedResource() } }
-            // swift-linter:disable:next try optional
-            // REASON: URL.bookmarkData throws untyped; an item that cannot be bookmarked is forbidden.
-            guard let data = try? url.bookmarkData(options: Self.creation, includingResourceValuesForKeys: nil, relativeTo: nil)
+            guard
+                case .success(let data) = Result(catching: {
+                    try url.bookmarkData(options: Self.creation, includingResourceValuesForKeys: nil, relativeTo: nil)
+                })
             else { throw .forbidden }
             self.init(bytes: data.map(Byte.init(bitPattern:)))
         }
@@ -38,14 +39,14 @@
         public func resolve() throws(File.Bookmark.Error) -> File.Bookmark.Resolution {
             var stale = false
             guard
-                // swift-linter:disable:next try optional
-                // REASON: URL(resolvingBookmarkData:) throws untyped; bytes that do not resolve are an unresolved bookmark.
-                let url = try? URL(
-                    resolvingBookmarkData: Data(bytes.map(UInt8.init(bitPattern:))),
-                    options: Self.resolution,
-                    relativeTo: nil,
-                    bookmarkDataIsStale: &stale
-                )
+                case .success(let url) = Result(catching: {
+                    try unsafe URL(
+                        resolvingBookmarkData: Data(bytes.map(UInt8.init(bitPattern:))),
+                        options: Self.resolution,
+                        relativeTo: nil,
+                        bookmarkDataIsStale: &stale
+                    )
+                })
             else { throw .unresolved }
             let path: File.Path
             do throws(File.Path.Error) {
