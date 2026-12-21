@@ -102,7 +102,7 @@ extension `File.Directory.Walk.Undecodable.Policy Tests`.Test.Unit {
         }
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `Policy is Sendable`() async {
         let policy: File.Directory.Walk.Undecodable.Policy = .emit
 
@@ -119,7 +119,7 @@ extension `File.Directory.Walk.Undecodable.Policy Tests`.Test.Unit {
         }
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `Policy can be passed across actor boundaries`() async {
         let policies: [File.Directory.Walk.Undecodable.Policy] = [.skip, .emit, .stopAndThrow]
 

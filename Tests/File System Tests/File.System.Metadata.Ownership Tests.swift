@@ -145,7 +145,7 @@ extension `File.System.Metadata.Ownership Tests`.Test.Unit {
         #expect(ownership1 != ownership3)
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `Ownership is sendable`() async {
         let ownership = File.System.Metadata.Ownership(uid: 501, gid: 20)
 

@@ -206,7 +206,7 @@ extension `File.Name Tests` {
             #expect(name.debugDescription.contains("8081"))
         }
 
-        @Test
+        @Test(.timeLimit(.minutes(1)))
         func `File.Name is Sendable`() async {
             let name = File.Name(units: Array("sendable.txt".utf8))
 

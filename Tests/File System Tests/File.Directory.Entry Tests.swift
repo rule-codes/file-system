@@ -163,7 +163,7 @@ extension `File.Directory.Entry Tests` {
             #expect(entry.name.isHiddenByDotPrefix)
         }
 
-        @Test
+        @Test(.timeLimit(.minutes(1)))
         func `Entry is Sendable`() async {
             let parent: File.Path = "/tmp"
             let name = File.Name(units: Array("file.txt".utf8))

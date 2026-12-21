@@ -353,7 +353,7 @@ extension `Path.Error Tests` {
             #expect(Path.Error.containsControlCharacters != Path.Error.containsInteriorNUL)
         }
 
-        @Test
+        @Test(.timeLimit(.minutes(1)))
         func `Error is Sendable`() async {
             let error = Path.Error.empty
 

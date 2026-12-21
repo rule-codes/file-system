@@ -189,7 +189,7 @@ extension `File.System.Metadata.Info Tests`.Test.Unit {
         #expect(file1.inode != file2.inode)
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `Info is sendable`() async throws {
         let now = try Time.Instant(secondsSinceUnixEpoch: 1_702_900_000, nanosecondFraction: 0)
         let ownership = File.System.Metadata.Ownership(uid: 501, gid: 20)
@@ -211,7 +211,7 @@ extension `File.System.Metadata.Info Tests`.Test.Unit {
         }.value
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `FileType is sendable`() async {
         let type: File.System.Metadata.Kind = .directory
 

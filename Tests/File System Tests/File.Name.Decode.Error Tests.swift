@@ -62,7 +62,7 @@ extension `File.Name.Decode.Error Tests` {
             #expect(error1 != error2)
         }
 
-        @Test
+        @Test(.timeLimit(.minutes(1)))
         func `Decode.Error is Sendable`() async {
             let name = File.Name(units: [0x80])
             let error = File.Name.Decode.Error(name: name)

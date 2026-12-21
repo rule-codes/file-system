@@ -173,7 +173,7 @@ extension `File.Directory.Walk.Undecodable.Context Tests` {
             #expect(context.depth == 100)
         }
 
-        @Test
+        @Test(.timeLimit(.minutes(1)))
         func `Context is Sendable`() async {
             let parent: File.Path = "/tmp"
             let name = File.Name(units: [0x80])

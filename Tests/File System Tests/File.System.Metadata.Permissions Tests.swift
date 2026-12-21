@@ -250,7 +250,7 @@ extension `File.System.Metadata.Permissions Tests`.Test.Unit {
         #expect(buffer.count == 2)
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `Permissions is Sendable`() async {
         let perms: File.System.Metadata.Permissions = [.owner.read, .owner.write]
 
@@ -261,7 +261,7 @@ extension `File.System.Metadata.Permissions Tests`.Test.Unit {
         #expect(result == perms)
     }
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `Error is Sendable`() async {
         let error = File.System.Metadata.Permissions.Error.chmod(.path(.notFound))
 

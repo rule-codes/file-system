@@ -343,7 +343,7 @@ extension `File.Directory.Walk Tests` {
             #expect(error1 == error2)
         }
 
-        @Test
+        @Test(.timeLimit(.minutes(1)))
         func `Error is Sendable`() async {
             let path: File.Path = "/test"
             let error = File.Directory.Walk.Error.pathNotFound(path)

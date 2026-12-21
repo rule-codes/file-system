@@ -34,7 +34,7 @@
     }
 
     extension File.Ubiquitous.Status.Test.Integration {
-        @Test func `the status comes at once, and a container is available only to a signed-in account`() async throws {
+        @Test(.timeLimit(.minutes(1))) func `the status comes at once, and a container is available only to a signed-in account`() async throws {
             var statuses = File.Ubiquitous.status().makeAsyncIterator()
             let status = try #require(await statuses.next())
             #expect(!status.isAvailable || status.isSignedIn)

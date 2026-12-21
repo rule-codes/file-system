@@ -111,7 +111,6 @@ let package = Package(
             name: "File System Test Support",
             dependencies: [
                 .target(name: "File System"),
-                .product(name: "Kernel", package: "kernel"),
                 .product(name: "Kernel Test Support", package: "kernel"),
             ],
             path: "Tests/Support"
