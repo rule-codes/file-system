@@ -46,7 +46,7 @@ extension File.System.Write.Atomic {
         } catch {
             throw .parentVerificationFailed(
                 path: parent,
-                code: ._notFound,
+                code: .notFound,
                 message: "\(error)"
             )
         }

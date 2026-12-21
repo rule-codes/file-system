@@ -89,7 +89,7 @@ extension File.System.Move {
         if case .unlink(let unlink) = error { return unlink }
         if error.isNotFound { return .notFound }
         if error.isPermissionDenied { return .permission }
-        return .platform(Error::Error(code: ._io))
+        return .platform(Error::Error(code: .io))
     }
 
 }

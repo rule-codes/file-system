@@ -6,31 +6,31 @@ extension File.System.Write.Atomic.Error {
     init(_ error: File.System.Write.Error) {
         switch error {
         case .sync(let msg):
-            self = .syncFailed(code: ._io, message: msg)
+            self = .syncFailed(code: .io, message: msg)
 
         case .close(let msg):
-            self = .closeFailed(code: ._io, message: msg)
+            self = .closeFailed(code: .io, message: msg)
 
         case .rename(let from, let to, let msg):
-            self = .renameFailed(from: from, to: to, code: ._io, message: msg)
+            self = .renameFailed(from: from, to: to, code: .io, message: msg)
 
         case .exists(let path):
             self = .destinationExists(path: path)
 
         case .directory(let path, let msg):
-            self = .directorySyncFailed(path: path, code: ._io, message: msg)
+            self = .directorySyncFailed(path: path, code: .io, message: msg)
 
         case .write(let written, let expected, let msg):
             self = .writeFailed(
                 bytesWritten: written,
                 bytesExpected: expected,
-                code: ._io,
+                code: .io,
                 message: msg
             )
 
         case .random(let msg):
             self = .randomGenerationFailed(
-                code: ._io,
+                code: .io,
                 operation: "getrandom",
                 message: msg
             )
@@ -69,7 +69,7 @@ extension File.System.Write.Atomic {
         if !File.System.Write.fileExists(parent) {
             throw .parentVerificationFailed(
                 path: parent,
-                code: ._notFound,
+                code: .notFound,
                 message: "Parent directory does not exist"
             )
         }
@@ -155,7 +155,7 @@ extension File.System.Write.Atomic {
                 if case .directory(let path, let msg) = error {
                     throw .directorySyncFailedAfterCommit(
                         path: path,
-                        code: ._io,
+                        code: .io,
                         message: msg
                     )
                 }
@@ -195,7 +195,7 @@ extension File.System.Write.Atomic {
         guard let baseName = File.System.Write.fileName(of: dest) else {
             throw .tempFileCreationFailed(
                 directory: parent,
-                code: ._invalid,
+                code: .invalid,
                 message: "destination has no filename component"
             )
         }
@@ -222,7 +222,7 @@ extension File.System.Write.Atomic {
                 }
                 throw .tempFileCreationFailed(
                     directory: parent,
-                    code: ._io,
+                    code: .io,
                     message: "\(error)"
                 )
             }
@@ -231,7 +231,7 @@ extension File.System.Write.Atomic {
         throw .tempFileCreationFailed(
             directory: parent,
 
-            code: ._exists,
+            code: .exists,
             message: "Failed after \(maxTempFileAttempts) attempts"
         )
     }
@@ -253,9 +253,9 @@ extension File.System.Write.Atomic {
                 let code: Error::Error.Code
                 switch error {
                 case .platform(let e): code = e.code
-                case .permission: code = ._accessDenied
-                case .path: code = ._notFound
-                case .io: code = ._io
+                case .permission: code = .accessDenied
+                case .path: code = .notFound
+                case .io: code = .io
                 }
                 throw .metadataPreservationFailed(
                     operation: "fchmod",
@@ -277,9 +277,9 @@ extension File.System.Write.Atomic {
                     let code: Error::Error.Code
                     switch error {
                     case .platform(let e): code = e.code
-                    case .permission: code = ._accessDenied
-                    case .path: code = ._notFound
-                    case .io: code = ._io
+                    case .permission: code = .accessDenied
+                    case .path: code = .notFound
+                    case .io: code = .io
                     }
                     throw .metadataPreservationFailed(
                         operation: "fchown",
@@ -316,9 +316,7 @@ extension File.System.Write.Atomic {
         do throws(File.System.Metadata.Attributes.Error) {
             names = try File.System.Metadata.Attributes.list(at: source)
         } catch {
-            #if !os(Windows)
-                if error.code == ._notSupported { return }
-            #endif
+            if error.code == .notSupported { return }
             throw .metadataPreservationFailed(
                 operation: "listxattr",
                 code: error.code,

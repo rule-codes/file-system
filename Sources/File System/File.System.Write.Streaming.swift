@@ -135,7 +135,7 @@ extension File.System.Write.Streaming {
         } catch {
             throw .parentVerificationFailed(
                 path: parent,
-                code: ._notFound,
+                code: .notFound,
                 message: "\(error)"
             )
         }
@@ -280,7 +280,7 @@ extension File.System.Write.Streaming {
         if !File.System.Write.fileExists(parent) {
             throw .parentVerificationFailed(
                 path: parent,
-                code: ._notFound,
+                code: .notFound,
                 message: "Parent directory does not exist"
             )
         }
@@ -357,7 +357,7 @@ extension File.System.Write.Streaming {
                     if case .directory(let path, let msg) = error {
                         throw Self.Error.directorySyncFailedAfterCommit(
                             path: path,
-                            code: ._io,
+                            code: .io,
                             message: msg
                         )
                     }
@@ -384,9 +384,9 @@ extension File.System.Write.Streaming {
             let code: Error::Error.Code
             switch error {
             case .platform(let e): code = e.code
-            case .permission: code = ._accessDenied
-            case .path: code = ._notFound
-            case .io: code = ._io
+            case .permission: code = .accessDenied
+            case .path: code = .notFound
+            case .io: code = .io
             }
             throw .fileCreationFailed(
                 path: tempPath,
@@ -427,7 +427,7 @@ extension File.System.Write.Streaming {
         } catch {
             throw .fileCreationFailed(
                 path: path,
-                code: ._notFound,
+                code: .notFound,
                 message: "open failed: \(error)"
             )
         }
@@ -440,7 +440,7 @@ extension File.System.Write.Streaming {
         guard let baseName = File.System.Write.fileName(of: dest) else {
             throw .fileCreationFailed(
                 path: dest,
-                code: ._invalid,
+                code: .invalid,
                 message: "destination has no filename component"
             )
         }
