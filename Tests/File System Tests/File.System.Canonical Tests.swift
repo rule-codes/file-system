@@ -1,5 +1,6 @@
 import File_System_Test_Support
 import Kernel
+import String
 import Testing
 
 @testable import File_System

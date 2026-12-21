@@ -1,5 +1,6 @@
 public import Kernel
 import Kernel_File
+public import String
 
 extension File.System.Write {
 

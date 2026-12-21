@@ -80,6 +80,7 @@ let package = Package(
                 .product(name: "Kernel Thread", package: "kernel"),
                 .product(name: "Path", package: "path"),
                 .product(name: "ISO 9899 String", package: "iso-9899"),
+                .product(name: "String", package: "string"),
                 .product(name: "String ASCII", package: "string"),
                 .product(name: "Either", package: "either"),
                 .product(name: "Binary", package: "binary"),
@@ -149,6 +150,7 @@ let package = Package(
                 .product(name: "Kernel", package: "kernel"),
                 .product(name: "Kernel Completion", package: "kernel"),
                 .product(name: "Kernel File", package: "kernel"),
+                .product(name: "String", package: "string"),
                 .product(name: "ISO 9945 Kernel Time", package: "iso-9945", condition: .when(platforms: [.linux])),
                 .product(name: "Time", package: "time", condition: .when(platforms: [.linux])),
                 .product(
