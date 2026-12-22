@@ -77,7 +77,6 @@ let package = Package(
                 .product(name: "Kernel Completion", package: "kernel"),
                 .product(name: "Kernel Event", package: "kernel"),
                 .product(name: "Kernel File", package: "kernel"),
-                .product(name: "Kernel Thread", package: "kernel"),
                 .product(name: "Path", package: "path"),
                 .product(name: "ISO 9899 String", package: "iso-9899"),
                 .product(name: "String", package: "string"),
