@@ -89,7 +89,7 @@ extension File.System.Link.Read.Target.Error: CustomStringConvertible {
             return "Readlink failed: \(error)"
 
         case .notASymlink(let path):
-            return "Not a symbolic link: \(path)"
+            return Swift.String("Not a symbolic link: ", followedBy: path)
         }
     }
 }

@@ -29,6 +29,9 @@ extension File.System.Canonical.Error: CustomStringConvertible {
 
     public var description: Swift.String {
         switch self {
+        case .resolution(.path(let cause)):
+            return "Path canonicalization failed: path canonicalization: " + cause.description
+
         case .resolution(let error):
             return "Path canonicalization failed: \(error)"
         }

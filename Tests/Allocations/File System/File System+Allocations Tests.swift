@@ -1,0 +1,169 @@
+#if (os(macOS) || os(Linux)) && !DEBUG
+    import Benchmark
+    import File_System
+    import IO
+    import Testing
+    import Thread
+
+    extension Allocations {
+
+        // CEILING: A directory holds its path: one allocation.
+        @Test
+        func `File.Directory.init(validating:) holds its path`() {
+            let text: Swift.String = "/usr/local/bin"
+            Self.record("File.Directory.init(validating:)", expected: 1) {
+                Benchmark.consume(try? File.Directory(validating: text))
+            }
+        }
+
+        // CEILING: A path owns its bytes: one allocation.
+        @Test
+        func `File.Path.Temporary.directory makes a path`() {
+            Self.record("File.Path.Temporary.directory", expected: 1) {
+                Benchmark.consume(try? File.Path.Temporary.directory)
+            }
+        }
+
+        // CEILING: A path owns its bytes: one allocation.
+        @Test
+        func `File.Path.Temporary.unique(prefix:suffix:) makes a path`() {
+            Self.record("File.Path.Temporary.unique(prefix:suffix:)", expected: 1) {
+                Benchmark.consume(try? File.Path.Temporary.unique(prefix: "a"))
+            }
+        }
+
+        // CEILING: A path owns its bytes: one allocation.
+        @Test
+        func `File.Path.Temporary.deterministic(prefix:key:suffix:) makes a path`() {
+            Self.record("File.Path.Temporary.deterministic(prefix:key:suffix:)", expected: 1) {
+                Benchmark.consume(try? File.Path.Temporary.deterministic(prefix: "a", key: "b", suffix: "c"))
+            }
+        }
+
+        // CEILING: A path owns its bytes: one allocation.
+        @Test
+        func `File.Path.Application.support makes a path`() {
+            Self.record("File.Path.Application.support", expected: 1) {
+                Benchmark.consume(try? File.Path.Application.support)
+            }
+        }
+
+        // CEILING: A path owns its bytes: one allocation.
+        @Test
+        func `File.System.Canonical.resolve(_:) makes a path`() {
+            let path: File.Path = "/usr"
+            Self.record("File.System.Canonical.resolve(_:)", expected: 1) {
+                Benchmark.consume(try? File.System.Canonical.resolve(path))
+            }
+        }
+
+        // CEILING: The capabilities hold the actor that answers them: one allocation.
+        @Test
+        func `IO.default(on:) holds its actor`() {
+            let executor = Thread.Executor()
+            Self.record("IO.default(on:)", expected: 1) {
+                Benchmark.consume(IO.`default`(on: executor))
+            }
+        }
+
+        // CEILING: The capabilities hold the actor that answers them: one allocation.
+        @Test
+        func `IO.blocking(on:) holds its actor`() {
+            let executor = Thread.Executor()
+            Self.record("IO.blocking(on:)", expected: 1) {
+                Benchmark.consume(IO.blocking(on: executor))
+            }
+        }
+
+        // CEILING: The value's serialized bytes and the temporary file's path: two allocations.
+        @Test
+        func `File.System.Write.Atomic.write(_:to:) serializes and names a temporary file`() {
+            let path: File.Path = "allocations-atomic"
+            let value = File.Directory.Entry.Kind.file
+            Self.record(
+                "File.System.Write.Atomic.write(_: S, to: File.Path, intermediates: File.System.Intermediates, options: Options)",
+                expected: 2
+            ) {
+                Benchmark.consume(try? File.System.Write.Atomic.write(value, to: path))
+            }
+        }
+
+        // CEILING: The value's serialized bytes and the temporary file's path: two allocations.
+        @Test
+        func `Binary.Serializable.write(to: File.Path) serializes and names a temporary file`() {
+            let path: File.Path = "allocations-serializable-path"
+            let value = File.Directory.Entry.Kind.file
+            Self.record(
+                "Binary.Serializable.write(to: File.Path, intermediates: File.System.Intermediates, options: File.System.Write.Atomic.Options)",
+                expected: 2
+            ) {
+                Benchmark.consume(try? value.write(to: path))
+            }
+        }
+
+        // CEILING: The value's serialized bytes and the temporary file's path: two allocations.
+        @Test
+        func `Binary.Serializable.write(to: File) serializes and names a temporary file`() {
+            let file = File("allocations-serializable-file")
+            let value = File.Directory.Entry.Kind.file
+            Self.record(
+                "Binary.Serializable.write(to: File, intermediates: File.System.Intermediates, options: File.System.Write.Atomic.Options)",
+                expected: 2
+            ) {
+                Benchmark.consume(try? value.write(to: file))
+            }
+        }
+
+        // CEILING: The value's serialized bytes: one allocation.
+        @Test
+        func `File.System.Write.Append.append(_:to:) serializes the value`() {
+            let path: File.Path = "allocations-append"
+            let value = File.Directory.Entry.Kind.file
+            Self.record(
+                "File.System.Write.Append.append(_: S, to: File.Path, options: File.System.Create.Options)",
+                expected: 1
+            ) {
+                Benchmark.consume(try? File.System.Write.Append.append(value, to: path))
+            }
+        }
+
+        // CEILING: The temporary file's path, which the write's context holds until the rename: one allocation.
+        @Test
+        func `File.System.Write.Streaming.write(_: [Byte], to:) names a temporary file`() {
+            let path: File.Path = "allocations-streaming-array"
+            let bytes: [Byte] = [Byte(1)]
+            Self.record(
+                "File.System.Write.Streaming.write(_: [Byte], to: File.Path, intermediates: File.System.Intermediates, options: Options)",
+                expected: 1
+            ) {
+                Benchmark.consume(try? File.System.Write.Streaming.write(bytes, to: path))
+            }
+        }
+
+        // CEILING: The temporary file's path, which the write's context holds until the rename: one allocation.
+        @Test
+        func `File.System.Write.Streaming.write(_: ArraySlice, to:) names a temporary file`() {
+            let path: File.Path = "allocations-streaming-slice"
+            let bytes: ArraySlice<Byte> = [Byte(1)]
+            Self.record(
+                "File.System.Write.Streaming.write(_: ArraySlice<Byte>, to: File.Path, intermediates: File.System.Intermediates, options: Options)",
+                expected: 1
+            ) {
+                Benchmark.consume(try? File.System.Write.Streaming.write(bytes, to: path))
+            }
+        }
+
+        // CEILING: The temporary file's path, which the write's context holds until the rename: one allocation.
+        @Test
+        func `File.System.Write.Streaming.write(_: Chunks, to:) names a temporary file`() {
+            let path: File.Path = "allocations-streaming-chunks"
+            let chunks: [[Byte]] = [[Byte(1)]]
+            Self.record(
+                "File.System.Write.Streaming.write(_: Chunks, to: File.Path, intermediates: File.System.Intermediates, options: Options)",
+                expected: 1
+            ) {
+                Benchmark.consume(try? File.System.Write.Streaming.write(chunks, to: path))
+            }
+        }
+    }
+#endif

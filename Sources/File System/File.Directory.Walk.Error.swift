@@ -36,13 +36,13 @@ extension File.Directory.Walk.Error: CustomStringConvertible {
     public var description: Swift.String {
         switch self {
         case .pathNotFound(let path):
-            return "Path not found: \(path)"
+            return Swift.String("Path not found: ", followedBy: path)
 
         case .permissionDenied(let path):
-            return "Permission denied: \(path)"
+            return Swift.String("Permission denied: ", followedBy: path)
 
         case .notADirectory(let path):
-            return "Not a directory: \(path)"
+            return Swift.String("Not a directory: ", followedBy: path)
 
         case .walkFailed(let errno, let message):
             return "Walk failed: \(message) (errno=\(errno))"

@@ -193,7 +193,7 @@ extension File.System.Write.Atomic {
         in parent: File.Path,
         for dest: File.Path
     ) throws(Error) -> TempFile {
-        guard let baseName = File.System.Write.fileName(of: dest) else {
+        guard let baseName = dest.lastComponent else {
             throw .tempFileCreationFailed(
                 directory: parent,
                 code: .invalid,
@@ -203,11 +203,17 @@ extension File.System.Write.Atomic {
         let pid = Kernel.Process.ID.current
 
         for attempt in 0..<maxTempFileAttempts {
-            let random: Swift.String
+            let tempComponent: File.Path.Component
             do throws(File.System.Write.Error) {
-                random = try File.System.Write.randomToken(length: 12)
+                tempComponent = try File.System.Write.component(
+                    ".",
+                    baseName,
+                    ".atomic.",
+                    "\(pid).",
+                    random: 12,
+                    ".tmp"
+                )
             } catch { throw Self.Error(error) }
-            let tempComponent = File.Path.Component(unchecked: ".\(baseName.string).atomic.\(pid).\(random).tmp")
             let tempPath = parent.appending(tempComponent)
 
             do throws(Kernel.File.Open.Error) {

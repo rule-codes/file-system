@@ -124,7 +124,8 @@ extension File.System.Metadata.Permissions: Binary.Serializable {
         into buffer: inout Buffer
     ) where Buffer.Element == Byte {
         let bits = value.rawValue
-        buffer.append(contentsOf: bits.bytes())
+        buffer.append(Byte(bitPattern: UInt8(truncatingIfNeeded: bits)))
+        buffer.append(Byte(bitPattern: UInt8(truncatingIfNeeded: bits >> 8)))
     }
 }
 

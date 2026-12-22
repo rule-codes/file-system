@@ -59,22 +59,22 @@ extension File.System.Parent.Check.Error: CustomStringConvertible {
     public var description: Swift.String {
         switch self {
         case .accessDenied(let path):
-            return "Access denied to parent directory: \(path)"
+            return Swift.String("Access denied to parent directory: ", followedBy: path)
 
         case .notDirectory(let path):
-            return "Path component is not a directory: \(path)"
+            return Swift.String("Path component is not a directory: ", followedBy: path)
 
         case .missing(let path):
-            return "Parent directory not found: \(path)"
+            return Swift.String("Parent directory not found: ", followedBy: path)
 
         case .statFailed(let path, let operation, let code):
             return "\(operation.rawValue) failed for \(path): \(code)"
 
         case .invalidPath(let path):
-            return "Invalid path: \(path)"
+            return Swift.String("Invalid path: ", followedBy: path)
 
         case .networkPathNotFound(let path):
-            return "Network path not found: \(path)"
+            return Swift.String("Network path not found: ", followedBy: path)
 
         case .creationFailed(let path, let underlying):
             return "Failed to create parent directory \(path): \(underlying)"

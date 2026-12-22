@@ -6,14 +6,12 @@ extension File.System {
 }
 
 extension File.System.Write {
+    private static let currentDirectory: File.Path = "."
+
     internal static func resolvePaths(
         _ path: File.Path
     ) -> (resolved: File.Path, parent: File.Path) {
-        (path, path.parent ?? ".")
-    }
-
-    internal static func fileName(of path: File.Path) -> File.Path.Component? {
-        path.components.last
+        (path, path.parent ?? Self.currentDirectory)
     }
 }
 
@@ -29,10 +27,17 @@ extension File.System.Write {
 }
 
 extension File.System.Write {
-    internal static func randomToken(
-        length: Int
-    ) throws(Self.Error) -> Swift.String {
-        var bytes = [UInt8](repeating: 0, count: length)
+
+    internal static func component(
+        _ lead: Swift.String,
+        _ name: File.Path.Component? = nil,
+        _ middle: Swift.String = "",
+        _ number: Swift.String = "",
+        random count: Int,
+        _ tail: Swift.String
+    ) throws(Self.Error) -> File.Path.Component {
+        precondition(count <= 16)
+        var bytes = InlineArray<16, UInt8>(repeating: 0)
         do throws(Random.Error) {
             var span = bytes.mutableSpan
             var raw = span.mutableBytes
@@ -40,22 +45,37 @@ extension File.System.Write {
         } catch {
             throw .random("CSPRNG syscall failed: \(error)")
         }
-        return hexEncode(bytes.map(Byte.init(bitPattern:)))
-    }
 
-    internal static func hexEncode(_ bytes: [Byte]) -> Swift.String {
-        let hexChars: [Character] = [
-            "0", "1", "2", "3", "4", "5", "6", "7",
-            "8", "9", "a", "b", "c", "d", "e", "f",
-        ]
-        var result = Swift.String()
-        result.reserveCapacity(bytes.count * 2)
-        for byte in bytes {
-            let raw = byte.underlying
-            result.append(hexChars[Int(raw >> 4)])
-            result.append(hexChars[Int(raw & 0x0F)])
+        #if os(Windows)
+            let (first, third, fourth, last) = (lead.utf16, middle.utf16, number.utf16, tail.utf16)
+        #else
+            let (first, third, fourth, last) = (lead.utf8, middle.utf8, number.utf8, tail.utf8)
+        #endif
+        let total = first.count + (name?.count ?? 0) + third.count + fourth.count + 2 * count + last.count
+
+        return withUnsafeTemporaryAllocation(of: Path::Path.Char.self, capacity: total) { buffer in
+            var end = 0
+            func put(_ unit: Path::Path.Char) {
+                unsafe buffer.initializeElement(at: end, to: unit)
+                end += 1
+            }
+            for unit in first { put(unit) }
+            if let name {
+                unsafe name.view.withUnsafePointer { start in
+                    for index in 0..<name.count { put(unsafe start[index]) }
+                }
+            }
+            for unit in third { put(unit) }
+            for unit in fourth { put(unit) }
+            for index in 0..<count {
+                let byte = bytes[index]
+                for digit in [byte >> 4, byte & 0x0F] as InlineArray<2, UInt8> {
+                    put(Path::Path.Char(digit < 10 ? UInt8(ascii: "0") + digit : UInt8(ascii: "a") + digit - 10))
+                }
+            }
+            for unit in last { put(unit) }
+            return File.Path.Component(unchecked: unsafe Swift.Span(_unsafeElements: buffer))
         }
-        return result
     }
 }
 

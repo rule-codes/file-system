@@ -98,7 +98,7 @@ extension File.System.Move.Error: CustomStringConvertible {
     public var description: Swift.String {
         switch self {
         case .destinationExists(let path):
-            return "Destination already exists: \(path)"
+            return Swift.String("Destination already exists: ", followedBy: path)
 
         case .rename(let error):
             return "Rename failed: \(error)"
@@ -116,7 +116,7 @@ extension File.System.Move {
 
     @discardableResult
     public static func free(from source: File.Path, to destination: File.Path) throws(Error) -> File.Path {
-        guard let folder = destination.parent, let name = destination.components.last else {
+        guard let folder = destination.parent, let name = destination.lastComponent else {
             try move(from: source, to: destination)
             return destination
         }

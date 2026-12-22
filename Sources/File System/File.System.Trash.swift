@@ -12,7 +12,7 @@ extension File.System {
 
         @discardableResult
         public static func move(_ path: File.Path) throws(Error) -> File.Path {
-            guard path.isAbsolute, let name = path.components.last else { throw .unavailable }
+            guard path.isAbsolute, let name = path.lastComponent else { throw .unavailable }
             guard File.System.Stat.exists(at: path) else { throw .missing }
             let trash = try home()
             let files = trash / "files"

@@ -542,3 +542,23 @@ extension `Path.Component.Error Tests` {
         }
     }
 }
+
+#if !os(Windows)
+    extension `Path.Component Tests`.Test {
+
+        @Test(arguments: [1, 255, 256, 257, 600])
+        func `bytes of any count become the component's text`(count: Swift.Int) throws {
+            let component = try Path.Component(utf8: [UInt8](repeating: 0x61, count: count))
+
+            #expect(component.string == Swift.String(repeating: "a", count: count))
+        }
+
+        @Test
+        func `empty, separator, control and invalid bytes are refused`() {
+            #expect(throws: Path.Component.Error.empty) { try Path.Component(utf8: [UInt8]()) }
+            #expect(throws: Path.Component.Error.containsPathSeparator) { try Path.Component(utf8: [0x61, 0x2F] as [UInt8]) }
+            #expect(throws: Path.Component.Error.containsControlCharacters) { try Path.Component(utf8: [0x61, 0x0A] as [UInt8]) }
+            #expect(throws: Path.Component.Error.invalidUTF8) { try Path.Component(utf8: [0xFF] as [UInt8]) }
+        }
+    }
+#endif

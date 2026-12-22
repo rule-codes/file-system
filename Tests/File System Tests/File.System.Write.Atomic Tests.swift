@@ -534,3 +534,21 @@ extension `File.System.Write.Atomic Tests`.Test.Integration {
         }
     }
 }
+
+#if os(Linux)
+    extension `File.System.Write.Atomic Tests`.Test.Unit {
+
+        @Test(.timeLimit(.minutes(1)))
+        func `an atomic write writes to the path's own bytes`() throws {
+            try File.Directory.temporary { directory in
+                let name: [UInt8] = [0x66, 0xFF]
+                let path = directory.path / File.Path.Component(unchecked: name.span)
+                let bytes: [Byte] = [Byte(1)]
+
+                try File.System.Write.Atomic.write(bytes, to: path)
+
+                #expect(File.System.Stat.exists(at: path))
+            }
+        }
+    }
+#endif

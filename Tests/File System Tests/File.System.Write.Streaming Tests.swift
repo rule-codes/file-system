@@ -500,3 +500,21 @@ extension `File.System.Write.Streaming Tests`.Test.Integration {
         }
     }
 }
+
+#if os(Linux)
+    extension `File.System.Write.Streaming Tests`.Test.Unit {
+
+        @Test(.timeLimit(.minutes(1)))
+        func `a streaming write writes to the path's own bytes`() throws {
+            try File.Directory.temporary { directory in
+                let name: [UInt8] = [0x66, 0xFF]
+                let path = directory.path / File.Path.Component(unchecked: name.span)
+                let bytes: [Byte] = [Byte(1)]
+
+                try File.System.Write.Streaming.write(bytes, to: path)
+
+                #expect(File.System.Stat.exists(at: path))
+            }
+        }
+    }
+#endif

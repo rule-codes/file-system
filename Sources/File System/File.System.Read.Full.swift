@@ -124,7 +124,7 @@ extension File.System.Read.Full.Error: CustomStringConvertible {
             return "Read failed: \(error)"
 
         case .isDirectory(let path):
-            return "Is a directory: \(path)"
+            return Swift.String("Is a directory: ", followedBy: path)
         }
     }
 }

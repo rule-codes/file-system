@@ -15,7 +15,7 @@ extension File.System.Write.Atomic {
         options: Options = Options()
     ) throws(Error) {
         try ensureParent(for: path, intermediates: intermediates)
-        try Self.write(bytes, to: path.view, options: options)
+        try Self.write(bytes, toPath: copy path, options: options)
     }
 }
 
@@ -64,7 +64,7 @@ extension File.System.Write.Atomic {
     ) throws(Error) -> File.Path {
         var options = options
         options.strategy = .noClobber
-        guard let folder = path.parent, let name = path.components.last else {
+        guard let folder = path.parent, let name = path.lastComponent else {
             try write(bytes, to: path, intermediates: intermediates, options: options)
             return path
         }

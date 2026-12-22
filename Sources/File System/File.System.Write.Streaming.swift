@@ -9,6 +9,7 @@ extension File.System.Write {
 
 extension File.System.Write.Streaming {
 
+    @inlinable
     public static func write<Chunks: Swift.Sequence>(
         _ chunks: Chunks,
         to path: borrowing File.Path,
@@ -16,7 +17,8 @@ extension File.System.Write.Streaming {
         options: Options = Options()
     ) throws(Error) where Chunks.Element == [Byte] {
         try ensureParent(for: path, intermediates: intermediates)
-        try Self.write(chunks, to: path.view, options: options)
+        let context = try Self.open(path: copy path, options: options)
+        try Self.finish(context, writing: chunks)
     }
 }
 
@@ -30,7 +32,8 @@ extension File.System.Write.Streaming {
         options: Options = Options()
     ) throws(Error) {
         try ensureParent(for: path, intermediates: intermediates)
-        try Self.write(bytes, to: path.view, options: options)
+        let context = try Self.open(path: copy path, options: options)
+        try Self.finish(context, writing: bytes.span)
     }
 
     @inlinable
@@ -43,12 +46,13 @@ extension File.System.Write.Streaming {
         try ensureParent(for: path, intermediates: intermediates)
 
         var capturedError: Self.Error? = nil
+        let resolved = copy path
 
         let wasContiguous = bytes.withContiguousStorageIfAvailable { buffer -> Bool in
             do throws(Error) {
 
                 var contextStorage: Context? = nil
-                contextStorage = try Self.open(path: path.view, options: options)
+                contextStorage = try Self.open(path: resolved, options: options)
                 guard let context = contextStorage.take() else {
                     preconditionFailure("open produced a context")
                 }
@@ -86,7 +90,8 @@ extension File.System.Write.Streaming {
         options: Options = Options()
     ) throws(Error) {
         try ensureParent(for: path, intermediates: intermediates)
-        try Self.write(bytes, to: path.view, options: options)
+        let context = try Self.open(path: copy path, options: options)
+        try Self.finish(context, writing: bytes)
     }
 }
 
@@ -100,7 +105,8 @@ extension File.System.Write.Streaming {
         fill: (inout [Byte]) throws(E) -> Int
     ) throws(Error) {
         try ensureParent(for: path, intermediates: intermediates)
-        try Self.write(to: path.view, using: &buffer, options: options, fill: fill)
+        let context = try Self.open(path: copy path, options: options)
+        try Self.finish(context, using: &buffer, fill: fill)
     }
 }
 
@@ -113,12 +119,7 @@ extension File.System.Write.Streaming {
     ) throws(Error) -> Context {
         try ensureParent(for: path, intermediates: intermediates)
 
-        var contextStorage: Context? = nil
-        contextStorage = try Self.open(path: path.view, options: options)
-        guard let context = contextStorage.take() else {
-            preconditionFailure("open produced a context")
-        }
-        return context
+        return try Self.open(path: copy path, options: options)
     }
 
 }
@@ -151,16 +152,7 @@ extension File.System.Write.Streaming {
         options: Options = Options()
     ) throws(Error) where Chunks.Element == [Byte] {
         let context = try open(path: path, options: options)
-
-        do throws(Error) {
-            for chunk in chunks {
-                try write(chunk: chunk.span, to: context)
-            }
-            try commit(context)
-        } catch {
-            cleanup(context)
-            throw error
-        }
+        try finish(context, writing: chunks)
     }
 
     @inlinable
@@ -170,13 +162,7 @@ extension File.System.Write.Streaming {
         options: Options = Options()
     ) throws(Error) {
         let context = try open(path: path, options: options)
-        do throws(Error) {
-            try write(chunk: bytes.span, to: context)
-            try commit(context)
-        } catch {
-            cleanup(context)
-            throw error
-        }
+        try finish(context, writing: bytes.span)
     }
 
     @inlinable
@@ -186,13 +172,7 @@ extension File.System.Write.Streaming {
         options: Options = Options()
     ) throws(Error) {
         let context = try open(path: path, options: options)
-        do throws(Error) {
-            try write(chunk: bytes, to: context)
-            try commit(context)
-        } catch {
-            cleanup(context)
-            throw error
-        }
+        try finish(context, writing: bytes)
     }
 }
 
@@ -205,6 +185,47 @@ extension File.System.Write.Streaming {
         fill: (inout [Byte]) throws(E) -> Int
     ) throws(Error) {
         let context = try open(path: path, options: options)
+        try finish(context, using: &buffer, fill: fill)
+    }
+}
+
+extension File.System.Write.Streaming {
+
+    @inlinable
+    internal static func finish<Chunks: Swift.Sequence>(
+        _ context: borrowing Context,
+        writing chunks: Chunks
+    ) throws(Error) where Chunks.Element == [Byte] {
+        do throws(Error) {
+            for chunk in chunks {
+                try write(chunk: chunk.span, to: context)
+            }
+            try commit(context)
+        } catch {
+            cleanup(context)
+            throw error
+        }
+    }
+
+    @usableFromInline
+    internal static func finish(
+        _ context: borrowing Context,
+        writing bytes: borrowing Swift.Span<Byte>
+    ) throws(Error) {
+        do throws(Error) {
+            try write(chunk: bytes, to: context)
+            try commit(context)
+        } catch {
+            cleanup(context)
+            throw error
+        }
+    }
+
+    private static func finish<E: Swift.Error>(
+        _ context: borrowing Context,
+        using buffer: inout [Byte],
+        fill: (inout [Byte]) throws(E) -> Int
+    ) throws(Error) {
         var writeError: Self.Error? = nil
 
         defer {
@@ -438,18 +459,17 @@ extension File.System.Write.Streaming {
         in parent: File.Path,
         for dest: File.Path
     ) throws(Error) -> File.Path {
-        guard let baseName = File.System.Write.fileName(of: dest) else {
+        guard let baseName = dest.lastComponent else {
             throw .fileCreationFailed(
                 path: dest,
                 code: .invalid,
                 message: "destination has no filename component"
             )
         }
-        let random: Swift.String
+        let tempComponent: File.Path.Component
         do throws(File.System.Write.Error) {
-            random = try File.System.Write.randomToken(length: 12)
+            tempComponent = try File.System.Write.component(".", baseName, ".streaming.", random: 12, ".tmp")
         } catch { throw Self.Error(error) }
-        let tempComponent = File.Path.Component(unchecked: ".\(baseName.string).streaming.\(random).tmp")
         return parent.appending(tempComponent)
     }
 }

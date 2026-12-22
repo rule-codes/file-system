@@ -48,7 +48,19 @@ extension Path.Component {
             }
             replaced.unicodeScalars.append(portable ? scalar : " ")
         }
-        let words = replaced.split(whereSeparator: \.isWhitespace).joined(separator: " ")
+        var words = ""
+        var spaced = false
+        for character in replaced {
+            if character.isWhitespace {
+                spaced = !words.isEmpty
+                continue
+            }
+            if spaced {
+                words.append(" ")
+                spaced = false
+            }
+            words.append(character)
+        }
         guard
             let first = words.firstIndex(where: { !Self.isLoose($0) }),
             let last = words.lastIndex(where: { !Self.isLoose($0) })
@@ -122,22 +134,46 @@ extension Path.Component {
         public init<Bytes: Swift.Sequence>(utf8 bytes: Bytes) throws(Path::Path.Component.Error)
         where Bytes.Element == UInt8 {
 
-            var collected: [UInt8] = []
+            var inline = InlineArray<256, UInt8>(repeating: 0)
+            var spilled: [UInt8] = []
+            var count = 0
             for byte in bytes {
 
                 if byte == 0x2F || byte == 0x00 {
                     throw .containsPathSeparator
                 }
-                collected.append(byte)
+                if count < inline.count {
+                    inline[count] = byte
+                } else {
+                    if spilled.isEmpty {
+                        spilled.reserveCapacity(inline.count + 1)
+                        for index in inline.indices { spilled.append(inline[index]) }
+                    }
+                    spilled.append(byte)
+                }
+                count += 1
             }
 
-            guard !collected.isEmpty else { throw .empty }
+            guard count > 0 else { throw .empty }
 
-            guard let string = Swift.String.strict(utf8: collected) else {
+            if spilled.isEmpty {
+                try self.init(checking: inline.span.extracting(0..<count))
+            } else {
+                try self.init(checking: spilled.span)
+            }
+        }
+
+        @usableFromInline
+        internal init(checking units: Swift.Span<UInt8>) throws(Path::Path.Component.Error) {
+            do {
+                _ = try UTF8Span(validating: units)
+            } catch {
                 throw .invalidUTF8
             }
-
-            try self.init(string)
+            for index in units.indices where units[index] < 0x20 || units[index] == 0x7F {
+                throw .containsControlCharacters
+            }
+            self.init(unchecked: units)
         }
     }
 #endif

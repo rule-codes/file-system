@@ -40,7 +40,7 @@ extension File.Directory {
     }
 
     public var name: File.Path.Component {
-        path.components.last ?? File.Path.Component(unchecked: ".")
+        path.lastComponent ?? File.Path.Component(unchecked: ".")
     }
 
     public func appending(_ component: File.Path.Component) -> File.Directory {
@@ -60,6 +60,12 @@ extension File.Directory: CustomStringConvertible {
 
 extension File.Directory: CustomDebugStringConvertible {
     public var debugDescription: Swift.String {
-        "File.Directory(\(Swift.String(path).debugDescription))"
+        let quoted = Swift.String(path).debugDescription
+        var result = ""
+        result.reserveCapacity("File.Directory()".utf8.count + quoted.utf8.count)
+        result += "File.Directory("
+        result += quoted
+        result += ")"
+        return result
     }
 }

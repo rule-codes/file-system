@@ -157,7 +157,20 @@ extension File.System.Write.Atomic.Error: CustomStringConvertible {
     public var description: Swift.String {
         switch self {
         case .parentVerificationFailed(let path, let code, let message):
-            return "Parent directory error '\(path)': \(message) (\(code))"
+            let text = Swift.String(path)
+            let cause = "\(code)"
+            var result = ""
+            result.reserveCapacity(
+                "Parent directory error '':  ()".utf8.count + text.utf8.count + message.utf8.count + cause.utf8.count
+            )
+            result += "Parent directory error '"
+            result += text
+            result += "': "
+            result += message
+            result += " ("
+            result += cause
+            result += ")"
+            return result
 
         case .destinationStatFailed(let path, let code, let message):
             return "Failed to stat destination '\(path)': \(message) (\(code))"
