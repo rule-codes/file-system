@@ -84,3 +84,6 @@ extension File {
         Stat(path)
     }
 }
+
+extension File.Stat: Swift.Equatable {}
+extension File.Stat: Swift.Hashable {}

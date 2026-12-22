@@ -17,3 +17,6 @@ extension File.System.Write.Streaming.Atomic {
         }
     }
 }
+
+extension File.System.Write.Streaming.Atomic.Options: Swift.Equatable {}
+extension File.System.Write.Streaming.Atomic.Options: Swift.Hashable {}

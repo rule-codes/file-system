@@ -25,3 +25,5 @@ extension File.System.Write.Atomic.Preservation {
         .permissions, .timestamps, .extendedAttributes, .acls,
     ]
 }
+
+extension File.System.Write.Atomic.Preservation: Swift.Hashable {}

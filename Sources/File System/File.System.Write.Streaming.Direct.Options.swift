@@ -21,3 +21,6 @@ extension File.System.Write.Streaming.Direct {
         }
     }
 }
+
+extension File.System.Write.Streaming.Direct.Options: Swift.Equatable {}
+extension File.System.Write.Streaming.Direct.Options: Swift.Hashable {}

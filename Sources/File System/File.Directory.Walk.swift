@@ -273,3 +273,6 @@ extension File.Directory.Walk {
         return Identity(device: info.device, inode: info.inode)
     }
 }
+
+extension File.Directory.Walk: Swift.Equatable {}
+extension File.Directory.Walk: Swift.Hashable {}

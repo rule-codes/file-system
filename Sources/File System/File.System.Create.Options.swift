@@ -9,3 +9,6 @@ extension File.System.Create {
         }
     }
 }
+
+extension File.System.Create.Options: Swift.Equatable {}
+extension File.System.Create.Options: Swift.Hashable {}

@@ -28,25 +28,5 @@ extension File.Directory {
     }
 }
 
-#if Threads
-    public import Either
-    public import Kernel
-    public import Thread
-
-    extension File.Directory.Directories {
-
-        @inlinable
-        public func callAsFunction(
-            on pool: Thread.Pool
-        ) async throws(Either<
-            Thread.Pool.Error, File.Directory.Contents.Error
-        >) -> [File.Directory] {
-            let path = self.path
-            return try await pool.run { () throws(File.Directory.Contents.Error) in
-                try File.Directory.Contents.list(at: File.Directory(path))
-                    .filter { $0.type == .directory }
-                    .compactMap { $0.validPath.map { File.Directory($0) } }
-            }
-        }
-    }
-#endif
+extension File.Directory.Directories: Swift.Equatable {}
+extension File.Directory.Directories: Swift.Hashable {}

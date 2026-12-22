@@ -52,34 +52,6 @@
             }
         }
 
-        @available(
-            *,
-            deprecated,
-            message: "read(from:into:) returns a Cardinal; where an Int is needed, convert it with Int(clamping:)"
-        )
-        @_disfavoredOverload
-        public func read(
-            from descriptor: borrowing Kernel.Descriptor,
-            into output: inout Span<Byte>.Output
-        ) throws(File.System.IO.Error) -> Int {
-            let read: Cardinal = try read(from: descriptor, into: &output)
-            return Int(clamping: read)
-        }
-
-        @available(
-            *,
-            deprecated,
-            message: "write(to:from:) returns a Cardinal; where an Int is needed, convert it with Int(clamping:)"
-        )
-        @_disfavoredOverload
-        public func write(
-            to descriptor: borrowing Kernel.Descriptor,
-            from bytes: Span<Byte>
-        ) throws(File.System.IO.Error) -> Int {
-            let written: Cardinal = try write(to: descriptor, from: bytes)
-            return Int(clamping: written)
-        }
-
         public func close(_ descriptor: consuming Kernel.Descriptor) {
             do throws(Kernel.Close.Error) {
                 try Kernel.Close.close(consume descriptor)

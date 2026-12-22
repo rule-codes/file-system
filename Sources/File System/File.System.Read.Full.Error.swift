@@ -64,3 +64,5 @@ extension File.System.Read.Full.Error {
         }
     }
 }
+
+extension File.System.Read.Full.Error: Swift.Equatable {}

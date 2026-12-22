@@ -263,7 +263,7 @@ extension File.System.Copy {
 
 extension File.System.Copy {
 
-    private static func mapContentsError(
+    internal static func mapContentsError(
         _ error: File.Directory.Contents.Error,
         source: File.Path
     ) -> File.System.Copy.Error {

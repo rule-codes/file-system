@@ -22,31 +22,6 @@ extension File.Move {
         try File.System.Move.move(from: path, to: destination, options: options)
         return File(destination)
     }
-
-    @discardableResult
-    @inlinable
-    public func to(
-        _ destination: File,
-        options: File.System.Move.Options = .init()
-    ) throws(File.System.Move.Error) -> File {
-        try File.System.Move.move(from: path, to: destination.path, options: options)
-        return destination
-    }
-
-    @discardableResult
-    @inlinable
-    public func rename(
-        to newName: File.Path.Component,
-        options: File.System.Move.Options = .init()
-    ) throws(File.System.Move.Error) -> File {
-        guard let parent = path.parent else {
-
-            throw .rename(.invalidArgument)
-        }
-        let destination = parent / newName
-        try File.System.Move.move(from: path, to: destination, options: options)
-        return File(destination)
-    }
 }
 
 extension File {
@@ -56,58 +31,5 @@ extension File {
     }
 }
 
-#if Threads
-    public import Either
-    public import Kernel
-    public import Thread
-
-    extension File.Move {
-
-        @discardableResult
-        @inlinable
-        public func to(
-            _ destination: File.Path,
-            on pool: Thread.Pool,
-            options: File.System.Move.Options = .init()
-        ) async throws(Either<Thread.Pool.Error, File.System.Move.Error>) -> File {
-            let source = self.path
-            try await pool.run { () throws(File.System.Move.Error) in
-                try File.System.Move.move(from: source, to: destination, options: options)
-            }
-            return File(destination)
-        }
-
-        @discardableResult
-        @inlinable
-        public func to(
-            _ destination: File,
-            on pool: Thread.Pool,
-            options: File.System.Move.Options = .init()
-        ) async throws(Either<Thread.Pool.Error, File.System.Move.Error>) -> File {
-            let source = self.path
-            try await pool.run { () throws(File.System.Move.Error) in
-                try File.System.Move.move(from: source, to: destination.path, options: options)
-            }
-            return destination
-        }
-
-        @discardableResult
-        @inlinable
-        public func rename(
-            to newName: File.Path.Component,
-            on pool: Thread.Pool,
-            options: File.System.Move.Options = .init()
-        ) async throws(Either<Thread.Pool.Error, File.System.Move.Error>) -> File {
-            guard let parent = path.parent else {
-
-                throw .right(.rename(.invalidArgument))
-            }
-            let destination = parent / newName
-            let source = self.path
-            try await pool.run { () throws(File.System.Move.Error) in
-                try File.System.Move.move(from: source, to: destination, options: options)
-            }
-            return File(destination)
-        }
-    }
-#endif
+extension File.Move: Swift.Equatable {}
+extension File.Move: Swift.Hashable {}

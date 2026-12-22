@@ -11,3 +11,5 @@ extension File.System.Link.Read.Target {
         case notASymlink(File.Path)
     }
 }
+
+extension File.System.Link.Read.Target.Error: Swift.Equatable {}

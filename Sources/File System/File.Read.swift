@@ -74,3 +74,6 @@ extension File {
         }
     }
 #endif
+
+extension File.Read: Swift.Equatable {}
+extension File.Read: Swift.Hashable {}

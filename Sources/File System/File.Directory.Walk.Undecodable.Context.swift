@@ -25,3 +25,6 @@ extension File.Directory.Walk.Undecodable {
         }
     }
 }
+
+extension File.Directory.Walk.Undecodable.Context: Swift.Equatable {}
+extension File.Directory.Walk.Undecodable.Context: Swift.Hashable {}

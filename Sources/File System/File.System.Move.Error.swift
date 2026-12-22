@@ -68,28 +68,6 @@ extension File.System.Move.Error {
             return false
         }
     }
-
-    public var isCrossDevice: Bool {
-        switch self {
-        case .rename(let e):
-            return e == .crossDevice
-
-        default:
-            return false
-        }
-    }
-
-    public var isDirectory: Bool {
-        switch self {
-        case .rename(let e):
-            return e == .isDirectory
-
-        case .copy(let e):
-            if case .isDirectory = e { return true }
-            return false
-
-        default:
-            return false
-        }
-    }
 }
+
+extension File.System.Move.Error: Swift.Equatable {}

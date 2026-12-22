@@ -106,7 +106,12 @@ extension File.Directory.Contents {
             return .readFailed(errno: 0, message: "Directory stream used after close")
 
         case .platform(let kernelError):
-            let errno = kernelError.code.posix ?? Int32(kernelError.code.win32 ?? 0)
+            var errno: Int32 = 0
+            if let posix = kernelError.code.posix {
+                errno = posix
+            } else if let win32 = kernelError.code.win32 {
+                errno = Int32(win32)
+            }
             return .readFailed(errno: errno, message: "\(kernelError)")
         }
     }
@@ -121,7 +126,7 @@ extension File.Directory.Contents {
     ) -> File.Directory.Entry.Kind {
         guard let kernelType else {
 
-            return lstatEntryType(name: name, parent: parent)
+            return File.Directory.Entry.Kind(lstat: parent / name.entryComponent)
         }
 
         switch kernelType {
@@ -143,31 +148,6 @@ extension File.Directory.Contents {
         }
     }
 
-    private static func lstatEntryType(
-        name: File.Name,
-        parent: File.Path
-    ) -> File.Directory.Entry.Kind {
-        let entryPath = parent / name.entryComponent
-
-        do throws(Kernel.File.Stats.Error) {
-            let stats = try Kernel.File.Stats.lget(path: entryPath.view)
-            switch stats.type {
-            case .regular:
-                return .file
-
-            case .directory:
-                return .directory
-
-            case .link(.symbolic), .link:
-                return .symbolicLink
-
-            default:
-                return .other
-            }
-        } catch {
-            return .other
-        }
-    }
 }
 
 extension File.Directory.Contents {
@@ -175,19 +155,6 @@ extension File.Directory.Contents {
     public static func names(
         at directory: File.Directory
     ) throws(Self.Error) -> [File.Name] {
-        let (iterator, handle) = try iterator(at: directory)
-        defer { close(handle) }
-
-        var names: [File.Name] = []
-        var iter = iterator
-        while let name = iter.next() {
-            names.append(name)
-        }
-
-        if let error = error(for: iter, directory: directory) {
-            throw error
-        }
-
-        return names
+        try list(at: directory).map(\.name)
     }
 }

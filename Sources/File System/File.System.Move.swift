@@ -85,7 +85,7 @@ extension File.System.Move {
         }
     }
 
-    private static func cleanupError(_ error: File.System.Delete.Error) -> Kernel.File.Delete.Error {
+    internal static func cleanupError(_ error: File.System.Delete.Error) -> Kernel.File.Delete.Error {
         if case .unlink(let unlink) = error { return unlink }
         if error.isNotFound { return .notFound }
         if error.isPermissionDenied { return .permission }

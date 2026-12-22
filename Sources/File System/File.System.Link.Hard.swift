@@ -5,9 +5,6 @@ extension File.System.Link {
     public enum Hard {}
 }
 
-extension File.System.Link.Hard {
-}
-
 extension File.System.Link.Hard.Error {
 
     public var isSourceNotFound: Bool {
@@ -41,20 +38,6 @@ extension File.System.Link.Hard.Error {
     public var isDirectory: Bool {
         if case .link(let e) = self {
             return e == .isDirectory
-        }
-        return false
-    }
-
-    public var isReadOnly: Bool {
-        if case .link(let e) = self {
-            return e == .readOnly
-        }
-        return false
-    }
-
-    public var isTooManyLinks: Bool {
-        if case .link(let e) = self {
-            return e == .tooManyLinks
         }
         return false
     }

@@ -1,4 +1,5 @@
 import Binary
+import Kernel
 
 extension File.Directory.Entry {
 
@@ -42,5 +43,29 @@ extension File.Directory.Entry.Kind: Binary.Serializable {
         into buffer: inout Buffer
     ) where Buffer.Element == Byte {
         buffer.append(value.rawValue)
+    }
+}
+
+extension File.Directory.Entry.Kind {
+
+    internal init(lstat path: File.Path) {
+        do throws(Kernel.File.Stats.Error) {
+            let stats = try Kernel.File.Stats.lget(path: path.view)
+            switch stats.type {
+            case .regular:
+                self = .file
+
+            case .directory:
+                self = .directory
+
+            case .link(.symbolic), .link:
+                self = .symbolicLink
+
+            default:
+                self = .other
+            }
+        } catch {
+            self = .other
+        }
     }
 }

@@ -17,3 +17,6 @@ extension File.System.Metadata.Info {
         }
     }
 }
+
+extension File.System.Metadata.Info.Times: Swift.Equatable {}
+extension File.System.Metadata.Info.Times: Swift.Hashable {}

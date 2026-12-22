@@ -9,3 +9,5 @@ extension File.System.Metadata.Permissions {
         case chmod(Kernel.File.Attributes.Error)
     }
 }
+
+extension File.System.Metadata.Permissions.Error: Swift.Equatable {}

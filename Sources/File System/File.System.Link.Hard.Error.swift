@@ -6,3 +6,5 @@ extension File.System.Link.Hard {
         case link(Kernel.Link.Error)
     }
 }
+
+extension File.System.Link.Hard.Error: Swift.Equatable {}

@@ -6,11 +6,6 @@ public import Path
 extension File.Path {
 
     @usableFromInline
-    package init(__unchecked: Void, _ path: Path::Path) {
-        self = path
-    }
-
-    @usableFromInline
     package init(__unchecked: Void, _ string: Swift.String) {
         self = Path::Path(stringLiteral: string)
     }
@@ -25,16 +20,3 @@ extension File.Path {
         parent ?? self
     }
 }
-
-#if !os(Windows)
-
-    extension File.Path {
-
-        @usableFromInline
-        internal init(cString: UnsafePointer<CChar>) {
-            let string = unsafe Swift.String(cString: cString)
-            self = Path::Path(stringLiteral: string)
-        }
-    }
-
-#endif

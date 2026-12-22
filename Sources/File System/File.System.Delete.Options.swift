@@ -4,3 +4,6 @@ extension File.System.Delete {
         public init() {}
     }
 }
+
+extension File.System.Delete.Options: Swift.Equatable {}
+extension File.System.Delete.Options: Swift.Hashable {}

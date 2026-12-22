@@ -73,3 +73,5 @@ extension File.System.Delete.Error {
         }
     }
 }
+
+extension File.System.Delete.Error: Swift.Equatable {}

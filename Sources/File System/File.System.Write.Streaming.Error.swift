@@ -61,74 +61,6 @@ extension File.System.Write.Streaming {
     }
 }
 
-extension File.System.Write.Streaming.Error {
-
-    public var isNotFound: Bool {
-        switch self {
-        case .parentVerificationFailed(_, let code, _),
-            .fileCreationFailed(_, let code, _):
-            return code.isNotFound
-
-        default:
-            return false
-        }
-    }
-
-    public var isPermissionDenied: Bool {
-        switch self {
-        case .parentVerificationFailed(_, let code, _),
-            .fileCreationFailed(_, let code, _):
-            return code.isPermissionDenied
-
-        default:
-            return false
-        }
-    }
-
-    public var isDestinationExists: Bool {
-        if case .destinationExists = self { return true }
-        return false
-    }
-
-    public var isReadOnly: Bool {
-        switch self {
-        case .fileCreationFailed(_, let code, _),
-            .writeFailed(_, let code, _):
-            return code.isReadOnly
-
-        default:
-            return false
-        }
-    }
-
-    public var isNoSpace: Bool {
-        switch self {
-        case .writeFailed(_, let code, _),
-            .syncFailed(let code, _):
-            return code.isNoSpace
-
-        default:
-            return false
-        }
-    }
-
-    public var isUserError: Bool {
-        if case .userError = self { return true }
-        return false
-    }
-
-    public var isDurabilityNotGuaranteed: Bool {
-        if case .durabilityNotGuaranteed = self { return true }
-        if case .directorySyncFailedAfterCommit = self { return true }
-        return false
-    }
-
-    public var isInvalidState: Bool {
-        if case .invalidState = self { return true }
-        return false
-    }
-}
-
 extension File.System.Write.Streaming.Error: CustomStringConvertible {
     public var description: Swift.String {
         switch self {
@@ -223,3 +155,5 @@ extension File.System.Write.Streaming.Error {
         }
     }
 }
+
+extension File.System.Write.Streaming.Error: Swift.Hashable {}

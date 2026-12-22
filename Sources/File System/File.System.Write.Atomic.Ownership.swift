@@ -9,3 +9,5 @@ extension File.System.Write.Atomic {
         case ignore
     }
 }
+
+extension File.System.Write.Atomic.Ownership: Swift.Hashable {}

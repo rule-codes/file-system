@@ -55,14 +55,6 @@ extension File.Write {
         let utf8 = [Byte](utf8: string)
         try append(utf8.span, options: options)
     }
-
-    @inlinable
-    public func streaming<Chunks: Swift.Sequence>(
-        _ chunks: Chunks,
-        options: File.System.Write.Streaming.Options = .init()
-    ) throws(File.System.Write.Streaming.Error) where Chunks.Element == [Byte] {
-        try File.System.Write.Streaming.write(chunks, to: path, options: options)
-    }
 }
 
 extension File {
@@ -91,44 +83,8 @@ extension File {
                 try File.System.Write.Atomic.write(utf8.span, to: path, options: options)
             }
         }
-
-        @inlinable
-        public func atomic<S: Swift.Sequence & Sendable>(
-            contentsOf bytes: S,
-            on pool: Thread.Pool,
-            options: File.System.Write.Atomic.Options = .init()
-        ) async throws(Either<Thread.Pool.Error, File.System.Write.Atomic.Error>)
-        where S.Element == Byte {
-            let path = self.path
-            try await pool.run { () throws(File.System.Write.Atomic.Error) in
-                let array = Array(bytes)
-                try File.System.Write.Atomic.write(array.span, to: path, options: options)
-            }
-        }
-
-        @inlinable
-        public func append(
-            _ string: Swift.String,
-            on pool: Thread.Pool
-        ) async throws(Either<Thread.Pool.Error, File.System.Write.Append.Error>) {
-            let path = self.path
-            try await pool.run { () throws(File.System.Write.Append.Error) in
-                let utf8 = [Byte](utf8: string)
-                try File.System.Write.Append.append(utf8.span, to: path)
-            }
-        }
-
-        @inlinable
-        public func streaming<Chunks: Swift.Sequence & Sendable>(
-            _ chunks: Chunks,
-            on pool: Thread.Pool,
-            options: File.System.Write.Streaming.Options = .init()
-        ) async throws(Either<Thread.Pool.Error, File.System.Write.Streaming.Error>)
-        where Chunks.Element == [Byte] {
-            let path = self.path
-            try await pool.run { () throws(File.System.Write.Streaming.Error) in
-                try File.System.Write.Streaming.write(chunks, to: path, options: options)
-            }
-        }
     }
 #endif
+
+extension File.Write: Swift.Equatable {}
+extension File.Write: Swift.Hashable {}

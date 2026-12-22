@@ -46,18 +46,6 @@ extension File {
     extension File.Delete {
 
         @inlinable
-        public func callAsFunction(
-            on pool: Thread.Pool
-        ) async throws(Either<
-            Thread.Pool.Error, File.System.Delete.Error
-        >) {
-            let path = self.path
-            try await pool.run { () throws(File.System.Delete.Error) in
-                try File.System.Delete.delete(at: path)
-            }
-        }
-
-        @inlinable
         public func existing(
             on pool: Thread.Pool
         ) async throws(Either<Thread.Pool.Error, File.System.Delete.Error>) {
@@ -75,3 +63,6 @@ extension File {
         }
     }
 #endif
+
+extension File.Delete: Swift.Equatable {}
+extension File.Delete: Swift.Hashable {}

@@ -45,34 +45,6 @@
             return Cardinal(UInt(written))
         }
 
-        @available(
-            *,
-            deprecated,
-            message: "read(from:into:) returns a Cardinal; where an Int is needed, convert it with Int(clamping:)"
-        )
-        @_disfavoredOverload
-        @inlinable
-        public func read(
-            from fd: borrowing Kernel.Descriptor,
-            into output: inout Span<Byte>.Output
-        ) async throws(File.System.IO.Error) -> Int {
-            try await capabilities.read(fd, &output)
-        }
-
-        @available(
-            *,
-            deprecated,
-            message: "write(to:from:) returns a Cardinal; where an Int is needed, convert it with Int(clamping:)"
-        )
-        @_disfavoredOverload
-        @inlinable
-        public func write(
-            to fd: borrowing Kernel.Descriptor,
-            from bytes: Span<Byte>
-        ) async throws(File.System.IO.Error) -> Int {
-            try await capabilities.write(fd, bytes)
-        }
-
         @inlinable
         public func close(_ fd: consuming Kernel.Descriptor) async {
             await capabilities.close(consume fd)

@@ -14,13 +14,6 @@ extension File.Directory {
 extension File.Directory.Create {
 
     @inlinable
-    public func callAsFunction(
-        options: File.System.Create.Directory.Options = .init()
-    ) throws(File.System.Create.Directory.Error) {
-        try File.System.Create.Directory.create(at: path, options: options)
-    }
-
-    @inlinable
     public func recursive(
         options: File.System.Create.Directory.Options = .init()
     ) throws(File.System.Create.Directory.Error) {
@@ -43,17 +36,6 @@ extension File.Directory {
     extension File.Directory.Create {
 
         @inlinable
-        public func callAsFunction(
-            on pool: Thread.Pool,
-            options: File.System.Create.Directory.Options = .init()
-        ) async throws(Either<Thread.Pool.Error, File.System.Create.Directory.Error>) {
-            let path = self.path
-            try await pool.run { () throws(File.System.Create.Directory.Error) in
-                try File.System.Create.Directory.create(at: path, options: options)
-            }
-        }
-
-        @inlinable
         public func recursive(
             on pool: Thread.Pool,
             options: File.System.Create.Directory.Options = .init()
@@ -66,3 +48,6 @@ extension File.Directory {
         }
     }
 #endif
+
+extension File.Directory.Create: Swift.Equatable {}
+extension File.Directory.Create: Swift.Hashable {}

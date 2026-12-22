@@ -9,3 +9,6 @@ extension File.System.Move {
         }
     }
 }
+
+extension File.System.Move.Options: Swift.Equatable {}
+extension File.System.Move.Options: Swift.Hashable {}

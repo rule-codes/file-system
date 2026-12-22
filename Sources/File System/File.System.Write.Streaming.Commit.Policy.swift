@@ -9,3 +9,6 @@ extension File.System.Write.Streaming.Commit {
         case direct(File.System.Write.Streaming.Direct.Options = .init())
     }
 }
+
+extension File.System.Write.Streaming.Commit.Policy: Swift.Equatable {}
+extension File.System.Write.Streaming.Commit.Policy: Swift.Hashable {}

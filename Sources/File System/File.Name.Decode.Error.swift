@@ -25,3 +25,5 @@ extension File.Name.Decode.Error {
         name.units.hexadecimal()
     }
 }
+
+extension File.Name.Decode.Error: Swift.Hashable {}

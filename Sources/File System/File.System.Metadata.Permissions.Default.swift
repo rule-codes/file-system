@@ -19,3 +19,6 @@ extension File.System.Metadata.Permissions.Default {
         [.owner.all, .group.read, .group.execute, .other.read, .other.execute]
     }
 }
+
+extension File.System.Metadata.Permissions.Default: Swift.Equatable {}
+extension File.System.Metadata.Permissions.Default: Swift.Hashable {}

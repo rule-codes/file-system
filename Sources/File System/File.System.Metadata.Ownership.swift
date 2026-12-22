@@ -121,3 +121,5 @@ extension File.System.Metadata.Ownership: Binary.Serializable {
         buffer.append(contentsOf: value.gid.underlying.bytes())
     }
 }
+
+extension File.System.Metadata.Ownership: Swift.Hashable {}

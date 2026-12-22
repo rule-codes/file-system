@@ -76,79 +76,8 @@ extension File.System.Write.Atomic {
 
 extension File.System.Write.Atomic.Error {
 
-    public var isNotFound: Bool {
-        switch self {
-        case .parentVerificationFailed(_, let code, _),
-            .destinationStatFailed(_, let code, _),
-            .tempFileCreationFailed(_, let code, _):
-            return code.isNotFound
-
-        default:
-            return false
-        }
-    }
-
-    public var isPermissionDenied: Bool {
-        switch self {
-        case .parentVerificationFailed(_, let code, _),
-            .destinationStatFailed(_, let code, _),
-            .tempFileCreationFailed(_, let code, _),
-            .writeFailed(_, _, let code, _),
-            .syncFailed(let code, _),
-            .closeFailed(let code, _),
-            .metadataPreservationFailed(_, let code, _),
-            .renameFailed(_, _, let code, _),
-            .directorySyncFailed(_, let code, _),
-            .directorySyncFailedAfterCommit(_, let code, _):
-            return code.isPermissionDenied
-
-        case .randomGenerationFailed(let code, _, _):
-            return code.isPermissionDenied
-
-        default:
-            return false
-        }
-    }
-
     public var isDestinationExists: Bool {
         if case .destinationExists = self { return true }
-        return false
-    }
-
-    public var isReadOnly: Bool {
-        switch self {
-        case .tempFileCreationFailed(_, let code, _),
-            .writeFailed(_, _, let code, _),
-            .syncFailed(let code, _),
-            .renameFailed(_, _, let code, _),
-            .directorySyncFailed(_, let code, _),
-            .directorySyncFailedAfterCommit(_, let code, _):
-            return code.isReadOnly
-
-        default:
-            return false
-        }
-    }
-
-    public var isNoSpace: Bool {
-        switch self {
-        case .tempFileCreationFailed(_, let code, _),
-            .writeFailed(_, _, let code, _),
-            .syncFailed(let code, _):
-            return code.isNoSpace
-
-        default:
-            return false
-        }
-    }
-
-    public var isDurabilityCompromised: Bool {
-        if case .directorySyncFailedAfterCommit = self { return true }
-        return false
-    }
-
-    public var isPlatformIncompatible: Bool {
-        if case .platformIncompatible = self { return true }
         return false
     }
 }

@@ -200,3 +200,6 @@ extension File.Handle {
     }
 
 }
+
+extension File.Handle: Swift.Equatable {}
+extension File.Handle: Swift.Hashable {}

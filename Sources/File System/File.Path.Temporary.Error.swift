@@ -6,3 +6,5 @@ extension File.Path.Temporary {
         case directory(File.Path.Error)
     }
 }
+
+extension File.Path.Temporary.Error: Swift.Hashable {}

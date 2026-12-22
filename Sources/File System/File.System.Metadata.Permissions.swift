@@ -141,3 +141,5 @@ extension File.System.Metadata.Permissions {
         Kernel.File.Permissions(rawValue: rawValue)
     }
 }
+
+extension File.System.Metadata.Permissions: Swift.Hashable {}

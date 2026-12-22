@@ -11,7 +11,6 @@ extension File {
         internal init(__unchecked descriptor: consuming Kernel.Descriptor) {
             self._descriptor = descriptor
         }
-
     }
 }
 
@@ -21,18 +20,6 @@ extension File.Descriptor {
     public var kernel: Kernel.Descriptor {
         _read { yield _descriptor }
     }
-
-    #if os(Windows)
-
-        public var rawValue: Kernel.Descriptor.RawValue {
-            _descriptor._rawValue
-        }
-    #else
-
-        public var rawValue: Int32 {
-            _descriptor._rawValue
-        }
-    #endif
 
     @inlinable
     public var isValid: Bool {
@@ -56,11 +43,7 @@ extension File.Descriptor {
     public consuming func close() throws(Kernel.Close.Error) {
         try Kernel.Close.close(_descriptor)
     }
-
-    public init(
-        duplicating other: borrowing File.Descriptor
-    ) throws(Kernel.Descriptor.Duplicate.Error) {
-        let newDescriptor = try Kernel.Descriptor.Duplicate.duplicate(other._descriptor)
-        self.init(__unchecked: newDescriptor)
-    }
 }
+
+extension File.Descriptor: Swift.Equatable {}
+extension File.Descriptor: Swift.Hashable {}

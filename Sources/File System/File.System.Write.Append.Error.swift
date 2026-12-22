@@ -147,3 +147,5 @@ extension File.System.Write.Append {
         }
     }
 }
+
+extension File.System.Write.Append.Error: Swift.Equatable {}

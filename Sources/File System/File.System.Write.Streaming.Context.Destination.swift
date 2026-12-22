@@ -15,3 +15,6 @@ extension File.System.Write.Streaming.Context {
         }
     }
 }
+
+extension File.System.Write.Streaming.Context.Destination: Swift.Equatable {}
+extension File.System.Write.Streaming.Context.Destination: Swift.Hashable {}

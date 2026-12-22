@@ -42,3 +42,6 @@ extension File.System.Write.Streaming.Context {
         try File.System.Write.syncFile(descriptor, durability: durability)
     }
 }
+
+extension File.System.Write.Streaming.Context: Swift.Equatable {}
+extension File.System.Write.Streaming.Context: Swift.Hashable {}

@@ -72,7 +72,13 @@ extension File.Directory.Iterator {
                 }
             } else {
 
-                entryType = statForType(name: name)
+                let entryPath = File.Directory.Entry(name: name, parent: _basePath, type: .other).validPath
+                entryType =
+                    if let entryPath {
+                        File.Directory.Entry.Kind(lstat: entryPath)
+                    } else {
+                        .other
+                    }
             }
 
             return File.Directory.Entry(name: name, parent: _basePath, type: entryType)
@@ -84,36 +90,6 @@ extension File.Directory.Iterator {
         _stream = nil
     }
 
-    private func statForType(name: File.Name) -> File.Directory.Entry.Kind {
-        guard
-            let entryPath = File.Directory.Entry(
-                name: name,
-                parent: _basePath,
-                type: .other
-            ).validPath
-        else {
-            return .other
-        }
-
-        do throws(Kernel.File.Stats.Error) {
-            let stats = try Kernel.File.Stats.lget(path: entryPath.view)
-            switch stats.type {
-            case .regular:
-                return .file
-
-            case .directory:
-                return .directory
-
-            case .link(.symbolic), .link:
-                return .symbolicLink
-
-            default:
-                return .other
-            }
-        } catch {
-            return .other
-        }
-    }
 }
 
 extension File.Directory.Iterator.Error: CustomStringConvertible {

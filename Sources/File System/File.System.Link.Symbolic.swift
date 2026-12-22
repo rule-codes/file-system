@@ -5,9 +5,6 @@ extension File.System.Link {
     public enum Symbolic {}
 }
 
-extension File.System.Link.Symbolic {
-}
-
 extension File.System.Link.Symbolic.Error {
 
     public var isAlreadyExists: Bool {
@@ -34,13 +31,6 @@ extension File.System.Link.Symbolic.Error {
     public var isReadOnly: Bool {
         if case .symlink(let e) = self {
             return e == .readOnly
-        }
-        return false
-    }
-
-    public var isNoSpace: Bool {
-        if case .symlink(let e) = self {
-            return e == .noSpace
         }
         return false
     }

@@ -25,16 +25,6 @@ extension File.Copy {
         try File.System.Copy.copy(from: path, to: destination, options: options)
         return File(destination)
     }
-
-    @discardableResult
-    @inlinable
-    public func to(
-        _ destination: File,
-        options: File.System.Copy.Options = .init()
-    ) throws(File.System.Copy.Error) -> File {
-        try File.System.Copy.copy(from: path, to: destination.path, options: options)
-        return destination
-    }
 }
 
 extension File {
@@ -44,38 +34,5 @@ extension File {
     }
 }
 
-#if Threads
-    public import Either
-    public import Thread
-
-    extension File.Copy {
-
-        @discardableResult
-        @inlinable
-        public func to(
-            _ destination: File.Path,
-            on pool: Thread.Pool,
-            options: File.System.Copy.Options = .init()
-        ) async throws(Either<Thread.Pool.Error, File.System.Copy.Error>) -> File {
-            let source = self.path
-            try await pool.run { () throws(File.System.Copy.Error) in
-                try File.System.Copy.copy(from: source, to: destination, options: options)
-            }
-            return File(destination)
-        }
-
-        @discardableResult
-        @inlinable
-        public func to(
-            _ destination: File,
-            on pool: Thread.Pool,
-            options: File.System.Copy.Options = .init()
-        ) async throws(Either<Thread.Pool.Error, File.System.Copy.Error>) -> File {
-            let source = self.path
-            try await pool.run { () throws(File.System.Copy.Error) in
-                try File.System.Copy.copy(from: source, to: destination.path, options: options)
-            }
-            return destination
-        }
-    }
-#endif
+extension File.Copy: Swift.Equatable {}
+extension File.Copy: Swift.Hashable {}

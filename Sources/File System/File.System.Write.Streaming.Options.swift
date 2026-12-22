@@ -13,3 +13,6 @@ extension File.System.Write.Streaming {
         }
     }
 }
+
+extension File.System.Write.Streaming.Options: Swift.Equatable {}
+extension File.System.Write.Streaming.Options: Swift.Hashable {}

@@ -41,3 +41,6 @@ extension File.System.Metadata {
         }
     }
 }
+
+extension File.System.Metadata.Info: Swift.Equatable {}
+extension File.System.Metadata.Info: Swift.Hashable {}

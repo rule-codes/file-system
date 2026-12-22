@@ -8,24 +8,6 @@ extension File.Directory.Contents {
     }
 }
 
-extension File.Directory.Contents.Error {
-
-    public var isNotFound: Bool {
-        if case .pathNotFound = self { return true }
-        return false
-    }
-
-    public var isPermissionDenied: Bool {
-        if case .permissionDenied = self { return true }
-        return false
-    }
-
-    public var isNotADirectory: Bool {
-        if case .notADirectory = self { return true }
-        return false
-    }
-}
-
 extension File.Directory.Contents.Error: CustomStringConvertible {
     public var description: Swift.String {
         switch self {
@@ -43,3 +25,5 @@ extension File.Directory.Contents.Error: CustomStringConvertible {
         }
     }
 }
+
+extension File.Directory.Contents.Error: Swift.Hashable {}

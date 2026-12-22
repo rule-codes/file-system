@@ -56,8 +56,12 @@ extension File.System {
         }
 
         private static func home() throws(Error) -> File.Path {
-            let data = Environment.read("XDG_DATA_HOME").flatMap { $0.isEmpty ? nil : $0 }
-            guard let base = data ?? Environment.read("HOME").flatMap({ $0.isEmpty ? nil : $0 + "/.local/share" }) else {
+            let base: Swift.String
+            if let data = Environment.read("XDG_DATA_HOME"), !data.isEmpty {
+                base = data
+            } else if let home = Environment.read("HOME"), !home.isEmpty {
+                base = home + "/.local/share"
+            } else {
                 throw .unavailable
             }
             do throws(File.Path.Error) {

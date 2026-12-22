@@ -32,3 +32,6 @@ extension File.Directory.Entry {
         }
     }
 }
+
+extension File.Directory.Entry: Swift.Equatable {}
+extension File.Directory.Entry: Swift.Hashable {}

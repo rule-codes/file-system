@@ -9,3 +9,5 @@ extension File.System.Metadata.Ownership {
         case chown(Kernel.File.Chown.Error)
     }
 }
+
+extension File.System.Metadata.Ownership.Error: Swift.Equatable {}

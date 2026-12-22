@@ -25,3 +25,6 @@ extension File.System.Write.Atomic {
         }
     }
 }
+
+extension File.System.Write.Atomic.Options: Swift.Equatable {}
+extension File.System.Write.Atomic.Options: Swift.Hashable {}

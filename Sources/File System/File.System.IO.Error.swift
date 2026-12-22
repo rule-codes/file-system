@@ -29,3 +29,7 @@
         }
     }
 #endif
+
+#if IO
+    extension File.System.IO.Error: Swift.Equatable {}
+#endif

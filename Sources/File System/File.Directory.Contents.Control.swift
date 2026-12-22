@@ -7,3 +7,5 @@ extension File.Directory.Contents {
         case `break`
     }
 }
+
+extension File.Directory.Contents.Control: Swift.Sendable {}

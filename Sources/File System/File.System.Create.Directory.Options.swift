@@ -11,3 +11,6 @@ extension File.System.Create.Directory {
         }
     }
 }
+
+extension File.System.Create.Directory.Options: Swift.Equatable {}
+extension File.System.Create.Directory.Options: Swift.Hashable {}

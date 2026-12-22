@@ -6,3 +6,5 @@ extension File.System.Link.Symbolic {
         case symlink(Kernel.Link.Symbolic.Error)
     }
 }
+
+extension File.System.Link.Symbolic.Error: Swift.Equatable {}

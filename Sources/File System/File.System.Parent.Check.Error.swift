@@ -20,41 +20,6 @@ extension File.System.Parent.Check {
     }
 }
 
-extension File.System.Parent.Check.Error {
-
-    public var isNotFound: Bool {
-        if case .missing = self { return true }
-        if case .creationFailed(_, let e) = self, e.isParentNotFound { return true }
-        return false
-    }
-
-    public var isPermissionDenied: Bool {
-        if case .accessDenied = self { return true }
-        if case .creationFailed(_, let e) = self, e.isPermissionDenied { return true }
-        return false
-    }
-
-    public var isNotDirectory: Bool {
-        if case .notDirectory = self { return true }
-        return false
-    }
-
-    public var isInvalidPath: Bool {
-        if case .invalidPath = self { return true }
-        return false
-    }
-
-    public var isNetworkPathNotFound: Bool {
-        if case .networkPathNotFound = self { return true }
-        return false
-    }
-
-    public var isCreationFailed: Bool {
-        if case .creationFailed = self { return true }
-        return false
-    }
-}
-
 extension File.System.Parent.Check.Error: CustomStringConvertible {
     public var description: Swift.String {
         switch self {

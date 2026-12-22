@@ -14,25 +14,8 @@ extension File.Directory {
 extension File.Directory.Delete {
 
     @inlinable
-    public func callAsFunction() throws(File.System.Delete.Error) {
-        try File.System.Delete.delete(at: path)
-    }
-
-    @inlinable
     public func recursive() throws(File.System.Delete.Error) {
         try File.System.Delete.delete(at: path, contents: .deleted)
-    }
-
-    @inlinable
-    public func existing() throws(File.System.Delete.Error) {
-        do throws(File.System.Delete.Error) {
-            try File.System.Delete.delete(at: path)
-        } catch {
-            if error.isNotFound {
-                return
-            }
-            throw error
-        }
     }
 }
 
@@ -51,40 +34,14 @@ extension File.Directory {
     extension File.Directory.Delete {
 
         @inlinable
-        public func callAsFunction(
-            on pool: Thread.Pool
-        ) async throws(Either<
-            Thread.Pool.Error, File.System.Delete.Error
-        >) {
-            let path = self.path
-            try await pool.run { () throws(File.System.Delete.Error) in
-                try File.System.Delete.delete(at: path)
-            }
-        }
-
-        @inlinable
         public func recursive(on pool: Thread.Pool) async throws(Either<Thread.Pool.Error, File.System.Delete.Error>) {
             let path = self.path
             try await pool.run { () throws(File.System.Delete.Error) in
                 try File.System.Delete.delete(at: path, contents: .deleted)
             }
         }
-
-        @inlinable
-        public func existing(
-            on pool: Thread.Pool
-        ) async throws(Either<Thread.Pool.Error, File.System.Delete.Error>) {
-            let path = self.path
-            do throws(Either<Thread.Pool.Error, File.System.Delete.Error>) {
-                try await pool.run { () throws(File.System.Delete.Error) in
-                    try File.System.Delete.delete(at: path)
-                }
-            } catch {
-                if case .right(let deleteError) = error, deleteError.isNotFound {
-                    return
-                }
-                throw error
-            }
-        }
     }
 #endif
+
+extension File.Directory.Delete: Swift.Equatable {}
+extension File.Directory.Delete: Swift.Hashable {}

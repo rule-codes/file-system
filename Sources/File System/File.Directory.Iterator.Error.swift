@@ -38,3 +38,5 @@ extension File.Directory.Iterator.Error {
         return false
     }
 }
+
+extension File.Directory.Iterator.Error: Swift.Equatable {}

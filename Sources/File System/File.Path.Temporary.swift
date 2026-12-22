@@ -31,7 +31,11 @@ extension File.Path.Temporary {
         #if os(Windows)
             Environment.read("TEMP") ?? Environment.read("TMP") ?? "C:\\Temp"
         #else
-            Environment.read("TMPDIR") ?? "/tmp"
+            var text: Swift.String = "/tmp"
+            if let value = Environment.read("TMPDIR") {
+                text = value
+            }
+            return text
         #endif
     }
 
