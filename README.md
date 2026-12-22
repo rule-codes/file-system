@@ -1,29 +1,212 @@
 # file-system
 
-Use this package when your code reads, writes, lists, copies, moves or deletes files and directories, and you want writes that can't leave a half-written file and errors you can switch over. Start from `File` for a single file and `File.Directory` for a folder; `File.System` holds the same operations as static functions on paths. If you only need path values, use path. If you need the raw system calls, use kernel.
+Use this package when your code reads, writes, lists, copies, moves or deletes files and directories, and you want writes that can't leave a half-written file and errors you can switch over.
 
-## Laws
+Class: composition.
 
-- `File.System.Write.Atomic` writes a hidden temporary file beside the destination and renames it into place, so a reader sees either the old file or the whole new one. If anything fails before the rename, the temporary file is removed.
-- By default an atomic write replaces an existing file, keeps that file's permissions, and leaves ownership and timestamps as the new file has them. It syncs the file, then after the rename syncs the parent directory. With `dataOnly` durability only the file's data is synced, with `none` nothing is, and in both cases the directory is not synced.
-- If the directory sync fails after the rename, the write still throws, but the new file is already in place. Don't retry it as if nothing was written.
-- An atomic or streaming write needs the parent directory to exist unless `createIntermediates` is true. The `noClobber` strategy refuses a destination that exists.
-- `File.System.Write.Atomic.free(_:to:options:createIntermediates:)` and `File.System.Move.free(from:to:)` never replace a file. When the name is taken they use the first free name numbered as Finder numbers a copy: `Report 2.pdf`, then `Report 3.pdf`. A move whose source already has one of those names leaves it where it is.
-- A streaming write is atomic in the same way by default. Its direct mode writes in place: it truncates an existing file by default, refuses one with the `create` strategy, and a failure partway leaves the bytes written so far. With a fill closure, returning 0 ends the write and returning more than the buffer holds throws.
-- Appending creates a missing file with permissions 0644 unless others are asked for. An existing file keeps its permissions.
-- Reading a whole file takes its size when it is opened and reads that many bytes. Reading a directory throws. A range read returns fewer bytes when the file ends first. `File.Read.ifExists()` returns nil only when nothing is at the path; a directory still throws.
-- Listing a directory leaves out `.` and `..` and returns entries in the order the system gives them, unsorted. A symbolic link is listed as a link and not followed, so `File.Directory.files` and `File.Directory.directories` leave links out.
-- `File.Directory.Walk` visits each entry before its contents. A `maxDepth` of 0 gives only the directory's own entries. Hidden entries are included and symbolic links are not followed unless asked. When links are followed, each directory is visited once by device and inode, so a link cycle ends. `skip` leaves out an entry's subtree, while `break` or a throwing body stops the whole walk, not only the current level. An entry whose name can't be a path component is skipped by default.
-- Deleting never follows a symbolic link: the link goes and its target stays, also inside a recursive delete. Deleting a non-empty directory throws unless the delete is recursive. `ifExists()` ignores only a missing path.
-- Copying refuses an existing destination, copies permissions and timestamps, and follows symbolic links by default. A recursive copy with `overwrite` deletes the destination first. If it then fails, the partial copy is removed. Without following, links inside the tree are recreated pointing at the same target, and devices, pipes and sockets are skipped.
-- Moving refuses an existing destination by default, even a dangling symbolic link. Across volumes a file is copied with its attributes and then the source is deleted.
-- Creating a directory throws if it exists. Creating it recursively succeeds when a directory is already there. New directories are created with permissions 0755.
-- `File.Name` keeps the bytes the system returned, which need not be UTF-8. Converting to `String` gives nil for such a name, and the lossy form uses the replacement character.
-- `File.Path.Component.init(cleaning:)` applies the POSIX and Windows rules together on every platform: forbidden, control and format characters become spaces, runs of white space become one space, leading and trailing spaces and dots go, and a Windows device name such as `con.txt` gets `_` after its first part. Cleaning a cleaned name changes nothing.
-- `File.Path.Component.bounded(to:)` cuts to 255 UTF-8 bytes by default, on a character boundary, and may leave a trailing space or dot. A component's extension is what follows its last dot. A name whose only dot leads, such as `.profile`, has none.
-- `File.Path.Temporary.deterministic(prefix:key:suffix:)` gives the same path for the same inputs, under `TMPDIR` or `/tmp` (`TEMP`, `TMP` or `C:\Temp` on Windows), with unsafe characters in the key sanitized.
-- `File.System.same(_:_:)` compares device and inode after following symbolic links, so two paths to one file are the same.
-- `File.System.Trash.move(_:)` uses the system trash on Apple platforms. On Linux it uses the XDG home trash and writes a `.trashinfo` with the percent-encoded path and the local date and time, numbering a name that is already there. Windows has no trash.
-- With the `Threads` trait, an operation also has an asynchronous form that takes the pool it runs on, as in `create.recursive(on: .shared)`, and throws an `Either` of the pool's error and the operation's. The trait only adds: a call without `on:` is the synchronous one, also in async code, so code written without the trait still builds when another package in the graph turns it on.
-- `File.Directory.Watch` runs on Apple platforms only. It first yields every directory it watches, the root included, then yields a directory each time an entry in it is added, removed or renamed. A file edited in place is not reported. Hidden directories are not watched by default, and watching more than `limit` directories (1024 by default) throws, as does removing the watched directory. With a `latency`, a burst of changes in one directory is reported once. Cancelling the consuming task ends the watch and closes every descriptor.
-- With the trait `Interface`, the product `File System Interface` holds two contracts. `File.System.Reading` is looking at a path: `exists`, `info`, `bytes` and `list`. `File.System.Writing` is changing what is at a path: an atomic `write` of owned bytes, `delete`, `copy` and `move`. The value `.system` of each answers with the static functions of `File.System`, so the laws above hold for it. A value you build yourself touches no file. Code that is handed only a `Reading` cannot change a file. Each call blocks its thread.
+Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence), from €1,000 a year.
+
+## Install
+
+- `.package(url: "https://github.com/rule-codes/file-system", branch: "main")`
+- `.product(name: "File System", package: "file-system")`
+- `.product(name: "File System Interface", package: "file-system")`
+- `.product(name: "File System Test Support", package: "file-system")`
+- `.product(name: "File System Foundation Integration", package: "file-system")`
+
+## Products
+
+- `File System` (library)
+- `File System Interface` (library)
+- `File System Test Support` (library)
+- `File System Foundation Integration` (library)
+
+## Traits
+
+- `Watch`
+- `Threads`
+- `Glob`
+- `IO`
+- `Interface`
+
+## Platforms
+
+- macOS 27
+- iOS 27
+- tvOS 27
+- watchOS 27
+- visionOS 27
+
+## Interface
+
+### File_System
+
+- `File.Copy` (struct)
+- `File.Create` (struct)
+- `File.Delete` (struct)
+- `File.Descriptor` (struct)
+- `File.Descriptor.Open` (struct)
+- `File.Descriptor.Open.Error` (enum)
+- `File.Directory` (struct)
+- `File.Directory.Contents` (enum)
+- `File.Directory.Contents.Control` (enum)
+- `File.Directory.Contents.Error` (enum)
+- `File.Directory.Contents.Iterator` (struct)
+- `File.Directory.Contents.Iterator.Handle` (class)
+- `File.Directory.Copy` (struct)
+- `File.Directory.Create` (struct)
+- `File.Directory.Delete` (struct)
+- `File.Directory.Directories` (struct)
+- `File.Directory.Entries` (struct)
+- `File.Directory.Entry` (struct)
+- `File.Directory.Entry.Kind` (enum)
+- `File.Directory.Files` (struct)
+- `File.Directory.Glob` (struct)
+- `File.Directory.Glob.Match` (struct)
+- `File.Directory.Iterator` (struct)
+- `File.Directory.Iterator.Error` (enum)
+- `File.Directory.Move` (struct)
+- `File.Directory.Stat` (struct)
+- `File.Directory.Walk` (struct)
+- `File.Directory.Walk.Control` (enum)
+- `File.Directory.Walk.Error` (enum)
+- `File.Directory.Walk.Options` (struct)
+- `File.Directory.Walk.Undecodable` (enum)
+- `File.Directory.Walk.Undecodable.Context` (struct)
+- `File.Directory.Walk.Undecodable.Policy` (enum)
+- `File.Handle` (struct)
+- `File.Handle.Error` (enum)
+- `File.Handle.Open` (struct)
+- `File.Handle.Open.Error` (enum)
+- `File.Link` (struct)
+- `File.Link.Target` (struct)
+- `File.Move` (struct)
+- `File.Name` (struct)
+- `File.Name.Decode` (enum)
+- `File.Name.Decode.Error` (struct)
+- `File.Open` (struct)
+- `File.Open.Error` (typealias)
+- `File.Read` (struct)
+- `File.Stat` (struct)
+- `File.System` (enum)
+- `File.System.Canonical` (enum)
+- `File.System.Canonical.Error` (enum)
+- `File.System.Copy` (enum)
+- `File.System.Copy.Error` (typealias)
+- `File.System.Copy.Options` (typealias)
+- `File.System.Create` (enum)
+- `File.System.Create.Directory` (enum)
+- `File.System.Create.Directory.Error` (enum)
+- `File.System.Create.Directory.Options` (struct)
+- `File.System.Create.Options` (struct)
+- `File.System.Delete` (enum)
+- `File.System.Delete.Contents` (enum)
+- `File.System.Delete.Error` (enum)
+- `File.System.Delete.Options` (struct)
+- `File.System.Error` (enum)
+- `File.System.IO` (enum)
+- `File.System.IO.Capabilities` (struct)
+- `File.System.IO.Error` (enum)
+- `File.System.Intermediates` (enum)
+- `File.System.Link` (enum)
+- `File.System.Link.Hard` (enum)
+- `File.System.Link.Hard.Error` (enum)
+- `File.System.Link.Read` (enum)
+- `File.System.Link.Read.Target` (enum)
+- `File.System.Link.Read.Target.Error` (enum)
+- `File.System.Link.Resolution` (enum)
+- `File.System.Link.Symbolic` (enum)
+- `File.System.Link.Symbolic.Error` (enum)
+- `File.System.Metadata` (enum)
+- `File.System.Metadata.Attributes` (enum)
+- `File.System.Metadata.Attributes.Error` (typealias)
+- `File.System.Metadata.Info` (struct)
+- `File.System.Metadata.Info.Times` (struct)
+- `File.System.Metadata.Kind` (enum)
+- `File.System.Metadata.Ownership` (struct)
+- `File.System.Metadata.Ownership.Error` (enum)
+- `File.System.Metadata.Permissions` (struct)
+- `File.System.Metadata.Permissions.Class` (struct)
+- `File.System.Metadata.Permissions.Default` (struct)
+- `File.System.Metadata.Permissions.Error` (enum)
+- `File.System.Move` (enum)
+- `File.System.Move.Error` (enum)
+- `File.System.Move.Options` (struct)
+- `File.System.Parent` (enum)
+- `File.System.Parent.Check` (enum)
+- `File.System.Parent.Check.Error` (enum)
+- `File.System.Parent.Check.Operation` (enum)
+- `File.System.Read` (enum)
+- `File.System.Read.Full` (enum)
+- `File.System.Read.Full.Error` (enum)
+- `File.System.Read.Range` (enum)
+- `File.System.Read.Range.Error` (enum)
+- `File.System.Stat` (enum)
+- `File.System.Trash` (enum)
+- `File.System.Trash.Error` (enum)
+- `File.System.Write` (enum)
+- `File.System.Write.Append` (enum)
+- `File.System.Write.Append.Error` (enum)
+- `File.System.Write.Atomic` (enum)
+- `File.System.Write.Atomic.Commit` (enum)
+- `File.System.Write.Atomic.Commit.Phase` (enum)
+- `File.System.Write.Atomic.Error` (enum)
+- `File.System.Write.Atomic.Options` (struct)
+- `File.System.Write.Atomic.Ownership` (enum)
+- `File.System.Write.Atomic.Preservation` (struct)
+- `File.System.Write.Atomic.Strategy` (enum)
+- `File.System.Write.Durability` (enum)
+- `File.System.Write.Streaming` (enum)
+- `File.System.Write.Streaming.Atomic` (enum)
+- `File.System.Write.Streaming.Atomic.Options` (struct)
+- `File.System.Write.Streaming.Atomic.Strategy` (enum)
+- `File.System.Write.Streaming.Commit` (enum)
+- `File.System.Write.Streaming.Commit.Policy` (enum)
+- `File.System.Write.Streaming.Context` (struct)
+- `File.System.Write.Streaming.Context.Destination` (struct)
+- `File.System.Write.Streaming.Direct` (enum)
+- `File.System.Write.Streaming.Direct.Options` (struct)
+- `File.System.Write.Streaming.Direct.Strategy` (enum)
+- `File.System.Write.Streaming.Error` (enum)
+- `File.System.Write.Streaming.Options` (struct)
+- `File.Write` (struct)
+- `Path.Application` (enum)
+- `Path.Property` (struct)
+- `Path.Temporary` (enum)
+- `Path.Temporary.Error` (enum)
+
+### File_System_Interface
+
+- `File.System.Reading` (struct)
+- `File.System.Reading.Interface` (protocol)
+- `File.System.Writing` (struct)
+- `File.System.Writing.Interface` (protocol)
+
+### File_System_Test_Support
+
+- `File.Directory.Temporary` (enum)
+- `File.Directory.Temporary.Error` (enum)
+- `File.Directory.Temporary.Scope` (struct)
+- `File.Temporary` (struct)
+- `Test` (enum)
+- `Test.Delay` (enum)
+- `Test.Glob` (enum)
+- `Test.Glob.Fixture` (enum)
+- `Test.Glob.Fixture.Error` (enum)
+- `Test.Retry` (enum)
+
+## Operations
+
+### `File.System.Reading`
+
+- `exists(at:)`
+- `info(at:links:)`
+- `bytes(at:)`
+- `list(at:)`
+
+### `File.System.Writing`
+
+- `write(_:to:intermediates:options:)`
+- `delete(at:contents:)`
+- `copy(from:to:options:)`
+- `move(from:to:options:)`
