@@ -40,7 +40,7 @@
             var stale = false
             guard
                 case .success(let url) = Result(catching: {
-                    try unsafe URL(
+                    try URL(
                         resolvingBookmarkData: Data(bytes.map(UInt8.init(bitPattern:))),
                         options: Self.resolution,
                         relativeTo: nil,
