@@ -1,0 +1,90 @@
+#if canImport(Darwin) || os(Linux)
+    import File_System_Test_Support
+    import Kernel
+    import Kernel_File
+    import Testing
+
+    import File_System
+
+    @Suite struct `File.System.Metadata.Immutability Tests` {}
+
+    extension `File.System.Metadata.Immutability Tests` {
+        @Test
+        func `an ordinary file is not immutable`() throws {
+            try File.Directory.temporary { dir in
+                let filePath = dir.path / "letter.txt"
+                let empty: [Byte] = []
+                try File.System.Write.Atomic.write(empty.span, to: filePath)
+
+                #expect(try !File.System.Metadata.Immutability.isSet(at: filePath))
+                #expect(try !File.System.Metadata.Immutability.isSet(at: filePath, links: .unfollowed))
+            }
+        }
+
+        @Test
+        func `a missing file is not found`() {
+            let filePath = File.Path("/nonexistent-immutability/letter.txt")
+
+            #expect(throws: File.System.Metadata.Immutability.Error.notFound) {
+                _ = try File.System.Metadata.Immutability.isSet(at: filePath)
+            }
+        }
+
+        #if canImport(Darwin)
+            @Test
+            func `an immutable file refuses a write and a delete until it is released`() throws {
+                try File.Directory.temporary { dir in
+                    let filePath = dir.path / "letter.txt"
+                    let empty: [Byte] = []
+                    try File.System.Write.Atomic.write(empty.span, to: filePath)
+                    let value = [Byte](utf8: "more")
+
+                    try File.System.Metadata.Immutability.set(at: filePath)
+                    defer { release(filePath) }
+
+                    #expect(try File.System.Metadata.Immutability.isSet(at: filePath))
+                    #expect(throws: File.System.Write.Append.Error.self) {
+                        try File.System.Write.Append.append(value.span, to: filePath)
+                    }
+                    let deletion = #expect(throws: File.System.Delete.Error.self) {
+                        try File.System.Delete.delete(at: filePath)
+                    }
+                    #expect(deletion?.isPermissionDenied == true)
+
+                    try File.System.Metadata.Immutability.remove(at: filePath)
+
+                    #expect(try !File.System.Metadata.Immutability.isSet(at: filePath))
+                    try File.System.Write.Append.append(value.span, to: filePath)
+                    try File.System.Delete.delete(at: filePath)
+                }
+            }
+
+            @Test
+            func `a link is locked apart from its target`() throws {
+                try File.Directory.temporary { dir in
+                    let filePath = dir.path / "letter.txt"
+                    let linkPath = dir.path / "link"
+                    let empty: [Byte] = []
+                    try File.System.Write.Atomic.write(empty.span, to: filePath)
+                    try File.System.Link.Symbolic.create(at: linkPath, pointingTo: filePath)
+
+                    try File.System.Metadata.Immutability.set(at: linkPath, links: .unfollowed)
+                    defer { release(linkPath) }
+
+                    #expect(try File.System.Metadata.Immutability.isSet(at: linkPath, links: .unfollowed))
+                    #expect(try !File.System.Metadata.Immutability.isSet(at: filePath))
+                }
+            }
+        #endif
+    }
+
+    #if canImport(Darwin)
+        private func release(_ path: File.Path) {
+            do throws(File.System.Metadata.Immutability.Error) {
+                try File.System.Metadata.Immutability.remove(at: path, links: .unfollowed)
+            } catch {
+                #expect(error == .notFound)
+            }
+        }
+    #endif
+#endif
