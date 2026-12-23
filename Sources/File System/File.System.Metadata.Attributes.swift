@@ -36,13 +36,21 @@ extension File.System.Metadata.Attributes {
         to value: borrowing Swift.Span<Byte>,
         at path: borrowing File.Path
     ) throws(Error) {
-        try value.withUnsafeBytes { bytes throws(Error) in
+        #if os(Windows)
             try unsafe Kernel.File.Attributes.Extended.set(
                 name: name,
-                value: bytes,
+                value: value.bytes,
                 path: path.view
             )
-        }
+        #else
+            try value.withUnsafeBytes { bytes throws(Error) in
+                try unsafe Kernel.File.Attributes.Extended.set(
+                    name: name,
+                    value: bytes,
+                    path: path.view
+                )
+            }
+        #endif
     }
 
     public static func remove(
