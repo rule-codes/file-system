@@ -4,8 +4,8 @@ extension File.System {
 }
 
 #if os(Linux)
-    internal import Environment
     internal import ISO_9945_Kernel_Time
+    internal import Kernel
     internal import Time
 
     extension File.System.Trash {
@@ -56,19 +56,8 @@ extension File.System {
         }
 
         private static func home() throws(Error) -> File.Path {
-            let base: Swift.String
-            if let data = Environment.read("XDG_DATA_HOME"), !data.isEmpty {
-                base = data
-            } else if let home = Environment.read("HOME"), !home.isEmpty {
-                base = home + "/.local/share"
-            } else {
-                throw .unavailable
-            }
-            do throws(File.Path.Error) {
-                return try File.Path(base) / "Trash"
-            } catch {
-                throw .unavailable
-            }
+            guard let data = Kernel.Folder.data.path else { throw .unavailable }
+            return data / "Trash"
         }
 
         private static func component(_ name: Swift.String) throws(Error) -> File.Path.Component {

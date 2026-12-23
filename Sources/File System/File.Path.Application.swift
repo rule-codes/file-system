@@ -9,7 +9,8 @@ extension File.Path.Application {
 
     public static var support: File.Path {
         get throws(File.Path.Error) {
-            try File.Path(Kernel.Application.support)
+            guard let path = Kernel.Folder.data.path else { throw .empty }
+            return path
         }
     }
 }
