@@ -47,6 +47,7 @@ let package = Package(
             branch: "main"
         ),
         .package(url: "https://github.com/rule-codes/binary", branch: "main", traits: ["Serializer"]),
+        .package(url: "https://github.com/rule-codes/clock", branch: "main"),
         .package(
             url: "https://github.com/rule-codes/glob",
             branch: "main"
@@ -144,6 +145,7 @@ let package = Package(
                 .target(name: "File System"),
                 .target(name: "File System Interface"),
                 .target(name: "File System Test Support"),
+                .product(name: "Clock Concurrency", package: "clock"),
                 .product(name: "Either", package: "either"),
                 .product(name: "Glob", package: "glob"),
                 .product(name: "Kernel", package: "kernel"),

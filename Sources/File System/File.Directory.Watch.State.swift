@@ -5,20 +5,18 @@
         import Kernel
         import Kernel_File
         import Kernel_Event
-        import Synchronization
 
         extension File.Directory.Watch {
             internal actor State {
                 nonisolated private let events: Kernel.Event.Actor
 
-                // SAFETY: resume() runs in a task cancellation handler, which is synchronous and off the actor; it must take the waiting continuation without an await.
-                nonisolated private let waiter = Mutex<CheckedContinuation<Void, Never>?>(nil)
+                nonisolated private let signal = File.Watch.Signal()
 
                 private let root: File.Path
 
                 private let options: Options
 
-                private var watched: [File.Path: Watched] = [:]
+                private var watched: [File.Path: File.Watch.Subscription] = [:]
 
                 private var pending: [File.Path] = []
 
@@ -47,13 +45,6 @@
         }
 
         extension File.Directory.Watch.State {
-            private struct Watched {
-                let registration: Kernel.Event.Registration
-                let task: Task<Void, Never>
-            }
-
-            private static let interest: Kernel.Event.Interest = [.change, .rename, .delete, .revoke]
-
             nonisolated internal var unownedExecutor: UnownedSerialExecutor {
                 unsafe events.unownedExecutor
             }
@@ -70,7 +61,7 @@
             }
 
             nonisolated internal func resume() {
-                waiter.withLock { $0.take() }?.resume()
+                signal.resume()
             }
 
             private func advance() async throws(File.Directory.Watch.Error) -> File.Directory? {
@@ -87,26 +78,11 @@
                     if !pending.isEmpty {
                         return File.Directory(pending.removeFirst())
                     }
-                    await changed()
+                    await signal.wait()
+                    _ = signal.lower()
                     guard !pending.isEmpty, options.latency > .zero else { continue }
 
                     await options.pause(options.latency)
-                }
-            }
-
-            private func changed() async {
-                await withTaskCancellationHandler {
-                    await withCheckedContinuation { (continuation: CheckedContinuation<Void, Never>) in
-                        waiter.withLock { waiting in
-                            if Task.isCancelled {
-                                continuation.resume()
-                            } else {
-                                waiting = continuation
-                            }
-                        }
-                    }
-                } onCancel: {
-                    resume()
                 }
             }
 
@@ -117,7 +93,7 @@
                 } catch {
                     failure = if case .list = error, path == root { .removed(root) } else { error }
                 }
-                resume()
+                signal.raise()
             }
         }
 
@@ -169,7 +145,7 @@
 
                 let descriptor: Kernel.Descriptor
                 do throws(Kernel.File.Open.Error) {
-                    descriptor = try Kernel.File.Open.open(path: path.view, mode: .read, permissions: Kernel.File.Permissions(rawValue: 0), options: [.eventOnly, .execClose, .noFollow])
+                    descriptor = try File.Watch.Subscription.descriptor(at: path, options: .noFollow)
                 } catch {
                     if case .handle(.limit) = error { throw .open(path, error) }
                     guard path == root else { return false }
@@ -178,7 +154,7 @@
 
                 let registration: Kernel.Event.Registration
                 do throws(Kernel.Event.Failure) {
-                    registration = try await events.register(descriptor, for: Self.interest)
+                    registration = try await events.register(descriptor, for: File.Watch.Subscription.interest)
                 } catch {
                     throw .events(error)
                 }
@@ -190,7 +166,7 @@
                 let task = Task { [weak self] in
                     while true {
                         do throws(Kernel.Event.Failure) {
-                            try await registration.wait(for: Self.interest)
+                            try await registration.wait(for: File.Watch.Subscription.interest)
                         } catch {
                             return
                         }
@@ -198,7 +174,7 @@
                         await state.receive(registration, path)
                     }
                 }
-                watched[path] = Watched(registration: registration, task: task)
+                watched[path] = File.Watch.Subscription(registration: registration, task: task)
                 queue(path)
                 return true
             }
@@ -216,26 +192,15 @@
             private func drop(_ path: File.Path) async {
                 let paths = watched.keys.filter { $0.hasPrefix(path) }
                 pending.removeAll { $0.hasPrefix(path) }
-                await close(paths.compactMap { watched.removeValue(forKey: $0) })
+                await File.Watch.Subscription.close(paths.compactMap { watched.removeValue(forKey: $0) })
             }
 
             private func finish() async {
                 finished = true
-                var removed: [File.Path: Watched] = [:]
+                var removed: [File.Path: File.Watch.Subscription] = [:]
                 swap(&removed, &watched)
                 pending.removeAll()
-                await close(Array((consume removed).values))
-            }
-
-            private func close(_ removed: consuming [Watched]) async {
-                let tasks = removed.map(\.task)
-                var registrations = removed.map(\.registration)
-                _ = consume removed
-                for task in tasks { task.cancel() }
-                for task in tasks { await task.value }
-                while !registrations.isEmpty {
-                    await Kernel.Event.Registration.close(registrations.removeLast())
-                }
+                await File.Watch.Subscription.close(Array((consume removed).values))
             }
         }
 

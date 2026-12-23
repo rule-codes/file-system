@@ -28,15 +28,7 @@
                     self.limit = limit
                     self.latency = latency
                     self.descend = descend
-                    self.pause = { duration in
-                        // swift-linter:disable:next do throws for typed catch
-                        // REASON: Clock.sleep throws untyped CancellationError, its only failure; a cancelled pause ends early and the watch then sees the cancellation.
-                        do {
-                            try await clock.sleep(for: duration)
-                        } catch {
-                            return
-                        }
-                    }
+                    self.pause = File.Watch.pause(on: clock)
                 }
             }
         }

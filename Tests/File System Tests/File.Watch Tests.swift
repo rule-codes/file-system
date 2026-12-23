@@ -1,0 +1,230 @@
+#if Watch
+    #if os(macOS)
+
+        import Clock_Concurrency
+        import Testing
+
+        import Kernel
+        import Kernel_File
+        import File_System
+        import File_System_Test_Support
+
+        @Suite struct `File.Watch Tests` {}
+
+        extension `File.Watch Tests` {
+
+            static func write(_ text: Swift.String, to path: File.Path) throws(File.System.Write.Atomic.Error) {
+                try File(path).write.atomic(text)
+            }
+
+            static func node(_ path: File.Path) throws(Kernel.File.Stats.Error) -> Kernel.Inode {
+                try File.System.Stat.info(at: path).inode
+            }
+
+            static func descriptors(on nodes: [Kernel.Inode]) throws(File.Directory.Contents.Error) -> Int {
+                let table: File.Path = "/dev/fd"
+                var count = 0
+                for entry in try File.Directory.Contents.list(at: File.Directory(table)) {
+                    guard let path = entry.validPath else { continue }
+                    do throws(Kernel.File.Stats.Error) {
+                        if nodes.contains(try File.System.Stat.info(at: path).inode) { count += 1 }
+                    } catch {
+                        continue
+                    }
+                }
+                return count
+            }
+
+            @Test
+            func `a write into the file is reported`() async throws {
+                try await File.Directory.temporary { dir in
+                    let path = dir.path / "document"
+                    try Self.write("before", to: path)
+                    let node = try Self.node(path)
+
+                    var iterator = File(path).watch().makeAsyncIterator()
+                    #expect(try await iterator.next()?.path == path)
+
+                    try File.System.Write.Append.append([Byte](utf8: "more"), to: path)
+
+                    #expect(try await iterator.next()?.path == path)
+                    #expect(try Self.node(path) == node)
+                }
+            }
+
+            @Test
+            func `a rename and a deletion are reported`() async throws {
+                try await File.Directory.temporary { dir in
+                    let path = dir.path / "document"
+                    try Self.write("text", to: path)
+
+                    var iterator = File(path).watch().makeAsyncIterator()
+                    _ = try await iterator.next()
+
+                    try File.System.Move.move(from: path, to: dir.path / "moved")
+                    #expect(try await iterator.next()?.path == path)
+
+                    try File.System.Move.move(from: dir.path / "moved", to: path)
+                    #expect(try await iterator.next()?.path == path)
+
+                    try File.System.Delete.delete(at: path)
+                    #expect(try await iterator.next()?.path == path)
+                    #expect(!File.System.Stat.exists(at: path))
+                }
+            }
+
+            @Test
+            func `after an atomic write the watch goes on with the new file`() async throws {
+                try await File.Directory.temporary { dir in
+                    let path = dir.path / "document"
+                    try Self.write("first", to: path)
+                    let old = try Self.node(path)
+
+                    var iterator = File(path).watch().makeAsyncIterator()
+                    _ = try await iterator.next()
+
+                    try Self.write("second", to: path)
+                    #expect(try await iterator.next()?.path == path)
+                    let new = try Self.node(path)
+                    #expect(new != old)
+
+                    try File.System.Write.Append.append([Byte](utf8: "more"), to: path)
+                    #expect(try await iterator.next()?.path == path)
+                    #expect(try Self.descriptors(on: [old]) == 0)
+                    #expect(try Self.descriptors(on: [new]) == 1)
+                }
+            }
+
+            @Test
+            func `a file that does not exist yet is reported when it is created`() async throws {
+                try await File.Directory.temporary { dir in
+                    let path = dir.path / "later"
+                    let parent = try Self.node(dir.path)
+
+                    let watch = File(path).watch()
+                    let task = Task {
+                        var iterator = watch.makeAsyncIterator()
+                        return try await iterator.next()?.path
+                    }
+                    for _ in 0..<200 {
+                        if try Self.descriptors(on: [parent]) > 0 { break }
+                        try await Task.sleep(for: .milliseconds(10))
+                    }
+
+                    try Self.write("text", to: path)
+
+                    #expect(try await task.value == path)
+                }
+            }
+
+            @Test
+            func `latency gives one element for a burst of writes`() async throws {
+                try await File.Directory.temporary { dir in
+                    let path = dir.path / "document"
+                    try Self.write("text", to: path)
+
+                    let clock = Clock.Test()
+                    var iterator = File(path).watch(options: .init(latency: .seconds(1), clock: clock)).makeAsyncIterator()
+                    _ = try await iterator.next()
+
+                    let waiting = iterator
+                    let burst = Task {
+                        var iterator = waiting
+                        return try await iterator.next()?.path
+                    }
+                    try File.System.Write.Append.append([Byte](utf8: "more"), to: path)
+
+                    var sleeping = false
+                    while !sleeping {
+                        try await Task.sleep(for: .milliseconds(10))
+                        do throws(Clock.Test.Suspension.Error) {
+                            try clock.check()
+                        } catch {
+                            sleeping = true
+                        }
+                    }
+                    try File.System.Write.Append.append([Byte](utf8: "more"), to: path)
+                    try File.System.Write.Append.append([Byte](utf8: "more"), to: path)
+                    await clock.advance(by: .seconds(1))
+                    #expect(try await burst.value == path)
+
+                    let after = iterator
+                    let further = Task {
+                        var iterator = after
+                        return try await iterator.next()?.path
+                    }
+                    try await Task.sleep(for: .milliseconds(200))
+                    further.cancel()
+                    #expect(try await further.value == nil)
+                }
+            }
+
+            @Test
+            func `a sibling of the file is not reported`() async throws {
+                try await File.Directory.temporary { dir in
+                    let path = dir.path / "document"
+                    try Self.write("text", to: path)
+
+                    var iterator = File(path).watch().makeAsyncIterator()
+                    _ = try await iterator.next()
+
+                    let waiting = iterator
+                    let task = Task {
+                        var iterator = waiting
+                        return try await iterator.next()?.path
+                    }
+                    try Self.write("other", to: dir.path / "sibling")
+                    try await Task.sleep(for: .milliseconds(200))
+                    task.cancel()
+
+                    #expect(try await task.value == nil)
+                }
+            }
+
+            @Test
+            func `removing the directory of the file throws`() async throws {
+                try await File.Directory.temporary { dir in
+                    let holder = dir.path / "holder"
+                    try File.System.Create.Directory.create(at: holder)
+                    let path = holder / "document"
+                    try Self.write("text", to: path)
+
+                    var iterator = File(path).watch().makeAsyncIterator()
+                    _ = try await iterator.next()
+
+                    try File.System.Delete.delete(at: holder, contents: .deleted)
+
+                    await #expect(throws: File.Watch.Error.removed(holder)) {
+                        while try await iterator.next() != nil {}
+                    }
+                }
+            }
+
+            @Test
+            func `cancellation ends the sequence and closes every descriptor`() async throws {
+                try await File.Directory.temporary { dir in
+                    let path = dir.path / "document"
+                    try Self.write("text", to: path)
+                    let nodes = [try Self.node(dir.path), try Self.node(path)]
+                    #expect(try Self.descriptors(on: nodes) == 0)
+
+                    var iterator = File(path).watch().makeAsyncIterator()
+                    _ = try await iterator.next()
+                    #expect(try Self.descriptors(on: nodes) == 2)
+
+                    let waiting = iterator
+                    let task = Task {
+                        var iterator = waiting
+                        return try await iterator.next()?.path
+                    }
+                    task.cancel()
+
+                    #expect(try await task.value == nil)
+                    #expect(try Self.descriptors(on: nodes) == 0)
+                    #expect(try await iterator.next() == nil)
+                }
+            }
+        }
+
+    #endif
+#endif
