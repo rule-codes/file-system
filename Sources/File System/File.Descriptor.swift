@@ -32,11 +32,12 @@ extension File.Descriptor {
     public static func open(
         _ path: borrowing File.Path,
         mode: Kernel.File.Open.Mode,
+        permissions: Kernel.File.Permissions = Kernel.File.Permissions(rawValue: 0o644),
         options: Kernel.File.Open.Options = [.execClose]
     ) throws(Kernel.File.Open.Error) -> File.Descriptor {
 
         var descriptor: Kernel.Descriptor = .invalid
-        descriptor = try Kernel.File.Open.open(path: path.view, mode: mode, permissions: Kernel.File.Permissions(rawValue: 0o644), options: options)
+        descriptor = try Kernel.File.Open.open(path: path.view, mode: mode, permissions: permissions, options: options)
         return File.Descriptor(__unchecked: descriptor)
     }
 

@@ -15,9 +15,11 @@
         @inlinable
         public func open(
             _ path: borrowing File.Path,
-            mode: Kernel.File.Open.Mode
+            mode: Kernel.File.Open.Mode,
+            permissions: Kernel.File.Permissions = Kernel.File.Permissions(rawValue: 0o644),
+            options: Kernel.File.Open.Options = [.execClose]
         ) async throws(File.System.IO.Error) -> Kernel.Descriptor {
-            try await capabilities.open(path, mode)
+            try await capabilities.open(path, mode, permissions, options)
         }
 
         @inlinable
@@ -80,8 +82,8 @@
         ) -> IO<File.System.IO.Capabilities> {
             let actor = Thread::Thread.Actor(executor: executor)
             let capabilities = File.System.IO.Capabilities(
-                open: { path, mode throws(File.System.IO.Error) in
-                    try await actor.open(path, mode: mode)
+                open: { path, mode, permissions, options throws(File.System.IO.Error) in
+                    try await actor.open(path, mode: mode, permissions: permissions, options: options)
                 },
                 close: { fd in
                     await actor.close(consume fd)
@@ -118,8 +120,8 @@
             ) -> IO<File.System.IO.Capabilities> {
                 let thread = Thread::Thread.Actor(executor: executor)
                 let capabilities = File.System.IO.Capabilities(
-                    open: { path, mode throws(File.System.IO.Error) in
-                        try await thread.open(path, mode: mode)
+                    open: { path, mode, permissions, options throws(File.System.IO.Error) in
+                        try await thread.open(path, mode: mode, permissions: permissions, options: options)
                     },
                     close: { fd in
                         await thread.close(consume fd)

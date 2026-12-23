@@ -141,3 +141,23 @@ extension `File.Descriptor Tests`.Test.Unit {
         }
     }
 }
+
+#if !os(Windows)
+    extension `File.Descriptor Tests`.Test.Unit {
+
+        @Test(.timeLimit(.minutes(1)))
+        func `a created file has the permissions asked`() throws {
+            try File.Directory.temporary { dir in
+                let path = dir.path / "secret"
+                let file = try File.Descriptor.open(
+                    path,
+                    mode: .write,
+                    permissions: Kernel.File.Permissions(rawValue: 0o600),
+                    options: [.create, .exclusive, .execClose]
+                )
+                try file.close()
+                #expect(try Kernel.File.Stats.get(path: path.view).permissions.rawValue & 0o777 == 0o600)
+            }
+        }
+    }
+#endif

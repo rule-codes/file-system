@@ -8,12 +8,14 @@
 
         public func open(
             _ path: borrowing File.Path,
-            mode: Kernel.File.Open.Mode
+            mode: Kernel.File.Open.Mode,
+            permissions: Kernel.File.Permissions = Kernel.File.Permissions(rawValue: 0o644),
+            options: Kernel.File.Open.Options = [.execClose]
         ) throws(File.System.IO.Error) -> Kernel.Descriptor {
             do throws(Kernel.File.Open.Error) {
 
                 var descriptor: Kernel.Descriptor = .invalid
-                descriptor = try Kernel.File.Open.open(path: path.view, mode: mode, permissions: Kernel.File.Permissions(rawValue: 0), options: [.execClose])
+                descriptor = try Kernel.File.Open.open(path: path.view, mode: mode, permissions: permissions, options: options)
                 return descriptor
             } catch {
                 throw .open(error)

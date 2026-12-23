@@ -31,9 +31,10 @@ extension File.Handle {
     public static func open(
         _ path: borrowing File.Path,
         mode: Kernel.File.Open.Mode,
+        permissions: Kernel.File.Permissions = Kernel.File.Permissions(rawValue: 0o644),
         options: Kernel.File.Open.Options = [.execClose]
     ) throws(Kernel.File.Open.Error) -> File.Handle {
-        let descriptor = try File.Descriptor.open(path, mode: mode, options: options)
+        let descriptor = try File.Descriptor.open(path, mode: mode, permissions: permissions, options: options)
         return File.Handle(descriptor: descriptor, mode: mode, path: copy path)
     }
 

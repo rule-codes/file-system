@@ -14,7 +14,9 @@
             public let open:
                 @Sendable (
                     borrowing File.Path,
-                    Kernel.File.Open.Mode
+                    Kernel.File.Open.Mode,
+                    Kernel.File.Permissions,
+                    Kernel.File.Open.Options
                 ) async throws(File.System.IO.Error) -> Kernel.Descriptor
 
             public let close: @Sendable (consuming Kernel.Descriptor) async -> Void
@@ -44,7 +46,9 @@
                 open:
                     @Sendable @escaping (
                         borrowing File.Path,
-                        Kernel.File.Open.Mode
+                        Kernel.File.Open.Mode,
+                        Kernel.File.Permissions,
+                        Kernel.File.Open.Options
                     ) async throws(File.System.IO.Error) -> Kernel.Descriptor,
                 close: @Sendable @escaping (consuming Kernel.Descriptor) async -> Void,
                 read:
@@ -77,7 +81,9 @@
                     open:
                         @Sendable @escaping (
                             borrowing File.Path,
-                            Kernel.File.Open.Mode
+                            Kernel.File.Open.Mode,
+                            Kernel.File.Permissions,
+                            Kernel.File.Open.Options
                         ) async throws(File.System.IO.Error) -> Kernel.Descriptor,
                     close: @Sendable @escaping (consuming Kernel.Descriptor) async -> Void,
                     read:
