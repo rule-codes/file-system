@@ -1,9 +1,10 @@
 #if Watch
+    import Kernel
+    import Kernel_File
+
     #if os(macOS) || os(iOS) || os(tvOS) || os(watchOS) || os(visionOS)
 
         import Thread_Event
-        import Kernel
-        import Kernel_File
         import Kernel_Event
 
         extension File.Watch {
@@ -40,6 +41,15 @@
                 while !registrations.isEmpty {
                     await Kernel.Event.Registration.close(registrations.removeLast())
                 }
+            }
+        }
+
+    #elseif os(Linux)
+
+        extension File.Watch {
+
+            internal struct Subscription: Sendable {
+                internal let watch: Kernel.File.Inotify.Watch
             }
         }
 
