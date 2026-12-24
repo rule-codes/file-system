@@ -12,7 +12,7 @@
             }
 
             internal func watch(_ target: File.Path) async throws(File.Watch.Error) -> Watched? {
-                let instance = try await open(for: target)
+                let inotify = try await open(for: target)
 
                 let node: Node
                 do throws(Kernel.File.Stats.Error) {
@@ -24,7 +24,7 @@
 
                 let watch: Kernel.File.Inotify.Watch
                 do throws(Kernel.File.Inotify.Error) {
-                    watch = try instance.add(target, mask: Self.mask)
+                    watch = try inotify.add(target, mask: Self.mask)
                 } catch {
                     guard File.System.Stat.exists(at: target) else { return nil }
                     throw .open(target, Kernel.File.Open.Error(error))

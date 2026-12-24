@@ -16,10 +16,10 @@
                 let limit = Int(clamping: options.limit)
                 guard watched.count < limit else { throw .limit(limit) }
 
-                let instance = try await open(for: path)
+                let inotify = try await open(for: path)
                 let watch: Kernel.File.Inotify.Watch
                 do throws(Kernel.File.Inotify.Error) {
-                    watch = try instance.add(path, mask: Self.mask)
+                    watch = try inotify.add(path, mask: Self.mask)
                 } catch {
                     let failure = Kernel.File.Open.Error(error)
                     if case .handle(.limit) = failure { throw .open(path, failure) }
