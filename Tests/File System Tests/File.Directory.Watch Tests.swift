@@ -1,5 +1,5 @@
 #if Watch
-    #if os(macOS)
+    #if os(macOS) || os(Linux)
 
         import Testing
 
@@ -8,6 +8,10 @@
         import Kernel_File
         @testable import File_System
         import File_System_Test_Support
+        #if os(Linux)
+            import Glibc
+            import Thread_Event
+        #endif
 
         extension File.Directory.Watch {
             @Suite(.timeLimit(.minutes(1)))
@@ -55,18 +59,22 @@
             }
 
             static func descriptors(on nodes: Set<Node>) throws(File.Directory.Contents.Error) -> Int {
-                let table: File.Path = "/dev/fd"
-                var count = 0
-                for entry in try File.Directory.Contents.list(at: File.Directory(table)) {
-                    guard let path = entry.validPath else { continue }
-                    do throws(Kernel.File.Stats.Error) {
-                        let info = try File.System.Stat.info(at: path)
-                        if info.type == .directory, nodes.contains(Node(inode: info.inode)) { count += 1 }
-                    } catch {
-                        continue
+                #if os(Linux)
+                    try Inotify.watches(on: nodes.map(\.inode))
+                #else
+                    let table: File.Path = "/dev/fd"
+                    var count = 0
+                    for entry in try File.Directory.Contents.list(at: File.Directory(table)) {
+                        guard let path = entry.validPath else { continue }
+                        do throws(Kernel.File.Stats.Error) {
+                            let info = try File.System.Stat.info(at: path)
+                            if info.type == .directory, nodes.contains(Node(inode: info.inode)) { count += 1 }
+                        } catch {
+                            continue
+                        }
                     }
-                }
-                return count
+                    return count
+                #endif
             }
         }
 
@@ -140,6 +148,10 @@
                     try File.System.Create.Directory.create(at: a)
                     try File.System.Create.Directory.create(at: b)
                     let nodeB = try File.Directory.Watch.Test.node(b)
+                    #if os(Linux)
+                        let held = unsafe Glibc.open(Swift.String(b), O_RDONLY | O_CLOEXEC)
+                        defer { _ = Glibc.close(held) }
+                    #endif
 
                     var iterator = dir.watch().makeAsyncIterator()
                     _ = try await File.Directory.Watch.Test.take(3, from: &iterator)
@@ -162,6 +174,10 @@
 
             @Test
             func `an unreadable subfolder is left out and the watch goes on`() async throws {
+                #if os(Linux)
+                    guard geteuid() != 0 else { return }
+                #endif
+
                 try await File.Directory.temporary { dir in
                     let locked = dir.path / "locked"
                     let open = dir.path / "open"
@@ -254,6 +270,91 @@
                 }
             }
         }
+
+        #if os(Linux)
+            extension File.Directory.Watch.Test.`Edge Case` {
+
+                @Test
+                func `a directory made and filled at once below a watched one is reported and watched`() async throws {
+                    try await File.Directory.temporary { dir in
+                        var iterator = dir.watch().makeAsyncIterator()
+                        _ = try await File.Directory.Watch.Test.take(1, from: &iterator)
+
+                        let outer = dir.path / "outer"
+                        let inner = outer / "inner"
+                        try File.System.Create.Directory.create(at: outer)
+                        try File.System.Create.Directory.create(at: inner)
+                        try File.Directory.Watch.Test.touch(inner / "document.pdf")
+
+                        var seen: Set<File.Path> = []
+                        while !seen.isSuperset(of: [dir.path, outer, inner]), let next = try await iterator.next() {
+                            seen.insert(next.path)
+                        }
+                        let nodes: Set<File.Directory.Watch.Test.Node> = [
+                            try File.Directory.Watch.Test.node(outer),
+                            try File.Directory.Watch.Test.node(inner),
+                        ]
+                        #expect(try File.Directory.Watch.Test.descriptors(on: nodes) == 2)
+                    }
+                }
+
+                @Test
+                func `an overflow of the kernel's queue reports every directory again`() async throws {
+                    try await File.Directory.temporary { dir in
+                        let a = dir.path / "a"
+                        try File.System.Create.Directory.create(at: a)
+
+                        let state = try File.Directory.Watch.State(path: dir.path, options: .init())
+                        var initial: Set<File.Path> = []
+                        for _ in 0..<2 {
+                            if let next = try await state.next().get() { initial.insert(next.path) }
+                        }
+                        #expect(initial == [dir.path, a])
+
+                        let lost = dir.path / "lost"
+                        try File.System.Create.Directory.create(at: lost)
+                        await state.receive(
+                            .success([.init(watch: nil, mask: .overflow, cookie: .init(rawValue: 0), name: [])])
+                        )
+
+                        var again: Set<File.Path> = []
+                        while !again.isSuperset(of: [dir.path, a, lost]), let next = try await state.next().get() {
+                            again.insert(next.path)
+                        }
+                        #expect(again == [dir.path, a, lost])
+                    }
+                }
+
+                @Test
+                func `the kernel's limit on watches is a typed error`() {
+                    let error = Kernel.File.Open.Error(Kernel.File.Inotify.Error.limit)
+                    #expect(error == .handle(.limit(.system)))
+                }
+            }
+
+            extension File.Directory.Watch.Test.Integration {
+
+                @Test
+                func `an inotify instance waits through the event source`() async throws {
+                    try await File.Directory.temporary { dir in
+                        let (batches, deliver) = AsyncStream.makeStream(of: File.Watch.Instance.Batch.self)
+                        let inotify = try await File.Watch.Instance.open(on: try Kernel.Event.Actor.shared()) { batch in
+                            deliver.yield(batch)
+                            return true
+                        }
+                        let watch = try inotify.add(dir.path, mask: .create)
+
+                        try File.Directory.Watch.Test.touch(dir.path / "document.pdf")
+
+                        var received = batches.makeAsyncIterator()
+                        let events = try await received.next()?.get()
+                        #expect(events?.map(\.watch) == [watch])
+                        #expect(events?.map(\.name) == [Array("document.pdf".utf8)])
+                        await inotify.close()
+                    }
+                }
+            }
+        #endif
 
         extension File.Directory.Watch.Test.Integration {
 

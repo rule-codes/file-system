@@ -1,12 +1,12 @@
 #if Watch
-    #if os(macOS)
+    #if os(macOS) || os(Linux)
 
         import Clock_Concurrency
         import Testing
 
         import Kernel
         import Kernel_File
-        import File_System
+        @testable import File_System
         import File_System_Test_Support
 
         @Suite struct `File.Watch Tests` {}
@@ -22,17 +22,21 @@
             }
 
             static func descriptors(on nodes: [Kernel.Inode]) throws(File.Directory.Contents.Error) -> Int {
-                let table: File.Path = "/dev/fd"
-                var count = 0
-                for entry in try File.Directory.Contents.list(at: File.Directory(table)) {
-                    guard let path = entry.validPath else { continue }
-                    do throws(Kernel.File.Stats.Error) {
-                        if nodes.contains(try File.System.Stat.info(at: path).inode) { count += 1 }
-                    } catch {
-                        continue
+                #if os(Linux)
+                    try Inotify.watches(on: nodes)
+                #else
+                    let table: File.Path = "/dev/fd"
+                    var count = 0
+                    for entry in try File.Directory.Contents.list(at: File.Directory(table)) {
+                        guard let path = entry.validPath else { continue }
+                        do throws(Kernel.File.Stats.Error) {
+                            if nodes.contains(try File.System.Stat.info(at: path).inode) { count += 1 }
+                        } catch {
+                            continue
+                        }
                     }
-                }
-                return count
+                    return count
+                #endif
             }
 
             @Test
@@ -79,6 +83,10 @@
                     let path = dir.path / "document"
                     try Self.write("first", to: path)
                     let old = try Self.node(path)
+                    #if os(Linux)
+                        let held = try File.Handle.open(path, mode: .read, options: [.execClose])
+                        defer { withExtendedLifetime(held) {} }
+                    #endif
 
                     var iterator = File(path).watch().makeAsyncIterator()
                     _ = try await iterator.next()
@@ -158,6 +166,24 @@
                     #expect(try await further.value == nil)
                 }
             }
+
+            #if os(Linux)
+                @Test
+                func `an overflow of the kernel's queue reports the file again`() async throws {
+                    try await File.Directory.temporary { dir in
+                        let path = dir.path / "document"
+                        try Self.write("text", to: path)
+
+                        let state = try File.Watch.State(path: path, options: .init())
+                        #expect(try await state.next().get()?.path == path)
+
+                        await state.receive(
+                            .success([.init(watch: nil, mask: .overflow, cookie: .init(rawValue: 0), name: [])])
+                        )
+                        #expect(try await state.next().get()?.path == path)
+                    }
+                }
+            #endif
 
             @Test
             func `a sibling of the file is not reported`() async throws {

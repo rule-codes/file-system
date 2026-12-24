@@ -160,6 +160,7 @@ let package = Package(
                 ),
                 .product(name: "Span", package: "span"),
                 .product(name: "Thread Completion", package: "thread"),
+                .product(name: "Thread Event", package: "thread", condition: .when(traits: ["Watch"])),
                 .product(name: "Linux Kernel", package: "linux-kernel", condition: .when(platforms: [.linux])),
                 .product(name: "Linux Kernel Memory Standard", package: "linux-kernel", condition: .when(platforms: [.linux])),
             ]
