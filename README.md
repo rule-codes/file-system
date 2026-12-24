@@ -10,7 +10,7 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 
 - `.package(url: "https://github.com/rule-codes/file-system", branch: "main")`
 - `.product(name: "File System", package: "file-system")`
-- `.product(name: "File System Interface", package: "file-system")`
+- `.product(name: "File System Interface", package: "file-system")`, which needs `traits: ["Interface"]` on the `.package` line
 - `.product(name: "File System Test Support", package: "file-system")`
 - `.product(name: "File System Foundation Integration", package: "file-system")`
 
@@ -42,18 +42,12 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 ### File_System
 
 - `File.Copy` (struct)
-- `File.Create` (struct)
 - `File.Delete` (struct)
 - `File.Descriptor` (struct)
-- `File.Descriptor.Open` (struct)
-- `File.Descriptor.Open.Error` (enum)
 - `File.Directory` (struct)
 - `File.Directory.Contents` (enum)
 - `File.Directory.Contents.Control` (enum)
 - `File.Directory.Contents.Error` (enum)
-- `File.Directory.Contents.Iterator` (struct)
-- `File.Directory.Contents.Iterator.Handle` (class)
-- `File.Directory.Copy` (struct)
 - `File.Directory.Create` (struct)
 - `File.Directory.Delete` (struct)
 - `File.Directory.Directories` (struct)
@@ -65,7 +59,6 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 - `File.Directory.Glob.Match` (struct)
 - `File.Directory.Iterator` (struct)
 - `File.Directory.Iterator.Error` (enum)
-- `File.Directory.Move` (struct)
 - `File.Directory.Stat` (struct)
 - `File.Directory.Walk` (struct)
 - `File.Directory.Walk.Control` (enum)
@@ -76,16 +69,10 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 - `File.Directory.Walk.Undecodable.Policy` (enum)
 - `File.Handle` (struct)
 - `File.Handle.Error` (enum)
-- `File.Handle.Open` (struct)
-- `File.Handle.Open.Error` (enum)
-- `File.Link` (struct)
-- `File.Link.Target` (struct)
 - `File.Move` (struct)
 - `File.Name` (struct)
 - `File.Name.Decode` (enum)
 - `File.Name.Decode.Error` (struct)
-- `File.Open` (struct)
-- `File.Open.Error` (typealias)
 - `File.Read` (struct)
 - `File.Stat` (struct)
 - `File.System` (enum)
@@ -120,6 +107,8 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 - `File.System.Metadata` (enum)
 - `File.System.Metadata.Attributes` (enum)
 - `File.System.Metadata.Attributes.Error` (typealias)
+- `File.System.Metadata.Immutability` (enum)
+- `File.System.Metadata.Immutability.Error` (typealias)
 - `File.System.Metadata.Info` (struct)
 - `File.System.Metadata.Info.Times` (struct)
 - `File.System.Metadata.Kind` (enum)
@@ -171,7 +160,6 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 - `File.System.Write.Streaming.Options` (struct)
 - `File.Write` (struct)
 - `Path.Application` (enum)
-- `Path.Property` (struct)
 - `Path.Temporary` (enum)
 - `Path.Temporary.Error` (enum)
 
