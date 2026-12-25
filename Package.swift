@@ -67,11 +67,13 @@ let package = Package(
         .package(url: "https://github.com/rule-codes/iso-9945", branch: "main"),
         .package(url: "https://github.com/rule-codes/string", branch: "main", traits: ["ASCII"]),
         .package(url: "https://github.com/rule-codes/interface", branch: "main"),
+        .package(url: "https://github.com/rule-codes/product", branch: "main", traits: ["Macro"]),
     ],
     targets: [
         .target(
             name: "File System",
             dependencies: [
+                .product(name: "Product Macro", package: "product"),
                 .product(name: "Environment", package: "environment"),
                 .product(name: "File", package: "file"),
                 .product(name: "Kernel", package: "kernel"),

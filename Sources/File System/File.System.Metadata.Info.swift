@@ -1,7 +1,9 @@
 public import Kernel
+internal import Product_Macro
 
 extension File.System.Metadata {
 
+    @Memberwise
     public struct Info: Sendable {
 
         public let size: Kernel.File.Size
@@ -19,26 +21,6 @@ extension File.System.Metadata {
         public let device: Kernel.Device
 
         public let linkCount: Kernel.Link.Count
-
-        public init(
-            size: Kernel.File.Size,
-            permissions: Permissions,
-            owner: Ownership,
-            times: Times,
-            type: Kind,
-            inode: Kernel.Inode,
-            device: Kernel.Device,
-            linkCount: Kernel.Link.Count
-        ) {
-            self.size = size
-            self.permissions = permissions
-            self.owner = owner
-            self.times = times
-            self.type = type
-            self.inode = inode
-            self.device = device
-            self.linkCount = linkCount
-        }
     }
 }
 
