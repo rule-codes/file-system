@@ -552,3 +552,19 @@ extension `File.System.Write.Atomic Tests`.Test.Integration {
         }
     }
 #endif
+
+extension `File.System.Write.Atomic Tests`.Test.`Edge Case` {
+    @Test(arguments: [230, 255])
+    func `Write a file whose name fills the file system's limit`(length: Int) throws {
+        try File.Directory.temporary { dir in
+            let name = Swift.String(repeating: "é", count: length / 2) + Swift.String(repeating: "a", count: length % 2)
+            let path = try File.Path(dir.path.string + "/" + name)
+            let data: [Byte] = [Byte(bitPattern: 1)]
+
+            try File.System.Write.Atomic.write(data, to: path)
+            try File.System.Write.Atomic.write(data, to: path)
+
+            #expect(try File.System.Read.Full.bytes(at: path) == data)
+        }
+    }
+}

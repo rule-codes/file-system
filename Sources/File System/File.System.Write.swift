@@ -51,7 +51,9 @@ extension File.System.Write {
         #else
             let (first, third, fourth, last) = (lead.utf8, middle.utf8, number.utf8, tail.utf8)
         #endif
-        let total = first.count + (name?.count ?? 0) + third.count + fourth.count + 2 * count + last.count
+        let around = first.count + third.count + fourth.count + 2 * count + last.count
+        let taken = name.map { Self.prefix(of: $0, fitting: 255 - around) } ?? 0
+        let total = around + taken
 
         return withUnsafeTemporaryAllocation(of: Path::Path.Char.self, capacity: total) { buffer in
             var end = 0
@@ -62,7 +64,7 @@ extension File.System.Write {
             for unit in first { put(unit) }
             if let name {
                 unsafe name.view.withUnsafePointer { start in
-                    for index in 0..<name.count { put(unsafe start[index]) }
+                    for index in 0..<taken { put(unsafe start[index]) }
                 }
             }
             for unit in third { put(unit) }
@@ -80,6 +82,20 @@ extension File.System.Write {
 }
 
 extension File.System.Write {
+
+    private static func prefix(of name: File.Path.Component, fitting room: Int) -> Int {
+        guard name.count > room else { return name.count }
+
+        var end = max(room, 0)
+        unsafe name.view.withUnsafePointer { start in
+            #if os(Windows)
+                while end > 0, unsafe start[end] & 0xFC00 == 0xDC00 { end -= 1 }
+            #else
+                while end > 0, unsafe start[end] & 0xC0 == 0x80 { end -= 1 }
+            #endif
+        }
+        return end
+    }
 
     internal static func writeAll(
         _ span: borrowing Swift.Span<Byte>,
