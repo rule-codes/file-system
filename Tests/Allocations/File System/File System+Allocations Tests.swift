@@ -222,7 +222,7 @@
         @Test(.timeLimit(.minutes(1)))
         func `File.System.Read.Full.bytes(at:) reads into the array it returns`() {
             let path: File.Path = "allocations-read-bytes"
-            do { try File(path).write.atomic(contentsOf: [Byte(1)]) } catch { Issue.record("the file was not written") }
+            do { try File(path).write.atomic(contentsOf: [Byte(1)]) } catch { Issue.record("the counted call threw") }
             Self.record("File.System.Read.Full.bytes(at:)", expected: 1) {
                 do {
                     Benchmark.consume(try File.System.Read.Full.bytes(at: path))
@@ -236,7 +236,7 @@
         @Test(.timeLimit(.minutes(1)))
         func `File.System.Read.Full.read(from:body:) lends the one array it read`() {
             let path: File.Path = "allocations-read-body"
-            do { try File(path).write.atomic(contentsOf: [Byte(1)]) } catch { Issue.record("the file was not written") }
+            do { try File(path).write.atomic(contentsOf: [Byte(1)]) } catch { Issue.record("the counted call threw") }
             Self.record("File.System.Read.Full.read(from:body:)", expected: 1) {
                 do {
                     Benchmark.consume(try File.System.Read.Full.read(from: path) { span in span.count })
@@ -250,7 +250,7 @@
         @Test(.timeLimit(.minutes(1)))
         func `File.System.Read.Range.bytes(at:from:count:) reads into the array it returns`() {
             let path: File.Path = "allocations-read-range"
-            do { try File(path).write.atomic(contentsOf: [Byte(1)]) } catch { Issue.record("the file was not written") }
+            do { try File(path).write.atomic(contentsOf: [Byte(1)]) } catch { Issue.record("the counted call threw") }
             Self.record("File.System.Read.Range.bytes(at:from:count:)", expected: 1) {
                 do {
                     Benchmark.consume(try File.System.Read.Range.bytes(at: path, from: 0, count: 1))
