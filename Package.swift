@@ -67,6 +67,12 @@ let package = Package(
         .package(url: "https://github.com/rule-codes/iso-9945", branch: "main"),
         .package(url: "https://github.com/rule-codes/string", branch: "main", traits: ["ASCII"]),
         .package(url: "https://github.com/rule-codes/interface", branch: "main"),
+        .package(url: "https://github.com/rule-codes/error", branch: "main"),
+        .package(
+            url: "https://github.com/rule-codes/microsoft-windows-32",
+            branch: "main",
+            traits: ["Kernel", "Directory", "IO"]
+        ),
         .package(url: "https://github.com/rule-codes/product", branch: "main", traits: ["Macro"]),
     ],
     targets: [
@@ -97,6 +103,17 @@ let package = Package(
                 .product(name: "Glob", package: "glob", condition: .when(traits: ["Glob"])),
                 .product(name: "Thread Event", package: "thread", condition: .when(traits: ["Watch"])),
                 .product(name: "Thread Completion", package: "thread", condition: .when(traits: ["IO"])),
+                .product(name: "Error", package: "error", condition: .when(platforms: [.windows], traits: ["Watch"])),
+                .product(
+                    name: "Microsoft Windows 32 Kernel Directory",
+                    package: "microsoft-windows-32",
+                    condition: .when(platforms: [.windows], traits: ["Watch"])
+                ),
+                .product(
+                    name: "Microsoft Windows 32 Kernel IO",
+                    package: "microsoft-windows-32",
+                    condition: .when(platforms: [.windows], traits: ["Watch"])
+                ),
                 .product(name: "Span", package: "span", condition: .when(traits: ["IO"])),
                 .product(name: "Memory", package: "memory", condition: .when(traits: ["IO"])),
             ]
@@ -163,6 +180,11 @@ let package = Package(
                 .product(name: "Span", package: "span"),
                 .product(name: "Thread Completion", package: "thread"),
                 .product(name: "Thread Event", package: "thread", condition: .when(traits: ["Watch"])),
+                .product(
+                    name: "Microsoft Windows 32 Kernel Directory",
+                    package: "microsoft-windows-32",
+                    condition: .when(platforms: [.windows], traits: ["Watch"])
+                ),
                 .product(name: "Linux Kernel", package: "linux-kernel", condition: .when(platforms: [.linux])),
                 .product(name: "Linux Kernel Memory Standard", package: "linux-kernel", condition: .when(platforms: [.linux])),
             ]

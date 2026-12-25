@@ -53,5 +53,12 @@
             }
         }
 
+    #elseif os(Windows)
+
+        extension File.Watch {
+
+            internal struct Subscription: Sendable {}
+        }
+
     #endif
 #endif

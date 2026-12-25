@@ -83,5 +83,18 @@
             }
         }
 
+    #elseif os(Windows)
+
+        import Thread
+
+        extension File.Watch {
+
+            internal struct Instance: Sendable {
+                internal let port: Port
+
+                internal let task: Task<Void, Never>
+            }
+        }
+
     #endif
 #endif

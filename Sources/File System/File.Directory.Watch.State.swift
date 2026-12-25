@@ -1,14 +1,20 @@
 #if Watch
-    #if os(macOS) || os(iOS) || os(tvOS) || os(watchOS) || os(visionOS) || os(Linux)
+    #if os(macOS) || os(iOS) || os(tvOS) || os(watchOS) || os(visionOS) || os(Linux) || os(Windows)
 
-        import Thread_Event
+        #if os(Windows)
+            import Microsoft_Windows_32_Kernel_Directory
+        #else
+            import Thread_Event
+            import Kernel_Event
+        #endif
         import Kernel
         import Kernel_File
-        import Kernel_Event
 
         extension File.Directory.Watch {
             internal actor State {
-                nonisolated internal let events: Kernel.Event.Actor
+                #if !os(Windows)
+                    nonisolated internal let events: Kernel.Event.Actor
+                #endif
 
                 nonisolated internal let signal = File.Watch.Signal()
 
@@ -30,14 +36,20 @@
                     internal var instance: File.Watch.Instance?
 
                     internal var paths: [Kernel.File.Inotify.Watch: File.Path] = [:]
+                #elseif os(Windows)
+                    internal var instance: File.Watch.Instance?
+
+                    internal var requests: [UInt: Microsoft.Windows32.Kernel.Directory.Changes.Request] = [:]
                 #endif
 
                 internal init(path: File.Path, options: Options) throws(File.Directory.Watch.Error) {
-                    do throws(Kernel.Event.Failure) {
-                        self.events = try Kernel.Event.Actor.shared()
-                    } catch {
-                        throw .events(error)
-                    }
+                    #if !os(Windows)
+                        do throws(Kernel.Event.Failure) {
+                            self.events = try Kernel.Event.Actor.shared()
+                        } catch {
+                            throw .events(error)
+                        }
+                    #endif
                     self.root = path
                     self.options = options
                 }
@@ -45,6 +57,8 @@
                 isolated deinit {
                     #if os(Linux)
                         instance?.task.cancel()
+                    #elseif os(Windows)
+                        instance?.stop()
                     #else
                         for entry in watched.values {
                             entry.task.cancel()
@@ -54,11 +68,13 @@
             }
         }
 
-        extension File.Directory.Watch.State {
-            nonisolated internal var unownedExecutor: UnownedSerialExecutor {
-                unsafe events.unownedExecutor
+        #if !os(Windows)
+            extension File.Directory.Watch.State {
+                nonisolated internal var unownedExecutor: UnownedSerialExecutor {
+                    unsafe events.unownedExecutor
+                }
             }
-        }
+        #endif
 
         extension File.Directory.Watch.State {
             internal func next() async -> Result<File.Directory?, File.Directory.Watch.Error> {

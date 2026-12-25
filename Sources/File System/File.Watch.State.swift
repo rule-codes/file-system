@@ -1,18 +1,24 @@
 #if Watch
-    #if os(macOS) || os(iOS) || os(tvOS) || os(watchOS) || os(visionOS) || os(Linux)
+    #if os(macOS) || os(iOS) || os(tvOS) || os(watchOS) || os(visionOS) || os(Linux) || os(Windows)
 
-        import Thread_Event
+        #if os(Windows)
+            import Microsoft_Windows_32_Kernel_Directory
+        #else
+            import Thread_Event
+            import Kernel_Event
+        #endif
         import Kernel
         #if os(Linux)
             import Linux_Kernel
         #endif
         import Kernel_File
-        import Kernel_Event
 
         extension File.Watch {
 
             internal actor State {
-                nonisolated internal let events: Kernel.Event.Actor
+                #if !os(Windows)
+                    nonisolated internal let events: Kernel.Event.Actor
+                #endif
 
                 nonisolated internal let signal = File.Watch.Signal()
 
@@ -34,14 +40,20 @@
 
                 #if os(Linux)
                     internal var instance: File.Watch.Instance?
+                #elseif os(Windows)
+                    internal var instance: File.Watch.Instance?
+
+                    internal var requests: [UInt: Microsoft.Windows32.Kernel.Directory.Changes.Request] = [:]
                 #endif
 
                 internal init(path: File.Path, options: Options) throws(File.Watch.Error) {
-                    do throws(Kernel.Event.Failure) {
-                        self.events = try Kernel.Event.Actor.shared()
-                    } catch {
-                        throw .events(error)
-                    }
+                    #if !os(Windows)
+                        do throws(Kernel.Event.Failure) {
+                            self.events = try Kernel.Event.Actor.shared()
+                        } catch {
+                            throw .events(error)
+                        }
+                    #endif
                     self.path = path
                     self.directory = path.parent ?? "."
                     self.options = options
@@ -50,6 +62,8 @@
                 isolated deinit {
                     #if os(Linux)
                         instance?.task.cancel()
+                    #elseif os(Windows)
+                        instance?.stop()
                     #else
                         parent?.subscription.task.cancel()
                         file?.subscription.task.cancel()
@@ -58,11 +72,13 @@
             }
         }
 
-        extension File.Watch.State {
-            nonisolated internal var unownedExecutor: UnownedSerialExecutor {
-                unsafe events.unownedExecutor
+        #if !os(Windows)
+            extension File.Watch.State {
+                nonisolated internal var unownedExecutor: UnownedSerialExecutor {
+                    unsafe events.unownedExecutor
+                }
             }
-        }
+        #endif
 
         extension File.Watch.State {
             internal func next() async -> Result<File?, File.Watch.Error> {
@@ -152,6 +168,11 @@
                 finished = true
                 await release([parent.take(), file.take()].compactMap { $0 })
                 #if os(Linux)
+                    if let removed = instance.take() {
+                        await removed.close()
+                    }
+                #elseif os(Windows)
+                    requests.removeAll()
                     if let removed = instance.take() {
                         await removed.close()
                     }
