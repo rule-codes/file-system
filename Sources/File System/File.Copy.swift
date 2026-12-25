@@ -1,5 +1,8 @@
 public import Kernel
-public import Kernel_File
+
+#if !os(Windows)
+    public import Kernel_File
+#endif
 
 extension File {
 

@@ -1,7 +1,10 @@
 #if Interface
     public import File_System
     public import Interface
-    public import Kernel_File
+
+    #if !os(Windows)
+        public import Kernel_File
+    #endif
 
     extension File.System {
         @Interface(inputConformances: ["Swift.Sendable"])
