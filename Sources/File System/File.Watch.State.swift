@@ -62,16 +62,20 @@
                     self.existed = existed
                 }
 
-                isolated deinit {
-                    #if os(Linux)
-                        instance?.task.cancel()
-                    #elseif os(Windows)
+                #if os(Windows)
+                    deinit {
                         instance?.stop()
-                    #else
-                        parent?.subscription.task.cancel()
-                        file?.subscription.task.cancel()
-                    #endif
-                }
+                    }
+                #else
+                    isolated deinit {
+                        #if os(Linux)
+                            instance?.task.cancel()
+                        #else
+                            parent?.subscription.task.cancel()
+                            file?.subscription.task.cancel()
+                        #endif
+                    }
+                #endif
             }
         }
 

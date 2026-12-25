@@ -54,17 +54,21 @@
                     self.options = options
                 }
 
-                isolated deinit {
-                    #if os(Linux)
-                        instance?.task.cancel()
-                    #elseif os(Windows)
+                #if os(Windows)
+                    deinit {
                         instance?.stop()
-                    #else
-                        for entry in watched.values {
-                            entry.task.cancel()
-                        }
-                    #endif
-                }
+                    }
+                #else
+                    isolated deinit {
+                        #if os(Linux)
+                            instance?.task.cancel()
+                        #else
+                            for entry in watched.values {
+                                entry.task.cancel()
+                            }
+                        #endif
+                    }
+                #endif
             }
         }
 
