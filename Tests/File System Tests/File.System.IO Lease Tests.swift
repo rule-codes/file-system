@@ -139,24 +139,26 @@
             extension File.System.IO.Test.Performance {
 
                 @Test(.timeLimit(.minutes(1)))
-                func `a read into a lease allocates nothing on a task that prefers the loop's executor`() async throws {
-                    let executor = Thread.Executor()
-                    defer { executor.shutdown() }
-                    let completion = try Kernel.Completion.Actor()
-                    let io: IO<File.System.IO.Capabilities> = .completions(on: completion, blockingOn: executor)
-                    try await io.register(slots: 1, size: 4096)
+                func `a read into a lease allocates nothing on a task that prefers the loop's executor`() async {
+                    await #expect(processExitsWith: .success) {
+                        let executor = Thread.Executor()
+                        defer { executor.shutdown() }
+                        let completion = try Kernel.Completion.Actor()
+                        let io: IO<File.System.IO.Capabilities> = .completions(on: completion, blockingOn: executor)
+                        try await io.register(slots: 1, size: 4096)
 
-                    let path = try File.Path(Kernel.Temporary.path(prefix: "fs-io-lease-count"))
-                    defer { File.System.IO.Test.delete(path) }
-                    let writer = try File.System.IO.Test.open(path)
-                    _ = try await io.write(to: writer, from: File.System.IO.Test.payload.span)
-                    await io.close(consume writer)
+                        let path = try File.Path(Kernel.Temporary.path(prefix: "fs-io-lease-count"))
+                        defer { File.System.IO.Test.delete(path) }
+                        let writer = try File.System.IO.Test.open(path)
+                        _ = try await io.write(to: writer, from: File.System.IO.Test.payload.span)
+                        await io.close(consume writer)
 
-                    let count = try await Task(executorPreference: completion.executor) {
-                        _ = try await File.System.IO.Test.allocations(reads: 10, io: io, path: path)
-                        return try await File.System.IO.Test.allocations(reads: 1_000, io: io, path: path)
-                    }.value
-                    #expect(count == 0)
+                        let count = try await Task(executorPreference: completion.executor) {
+                            _ = try await File.System.IO.Test.allocations(reads: 10, io: io, path: path)
+                            return try await File.System.IO.Test.allocations(reads: 1_000, io: io, path: path)
+                        }.value
+                        #expect(count == 0)
+                    }
                 }
             }
         #endif
