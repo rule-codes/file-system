@@ -1,5 +1,5 @@
 #if Watch
-    #if os(macOS) || os(Linux)
+    #if os(macOS) || os(Linux) || os(Windows)
 
         import Clock_Concurrency
         import Testing
@@ -21,23 +21,25 @@
                 try File.System.Stat.info(at: path).inode
             }
 
-            static func descriptors(on nodes: [Kernel.Inode]) throws(File.Directory.Contents.Error) -> Int {
-                #if os(Linux)
-                    try Inotify.watches(on: nodes)
-                #else
-                    let table: File.Path = "/dev/fd"
-                    var count = 0
-                    for entry in try File.Directory.Contents.list(at: File.Directory(table)) {
-                        guard let path = entry.validPath else { continue }
-                        do throws(Kernel.File.Stats.Error) {
-                            if nodes.contains(try File.System.Stat.info(at: path).inode) { count += 1 }
-                        } catch {
-                            continue
+            #if !os(Windows)
+                static func descriptors(on nodes: [Kernel.Inode]) throws(File.Directory.Contents.Error) -> Int {
+                    #if os(Linux)
+                        try Inotify.watches(on: nodes)
+                    #else
+                        let table: File.Path = "/dev/fd"
+                        var count = 0
+                        for entry in try File.Directory.Contents.list(at: File.Directory(table)) {
+                            guard let path = entry.validPath else { continue }
+                            do throws(Kernel.File.Stats.Error) {
+                                if nodes.contains(try File.System.Stat.info(at: path).inode) { count += 1 }
+                            } catch {
+                                continue
+                            }
                         }
-                    }
-                    return count
-                #endif
-            }
+                        return count
+                    #endif
+                }
+            #endif
 
             @Test
             func `a write into the file is reported`() async throws {
@@ -98,8 +100,10 @@
 
                     try File.System.Write.Append.append([Byte](utf8: "more"), to: path)
                     #expect(try await iterator.next()?.path == path)
-                    #expect(try Self.descriptors(on: [old]) == 0)
-                    #expect(try Self.descriptors(on: [new]) == 1)
+                    #if !os(Windows)
+                        #expect(try Self.descriptors(on: [old]) == 0)
+                        #expect(try Self.descriptors(on: [new]) == 1)
+                    #endif
                 }
             }
 
@@ -107,17 +111,21 @@
             func `a file that does not exist yet is reported when it is created`() async throws {
                 try await File.Directory.temporary { dir in
                     let path = dir.path / "later"
-                    let parent = try Self.node(dir.path)
+                    #if !os(Windows)
+                        let parent = try Self.node(dir.path)
+                    #endif
 
                     let watch = File(path).watch()
                     let task = Task {
                         var iterator = watch.makeAsyncIterator()
                         return try await iterator.next()?.path
                     }
-                    for _ in 0..<200 {
-                        if try Self.descriptors(on: [parent]) > 0 { break }
-                        try await Task.sleep(for: .milliseconds(10))
-                    }
+                    #if !os(Windows)
+                        for _ in 0..<200 {
+                            if try Self.descriptors(on: [parent]) > 0 { break }
+                            try await Task.sleep(for: .milliseconds(10))
+                        }
+                    #endif
 
                     try Self.write("text", to: path)
 
@@ -268,7 +276,7 @@
                     try Self.write("text", to: path)
                     var state: File.Watch.State? = try File.Watch.State(path: path, options: .init())
                     _ = try await state?.next().get()
-                    #if os(Linux)
+                    #if os(Linux) || os(Windows)
                         let waits = await [state?.instance?.task].compactMap { $0 }
                         #expect(waits.count == 1)
                     #else
@@ -280,7 +288,9 @@
                     state = nil
                     for wait in waits { await wait.value }
 
-                    for wait in waits { #expect(wait.isCancelled) }
+                    #if !os(Windows)
+                        for wait in waits { #expect(wait.isCancelled) }
+                    #endif
                 }
             }
 
@@ -330,12 +340,16 @@
                 try await File.Directory.temporary { dir in
                     let path = dir.path / "document"
                     try Self.write("text", to: path)
-                    let nodes = [try Self.node(dir.path), try Self.node(path)]
-                    #expect(try Self.descriptors(on: nodes) == 0)
+                    #if !os(Windows)
+                        let nodes = [try Self.node(dir.path), try Self.node(path)]
+                        #expect(try Self.descriptors(on: nodes) == 0)
+                    #endif
 
                     var iterator = File(path).watch().makeAsyncIterator()
                     _ = try await iterator.next()
-                    #expect(try Self.descriptors(on: nodes) == 2)
+                    #if !os(Windows)
+                        #expect(try Self.descriptors(on: nodes) == 2)
+                    #endif
 
                     let waiting = iterator
                     let task = Task {
@@ -345,7 +359,9 @@
                     task.cancel()
 
                     #expect(try await task.value == nil)
-                    #expect(try Self.descriptors(on: nodes) == 0)
+                    #if !os(Windows)
+                        #expect(try Self.descriptors(on: nodes) == 0)
+                    #endif
                     #expect(try await iterator.next() == nil)
                 }
             }

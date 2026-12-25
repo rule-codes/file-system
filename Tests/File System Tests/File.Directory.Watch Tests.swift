@@ -1,5 +1,5 @@
 #if Watch
-    #if os(macOS) || os(Linux)
+    #if os(macOS) || os(Linux) || os(Windows)
 
         import Testing
 
@@ -58,24 +58,26 @@
                 Node(inode: try File.System.Stat.info(at: path).inode)
             }
 
-            static func descriptors(on nodes: Set<Node>) throws(File.Directory.Contents.Error) -> Int {
-                #if os(Linux)
-                    try Inotify.watches(on: nodes.map(\.inode))
-                #else
-                    let table: File.Path = "/dev/fd"
-                    var count = 0
-                    for entry in try File.Directory.Contents.list(at: File.Directory(table)) {
-                        guard let path = entry.validPath else { continue }
-                        do throws(Kernel.File.Stats.Error) {
-                            let info = try File.System.Stat.info(at: path)
-                            if info.type == .directory, nodes.contains(Node(inode: info.inode)) { count += 1 }
-                        } catch {
-                            continue
+            #if !os(Windows)
+                static func descriptors(on nodes: Set<Node>) throws(File.Directory.Contents.Error) -> Int {
+                    #if os(Linux)
+                        try Inotify.watches(on: nodes.map(\.inode))
+                    #else
+                        let table: File.Path = "/dev/fd"
+                        var count = 0
+                        for entry in try File.Directory.Contents.list(at: File.Directory(table)) {
+                            guard let path = entry.validPath else { continue }
+                            do throws(Kernel.File.Stats.Error) {
+                                let info = try File.System.Stat.info(at: path)
+                                if info.type == .directory, nodes.contains(Node(inode: info.inode)) { count += 1 }
+                            } catch {
+                                continue
+                            }
                         }
-                    }
-                    return count
-                #endif
-            }
+                        return count
+                    #endif
+                }
+            #endif
         }
 
         extension File.Directory.Watch.Test.Unit {
@@ -147,7 +149,9 @@
                     let b = a / "b"
                     try File.System.Create.Directory.create(at: a)
                     try File.System.Create.Directory.create(at: b)
-                    let nodeB = try File.Directory.Watch.Test.node(b)
+                    #if !os(Windows)
+                        let nodeB = try File.Directory.Watch.Test.node(b)
+                    #endif
                     #if os(Linux)
                         let held = unsafe Glibc.open(Swift.String(b), O_RDONLY | O_CLOEXEC)
                         defer { _ = Glibc.close(held) }
@@ -155,13 +159,17 @@
 
                     var iterator = dir.watch().makeAsyncIterator()
                     _ = try await File.Directory.Watch.Test.take(3, from: &iterator)
-                    #expect(try File.Directory.Watch.Test.descriptors(on: [nodeB]) == 1)
+                    #if !os(Windows)
+                        #expect(try File.Directory.Watch.Test.descriptors(on: [nodeB]) == 1)
+                    #endif
 
                     try File.System.Delete.delete(at: b, contents: .deleted)
 
                     let changed = try await iterator.next()
                     #expect(changed?.path == a)
-                    #expect(try File.Directory.Watch.Test.descriptors(on: [nodeB]) == 0)
+                    #if !os(Windows)
+                        #expect(try File.Directory.Watch.Test.descriptors(on: [nodeB]) == 0)
+                    #endif
 
                     try File.Directory.Watch.Test.touch(a / "document.pdf")
                     let again = try await iterator.next()
@@ -172,42 +180,44 @@
 
         extension File.Directory.Watch.Test.`Edge Case` {
 
-            @Test
-            func `an unreadable subfolder is left out and the watch goes on`() async throws {
-                #if os(Linux)
-                    guard geteuid() != 0 else { return }
-                #endif
+            #if !os(Windows)
+                @Test
+                func `an unreadable subfolder is left out and the watch goes on`() async throws {
+                    #if os(Linux)
+                        guard geteuid() != 0 else { return }
+                    #endif
 
-                try await File.Directory.temporary { dir in
-                    let locked = dir.path / "locked"
-                    let open = dir.path / "open"
-                    try File.System.Create.Directory.create(at: locked)
-                    try File.System.Create.Directory.create(at: locked / "inner")
-                    try File.System.Create.Directory.create(at: open)
-                    try File.System.Metadata.Permissions.set([], at: locked)
-                    defer {
-                        try? File.System.Metadata.Permissions.set(
-                            [.owner.read, .owner.write, .owner.execute],
-                            at: locked
-                        )
+                    try await File.Directory.temporary { dir in
+                        let locked = dir.path / "locked"
+                        let open = dir.path / "open"
+                        try File.System.Create.Directory.create(at: locked)
+                        try File.System.Create.Directory.create(at: locked / "inner")
+                        try File.System.Create.Directory.create(at: open)
+                        try File.System.Metadata.Permissions.set([], at: locked)
+                        defer {
+                            try? File.System.Metadata.Permissions.set(
+                                [.owner.read, .owner.write, .owner.execute],
+                                at: locked
+                            )
+                        }
+
+                        var iterator = dir.watch().makeAsyncIterator()
+                        var seen: Set<File.Path> = []
+                        while !seen.isSuperset(of: [dir.path, open]), let next = try await iterator.next() {
+                            seen.insert(next.path)
+                        }
+                        #expect(!seen.contains(locked / "inner"))
+
+                        try File.Directory.Watch.Test.touch(open / "document.pdf")
+
+                        var changed: File.Path?
+                        for _ in 0..<2 where changed != open {
+                            changed = try await iterator.next()?.path
+                        }
+                        #expect(changed == open)
                     }
-
-                    var iterator = dir.watch().makeAsyncIterator()
-                    var seen: Set<File.Path> = []
-                    while !seen.isSuperset(of: [dir.path, open]), let next = try await iterator.next() {
-                        seen.insert(next.path)
-                    }
-                    #expect(!seen.contains(locked / "inner"))
-
-                    try File.Directory.Watch.Test.touch(open / "document.pdf")
-
-                    var changed: File.Path?
-                    for _ in 0..<2 where changed != open {
-                        changed = try await iterator.next()?.path
-                    }
-                    #expect(changed == open)
                 }
-            }
+            #endif
 
             @Test
             func `a subfolder renamed within the tree is watched under its new name`() async throws {
@@ -217,7 +227,9 @@
                     let after = a / "after"
                     try File.System.Create.Directory.create(at: a)
                     try File.System.Create.Directory.create(at: before)
-                    let node = try File.Directory.Watch.Test.node(before)
+                    #if !os(Windows)
+                        let node = try File.Directory.Watch.Test.node(before)
+                    #endif
 
                     var iterator = dir.watch().makeAsyncIterator()
                     _ = try await File.Directory.Watch.Test.take(3, from: &iterator)
@@ -226,7 +238,9 @@
 
                     let afterRenaming = try await File.Directory.Watch.Test.take(2, from: &iterator)
                     #expect(afterRenaming == [after, a])
-                    #expect(try File.Directory.Watch.Test.descriptors(on: [node]) == 1)
+                    #if !os(Windows)
+                        #expect(try File.Directory.Watch.Test.descriptors(on: [node]) == 1)
+                    #endif
 
                     try File.Directory.Watch.Test.touch(after / "document.pdf")
                     let changed = try await iterator.next()
@@ -234,12 +248,14 @@
                 }
             }
 
-            @Test
-            func `the descriptor limit a watch counts against is readable through Kernel`() throws {
-                let limit = try Kernel.Resource.Limit.get(.descriptors)
-                #expect(limit.current > 0)
-                #expect(limit.current <= limit.maximum)
-            }
+            #if !os(Windows)
+                @Test
+                func `the descriptor limit a watch counts against is readable through Kernel`() throws {
+                    let limit = try Kernel.Resource.Limit.get(.descriptors)
+                    #expect(limit.current > 0)
+                    #expect(limit.current <= limit.maximum)
+                }
+            #endif
 
             @Test
             func `passing the limit throws`() async throws {
@@ -366,7 +382,7 @@
                         options: .init()
                     )
                     _ = try await state?.next().get()
-                    #if os(Linux)
+                    #if os(Linux) || os(Windows)
                         let waits = await [state?.instance?.task].compactMap { $0 }
                     #else
                         let waits = await state?.watched.values.map(\.task) ?? []
@@ -376,7 +392,9 @@
                     state = nil
                     for wait in waits { await wait.value }
 
-                    for wait in waits { #expect(wait.isCancelled) }
+                    #if !os(Windows)
+                        for wait in waits { #expect(wait.isCancelled) }
+                    #endif
                 }
             }
 
@@ -403,12 +421,14 @@
                     let b = a / "b"
                     try File.System.Create.Directory.create(at: a)
                     try File.System.Create.Directory.create(at: b)
-                    let nodes: Set<File.Directory.Watch.Test.Node> = [
-                        try File.Directory.Watch.Test.node(dir.path),
-                        try File.Directory.Watch.Test.node(a),
-                        try File.Directory.Watch.Test.node(b),
-                    ]
-                    #expect(try File.Directory.Watch.Test.descriptors(on: nodes) == 0)
+                    #if !os(Windows)
+                        let nodes: Set<File.Directory.Watch.Test.Node> = [
+                            try File.Directory.Watch.Test.node(dir.path),
+                            try File.Directory.Watch.Test.node(a),
+                            try File.Directory.Watch.Test.node(b),
+                        ]
+                        #expect(try File.Directory.Watch.Test.descriptors(on: nodes) == 0)
+                    #endif
 
                     let watch = dir.watch()
                     let task = Task {
@@ -417,19 +437,23 @@
                         return yielded
                     }
 
-                    var open = 0
-                    for _ in 0..<200 {
-                        open = try File.Directory.Watch.Test.descriptors(on: nodes)
-                        if open == 3 { break }
-                        try await Task.sleep(for: .milliseconds(10))
-                    }
-                    #expect(open == 3)
+                    #if !os(Windows)
+                        var open = 0
+                        for _ in 0..<200 {
+                            open = try File.Directory.Watch.Test.descriptors(on: nodes)
+                            if open == 3 { break }
+                            try await Task.sleep(for: .milliseconds(10))
+                        }
+                        #expect(open == 3)
+                    #endif
 
                     task.cancel()
                     let yielded = try await task.value
 
                     #expect(yielded <= 3)
-                    #expect(try File.Directory.Watch.Test.descriptors(on: nodes) == 0)
+                    #if !os(Windows)
+                        #expect(try File.Directory.Watch.Test.descriptors(on: nodes) == 0)
+                    #endif
                 }
             }
 
@@ -437,14 +461,18 @@
             func `a cancelled next closes every descriptor while the iterator lives on`() async throws {
                 try await File.Directory.temporary { dir in
                     try File.System.Create.Directory.create(at: dir.path / "a")
-                    let nodes: Set<File.Directory.Watch.Test.Node> = [
-                        try File.Directory.Watch.Test.node(dir.path),
-                        try File.Directory.Watch.Test.node(dir.path / "a"),
-                    ]
+                    #if !os(Windows)
+                        let nodes: Set<File.Directory.Watch.Test.Node> = [
+                            try File.Directory.Watch.Test.node(dir.path),
+                            try File.Directory.Watch.Test.node(dir.path / "a"),
+                        ]
+                    #endif
 
                     var iterator = dir.watch().makeAsyncIterator()
                     _ = try await File.Directory.Watch.Test.take(2, from: &iterator)
-                    #expect(try File.Directory.Watch.Test.descriptors(on: nodes) == 2)
+                    #if !os(Windows)
+                        #expect(try File.Directory.Watch.Test.descriptors(on: nodes) == 2)
+                    #endif
 
                     let waiting = iterator
                     let task = Task {
@@ -455,7 +483,9 @@
                     let last = try await task.value
 
                     #expect(last == nil)
-                    #expect(try File.Directory.Watch.Test.descriptors(on: nodes) == 0)
+                    #if !os(Windows)
+                        #expect(try File.Directory.Watch.Test.descriptors(on: nodes) == 0)
+                    #endif
                     #expect(try await iterator.next() == nil)
                 }
             }

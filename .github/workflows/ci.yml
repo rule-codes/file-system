@@ -54,4 +54,5 @@ jobs:
             echo "swift package resolve crashed (exit $status), attempt $attempt"
           done
           if [ "$status" -ne 0 ]; then exit "$status"; fi
-          swift test -c release --enable-all-traits --build-system native --scratch-path C:/b
+          # Watch alone: with IO the compiler crashes in Thread Completion (rule-codes/toolchain-issues#139).
+          swift test -c release --traits Watch --build-system native --scratch-path C:/b
