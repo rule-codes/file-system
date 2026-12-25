@@ -55,4 +55,10 @@ jobs:
           done
           if [ "$status" -ne 0 ]; then exit "$status"; fi
           # Watch alone: with IO the compiler crashes in Thread Completion (rule-codes/toolchain-issues#139).
-          swift test -c release --traits Watch --build-system native --scratch-path C:/b
+          build=(-c release --traits Watch --build-system native --scratch-path C:/b -Xswiftc -Xfrontend -Xswiftc -debug-cycles)
+          if ! swift test "${build[@]}"; then
+            # The test build can fail with only "circular reference": build once more to show the invocation and the cycle.
+            swift build --build-tests -v "${build[@]}" > build.log 2>&1 || true
+            grep -n -B5 -A60 -E "CYCLE DETECTED|circular reference" build.log | cut -c1-2000 | head -400
+            exit 1
+          fi
