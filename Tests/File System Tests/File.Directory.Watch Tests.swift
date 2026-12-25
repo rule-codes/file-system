@@ -359,6 +359,44 @@
         extension File.Directory.Watch.Test.Integration {
 
             @Test
+            func `a released watch state cancels what waits on its events`() async throws {
+                try await File.Directory.temporary { dir in
+                    var state: File.Directory.Watch.State? = try File.Directory.Watch.State(
+                        path: dir.path,
+                        options: .init()
+                    )
+                    _ = try await state?.next().get()
+                    #if os(Linux)
+                        let waits = await [state?.instance?.task].compactMap { $0 }
+                    #else
+                        let waits = await state?.watched.values.map(\.task) ?? []
+                    #endif
+                    #expect(waits.count == 1)
+
+                    state = nil
+                    for wait in waits { await wait.value }
+
+                    for wait in waits { #expect(wait.isCancelled) }
+                }
+            }
+
+            @Test
+            func `a removed folder is dropped before it is reported`() async throws {
+                try await File.Directory.temporary { dir in
+                    let a = dir.path / "a"
+                    try File.System.Create.Directory.create(at: a)
+                    let state = try File.Directory.Watch.State(path: dir.path, options: .init())
+                    #expect(try await state.next().get()?.path == dir.path)
+
+                    try File.System.Delete.delete(at: a, contents: .deleted)
+                    try await state.rescan(dir.path)
+
+                    #expect(await state.pending == [dir.path])
+                    #expect(await Array(state.watched.keys) == [dir.path])
+                }
+            }
+
+            @Test
             func `cancelling the consuming task closes every descriptor`() async throws {
                 try await File.Directory.temporary { dir in
                     let a = dir.path / "a"

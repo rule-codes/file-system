@@ -8,7 +8,7 @@
 
         extension File.Directory.Watch {
 
-            public enum Error: Swift.Error, Sendable, Equatable {
+            public enum Error: Swift.Error, Sendable, Hashable {
 
                 case events(Kernel.Event.Failure)
 

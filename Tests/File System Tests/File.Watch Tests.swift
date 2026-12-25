@@ -186,6 +186,29 @@
             #endif
 
             @Test
+            func `a released watch state cancels what waits on its events`() async throws {
+                try await File.Directory.temporary { dir in
+                    let path = dir.path / "document"
+                    try Self.write("text", to: path)
+                    var state: File.Watch.State? = try File.Watch.State(path: path, options: .init())
+                    _ = try await state?.next().get()
+                    #if os(Linux)
+                        let waits = await [state?.instance?.task].compactMap { $0 }
+                        #expect(waits.count == 1)
+                    #else
+                        let waits = await [state?.parent?.subscription.task, state?.file?.subscription.task]
+                            .compactMap { $0 }
+                        #expect(waits.count == 2)
+                    #endif
+
+                    state = nil
+                    for wait in waits { await wait.value }
+
+                    for wait in waits { #expect(wait.isCancelled) }
+                }
+            }
+
+            @Test
             func `a sibling of the file is not reported`() async throws {
                 try await File.Directory.temporary { dir in
                     let path = dir.path / "document"
