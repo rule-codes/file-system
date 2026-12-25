@@ -28,6 +28,8 @@
 
                 internal let options: Options
 
+                private let existed: Bool
+
                 internal var parent: Watched?
 
                 internal var file: Watched?
@@ -46,7 +48,7 @@
                     internal var requests: [UInt: Microsoft.Windows32.Kernel.Directory.Changes.Request] = [:]
                 #endif
 
-                internal init(path: File.Path, options: Options) throws(File.Watch.Error) {
+                internal init(path: File.Path, existed: Bool = false, options: Options) throws(File.Watch.Error) {
                     #if !os(Windows)
                         do throws(Kernel.Event.Failure) {
                             self.events = try Kernel.Event.Actor.shared()
@@ -57,6 +59,7 @@
                     self.path = path
                     self.directory = path.parent ?? "."
                     self.options = options
+                    self.existed = existed
                 }
 
                 isolated deinit {
@@ -99,7 +102,7 @@
                     started = true
                     guard let watched = try await watch(directory) else { throw .removed(directory) }
                     parent = watched
-                    if try await refresh() { return File(path) }
+                    if try await refresh() || existed { return File(path) }
                 }
                 while true {
                     if Task.isCancelled || finished {

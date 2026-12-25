@@ -126,6 +126,82 @@
             }
 
             @Test
+            func `a deletion before the first next is reported`() async throws {
+                try await File.Directory.temporary { dir in
+                    let path = dir.path / "document"
+                    try Self.write("text", to: path)
+                    let watch = File(path).watch()
+
+                    try File.System.Delete.delete(at: path)
+
+                    var iterator = watch.makeAsyncIterator()
+                    #expect(try await iterator.next()?.path == path)
+                    #expect(!File.System.Stat.exists(at: path))
+
+                    try Self.write("again", to: path)
+                    #expect(try await iterator.next()?.path == path)
+                }
+            }
+
+            @Test
+            func `a rename before the first next is reported`() async throws {
+                try await File.Directory.temporary { dir in
+                    let path = dir.path / "document"
+                    try Self.write("text", to: path)
+                    let watch = File(path).watch()
+
+                    try File.System.Move.move(from: path, to: dir.path / "moved")
+
+                    var iterator = watch.makeAsyncIterator()
+                    #expect(try await iterator.next()?.path == path)
+                }
+            }
+
+            @Test
+            func `a write before the first next is reported`() async throws {
+                try await File.Directory.temporary { dir in
+                    let path = dir.path / "document"
+                    try Self.write("before", to: path)
+                    let watch = File(path).watch()
+
+                    try File.System.Write.Append.append([Byte](utf8: "more"), to: path)
+
+                    var iterator = watch.makeAsyncIterator()
+                    #expect(try await iterator.next()?.path == path)
+                }
+            }
+
+            @Test
+            func `a replacement before the first next is reported and the new file is watched`() async throws {
+                try await File.Directory.temporary { dir in
+                    let path = dir.path / "document"
+                    try Self.write("first", to: path)
+                    let watch = File(path).watch()
+
+                    try Self.write("second", to: path)
+
+                    var iterator = watch.makeAsyncIterator()
+                    #expect(try await iterator.next()?.path == path)
+
+                    try File.System.Write.Append.append([Byte](utf8: "more"), to: path)
+                    #expect(try await iterator.next()?.path == path)
+                }
+            }
+
+            @Test
+            func `a creation before the first next is reported`() async throws {
+                try await File.Directory.temporary { dir in
+                    let path = dir.path / "later"
+                    let watch = File(path).watch()
+
+                    try Self.write("text", to: path)
+
+                    var iterator = watch.makeAsyncIterator()
+                    #expect(try await iterator.next()?.path == path)
+                }
+            }
+
+            @Test
             func `latency gives one element for a burst of writes`() async throws {
                 try await File.Directory.temporary { dir in
                     let path = dir.path / "document"

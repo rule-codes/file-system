@@ -9,9 +9,12 @@
 
                 public let options: Options
 
+                internal let existed: Bool
+
                 public init(_ file: File, options: Options = Options()) {
                     self.path = file.path
                     self.options = options
+                    self.existed = File.System.Stat.exists(at: file.path)
                 }
             }
         }
@@ -30,7 +33,7 @@
             public typealias Failure = File.Watch.Error
 
             public func makeAsyncIterator() -> Iterator {
-                Iterator(path: path, options: options)
+                Iterator(path: path, existed: existed, options: options)
             }
         }
 

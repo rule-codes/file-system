@@ -7,11 +7,14 @@
 
                 private let options: Options
 
+                private let existed: Bool
+
                 private var state: State?
 
-                internal init(path: File.Path, options: Options) {
+                internal init(path: File.Path, existed: Bool, options: Options) {
                     self.path = path
                     self.options = options
+                    self.existed = existed
                 }
             }
         }
@@ -21,7 +24,7 @@
                 isolation actor: isolated (any Actor)? = #isolation
             ) async throws(File.Watch.Error) -> File? {
                 if state == nil {
-                    state = try File.Watch.State(path: path, options: options)
+                    state = try File.Watch.State(path: path, existed: existed, options: options)
                 }
                 guard let state else { return nil }
                 let result = await withTaskCancellationHandler {
