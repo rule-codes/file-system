@@ -28,6 +28,7 @@ let package = Package(
         ),
     ],
     dependencies: [
+        .package(url: "https://github.com/rule-codes/apple-darwin", branch: "main"),
         .package(url: "https://github.com/rule-codes/environment", branch: "main"),
         .package(url: "https://github.com/rule-codes/file", branch: "main"),
         .package(url: "https://github.com/rule-codes/kernel", branch: "main", traits: [.trait(name: "Glob", condition: .when(traits: ["Glob"]))]),
@@ -96,6 +97,11 @@ let package = Package(
                 .product(name: "ISO 9945 Kernel Time", package: "iso-9945", condition: .when(platforms: [.linux])),
                 .product(name: "Time", package: "time", condition: .when(platforms: [.linux])),
                 .product(name: "Linux Kernel", package: "linux-kernel", condition: .when(platforms: [.linux])),
+                .product(
+                    name: "Apple Darwin",
+                    package: "apple-darwin",
+                    condition: .when(platforms: [.macOS, .iOS, .tvOS, .watchOS, .visionOS, .macCatalyst])
+                ),
                 // Unconditional: Threads is also enabled by Glob, and SwiftPM ignores a condition
                 // on a trait that another trait enables (rule-codes/toolchain-issues#49).
                 // The code stays behind #if Threads and #if IO.

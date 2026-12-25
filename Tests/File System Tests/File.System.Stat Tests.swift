@@ -277,3 +277,20 @@ extension `File.System.Stat Tests`.Test.Unit {
         }
     }
 }
+
+struct `File.System.Stat Creation Tests` {
+    @Test
+    func `A file is made no later than it is changed, and a missing one gives an error`() throws {
+        try File.Directory.temporary { dir in
+            let path = dir.path / "made.txt"
+
+            #expect(throws: (any Swift.Error).self) { try File.System.Stat.creation(at: path) }
+
+            try File.System.Write.Atomic.write([Byte(bitPattern: 1)], to: path)
+
+            if let made = try File.System.Stat.creation(at: path) {
+                #expect(made <= (try File.System.Stat.info(at: path)).times.modification)
+            }
+        }
+    }
+}
