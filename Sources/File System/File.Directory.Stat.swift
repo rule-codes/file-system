@@ -21,16 +21,14 @@ extension File.Directory.Stat {
     }
 }
 
-#if !os(Windows)
-    extension File.Directory.Stat {
+extension File.Directory.Stat {
 
-        public var available: UInt64 {
-            get throws(Kernel.File.System.Stats.Error) {
-                try Kernel.File.System.Stats.get(path: path.view).available
-            }
+    public var available: UInt64 {
+        get throws(Kernel.File.System.Stats.Error) {
+            try Kernel.File.System.Stats.get(path: path.view).available
         }
     }
-#endif
+}
 
 extension File.Directory {
 
