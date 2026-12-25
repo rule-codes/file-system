@@ -23,34 +23,10 @@ extension File.System.Read.Range {
             throw .open(error)
         }
 
-        let buffer = UnsafeMutableRawBufferPointer.allocate(byteCount: count, alignment: 1)
-        defer { unsafe buffer.deallocate() }
-
-        var total = 0
-        while total < count {
-            let slice = unsafe UnsafeMutableRawBufferPointer(rebasing: buffer[total...])
-            do throws(Kernel.IO.Read.Error) {
-                let read = try unsafe Kernel.IO.Read.pread(
-                    descriptor,
-                    into: slice,
-                    at: Kernel.File.Offset(offset.underlying + Int64(total))
-                )
-                guard read > 0 else { break }
-                total += Int(clamping: read)
-            } catch {
-
-                #if !os(Windows)
-                    if case .platform(let kernelError) = error,
-                        kernelError.code == Error::Error.Code.EINTR
-                    {
-                        continue
-                    }
-                #endif
-                throw .read(error)
-            }
+        do throws(Kernel.IO.Read.Error) {
+            return try File.System.Read.contents(of: descriptor, from: offset, count: count)
+        } catch {
+            throw .read(error)
         }
-
-        let typed = unsafe buffer.bindMemory(to: Byte.self)
-        return unsafe Array(UnsafeBufferPointer<Byte>(start: typed.baseAddress, count: total))
     }
 }

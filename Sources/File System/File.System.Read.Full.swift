@@ -15,6 +15,22 @@ extension File.System.Read.Full {
         body: (Swift.Span<Byte>) throws(E) -> R
     ) throws(Either<File.System.Read.Full.Error, E>) -> R {
 
+        let contents: [Byte]
+        do throws(File.System.Read.Full.Error) {
+            contents = try bytes(at: path)
+        } catch {
+            throw .left(error)
+        }
+
+        do throws(E) {
+            return try body(contents.span)
+        } catch {
+            throw .right(error)
+        }
+    }
+
+    public static func bytes(at path: borrowing File.Path) throws(Error) -> [Byte] {
+
         var descriptor: Kernel.Descriptor = .invalid
         do throws(Kernel.File.Open.Error) {
             descriptor = try Kernel.File.Open.open(path: path.view, mode: .read, permissions: Kernel.File.Permissions(rawValue: 0), options: [])
@@ -27,87 +43,28 @@ extension File.System.Read.Full {
                     found = nil
                 }
                 if case .directory = found?.type {
-                    throw .left(.isDirectory(copy path))
+                    throw .isDirectory(copy path)
                 }
             }
-            throw .left(.open(error))
+            throw .open(error)
         }
 
         let stats: Kernel.File.Stats
         do throws(Kernel.File.Stats.Error) {
             stats = try Kernel.File.Stats.get(descriptor: descriptor)
         } catch {
-            throw .left(.stat(error))
+            throw .stat(error)
         }
 
         if case .directory = stats.type {
-            throw .left(.isDirectory(copy path))
+            throw .isDirectory(copy path)
         }
 
-        let fileSize = Int(stats.size.underlying)
-
-        if fileSize == 0 {
-            let empty: [Byte] = []
-            do throws(E) {
-                return try body(empty.span)
-            } catch {
-                throw .right(error)
-            }
-        }
-
-        let buffer: [Byte]
         do throws(Kernel.IO.Read.Error) {
-            buffer = try readAll(descriptor: descriptor, size: fileSize)
+            return try File.System.Read.contents(of: descriptor, from: 0, count: Int(stats.size.underlying))
         } catch {
-            throw .left(.read(error))
+            throw .read(error)
         }
-
-        do throws(E) {
-            return try body(buffer.span)
-        } catch {
-            throw .right(error)
-        }
-    }
-
-}
-
-extension File.System.Read.Full {
-
-    private static func readAll(
-        descriptor: borrowing Kernel.Descriptor,
-        size: Int
-    ) throws(Kernel.IO.Read.Error) -> [Byte] {
-        let buffer = UnsafeMutableRawBufferPointer.allocate(byteCount: size, alignment: 1)
-        defer { unsafe buffer.deallocate() }
-
-        var totalRead = 0
-        while totalRead < size {
-            let slice = unsafe UnsafeMutableRawBufferPointer(rebasing: buffer[totalRead...])
-            do throws(Kernel.IO.Read.Error) {
-                let bytesRead = try unsafe Kernel.IO.Read.pread(
-                    descriptor,
-                    into: slice,
-                    at: Kernel.File.Offset(Int64(totalRead))
-                )
-                guard bytesRead > 0 else { break }
-                totalRead += Int(clamping: bytesRead)
-            } catch {
-
-                #if !os(Windows)
-                    if case .platform(let kernelError) = error,
-                        kernelError.code == Error::Error.Code.EINTR
-                    {
-                        continue
-                    }
-                #endif
-                throw error
-            }
-        }
-
-        let typedBuf = unsafe buffer.bindMemory(to: Byte.self)
-        return unsafe Array(
-            UnsafeBufferPointer<Byte>(start: typedBuf.baseAddress, count: totalRead)
-        )
     }
 }
 
@@ -125,20 +82,6 @@ extension File.System.Read.Full.Error: CustomStringConvertible {
 
         case .isDirectory(let path):
             return Swift.String("Is a directory: ", followedBy: path)
-        }
-    }
-}
-
-extension File.System.Read.Full {
-
-    public static func bytes(at path: borrowing File.Path) throws(Error) -> [Byte] {
-        do throws(Either<Error, Never>) {
-            return try read(from: path) { span in span.withUnsafeBufferPointer { unsafe [Byte]($0) } }
-        } catch {
-            switch error {
-            case .left(let error): throw error
-            case .right(let never): switch never {}
-            }
         }
     }
 }
