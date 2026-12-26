@@ -1,5 +1,6 @@
 import Kernel
 import Kernel_File
+internal import String
 
 extension File.System {
     public enum Write {}

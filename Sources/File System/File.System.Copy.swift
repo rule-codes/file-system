@@ -3,6 +3,7 @@ public import Kernel
 
 #if !os(Windows)
     public import Kernel_File
+    internal import String
 #endif
 
 extension File.System {

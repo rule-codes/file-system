@@ -3,7 +3,7 @@ import IETF_RFC_4648
 public import ISO_9899_String
 public import Kernel
 import String_ASCII
-
+public import String
 extension File {
 
     @frozen public struct Name: Sendable, Equatable, Hashable {

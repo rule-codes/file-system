@@ -1,5 +1,6 @@
 import ISO_9899_String
 public import Kernel
+internal import String
 
 extension File.System.Link.Read {
 
