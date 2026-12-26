@@ -580,6 +580,23 @@ extension `File.System.Write.Atomic Tests`.Test.`Edge Case` {
 #if os(Linux) || os(macOS)
     extension `File.System.Write.Atomic Tests`.Test.Integration {
         @Test(.timeLimit(.minutes(1)))
+        func `an atomic write over a link does not take the link's permissions`() async {
+            await #expect(processExitsWith: .success) {
+                _ = umask(0o022)
+                try File.Directory.temporary { dir in
+                    let target = dir.path / "target"
+                    let link = dir.path / "link"
+                    try File.System.Write.Atomic.write([Byte(bitPattern: 65)], to: target)
+                    try File.System.Link.Symbolic.create(at: link, pointingTo: target)
+
+                    try File.System.Write.Atomic.write([Byte(bitPattern: 66)], to: link)
+
+                    #expect(try File.System.Metadata.Permissions(at: link).rawValue & 0o777 == 0o644)
+                }
+            }
+        }
+
+        @Test(.timeLimit(.minutes(1)))
         func `an atomic write creates a file with the default permissions less the umask`() async {
             await #expect(processExitsWith: .success) {
                 _ = umask(0o022)

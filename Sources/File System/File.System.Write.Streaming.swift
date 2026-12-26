@@ -313,7 +313,7 @@ extension File.System.Write.Streaming {
                 in: parent,
                 for: resolvedPath
             )
-            let replaces = atomicOptions.strategy == .replaceExisting && File.System.Write.fileExists(resolvedPath)
+            let replaces = atomicOptions.strategy == .replaceExisting && File.System.Write.permissionsHolder(resolvedPath) != nil
             let fd = try createFile(
                 at: tempPath,
                 exclusive: true,
@@ -400,12 +400,7 @@ extension File.System.Write.Streaming {
         on descriptor: borrowing Kernel.Descriptor,
         tempPath: File.Path
     ) throws(Error) {
-        let stats: Kernel.File.Stats
-        do throws(Kernel.File.Stats.Error) {
-            stats = try Kernel.File.Stats.lget(path: destination.view)
-        } catch {
-            return
-        }
+        guard let stats = File.System.Write.permissionsHolder(destination) else { return }
         do throws(Kernel.File.Attributes.Error) {
             try Kernel.File.Attributes.set(stats.permissions, on: descriptor)
         } catch {

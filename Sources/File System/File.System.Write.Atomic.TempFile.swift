@@ -78,7 +78,7 @@ extension File.System.Write.Atomic {
         let destStats = statIfExists(resolved)
 
         let permissions: Kernel.File.Permissions =
-            if destStats != nil, options.preservation.contains(.permissions) {
+            if options.preservation.contains(.permissions), File.System.Write.permissionsHolder(resolved) != nil {
                 .ownerReadWrite
             } else if let stated = options.permissions {
                 stated.kernel
@@ -262,7 +262,9 @@ extension File.System.Write.Atomic {
         to descriptor: borrowing Kernel.Descriptor,
         options: borrowing Options
     ) throws(Error) {
-        if options.preservation.contains(.permissions) {
+        var isLink = false
+        if case .link = stats.type { isLink = true }
+        if options.preservation.contains(.permissions), !isLink {
             do throws(Kernel.File.Attributes.Error) {
                 try Kernel.File.Attributes.set(
                     stats.permissions,

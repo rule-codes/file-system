@@ -25,6 +25,17 @@ extension File.System.Write {
         }
     }
 
+    internal static func permissionsHolder(_ path: File.Path) -> Kernel.File.Stats? {
+        let stats: Kernel.File.Stats
+        do throws(Kernel.File.Stats.Error) {
+            stats = try Kernel.File.Stats.lget(path: path.view)
+        } catch {
+            return nil
+        }
+        if case .link = stats.type { return nil }
+        return stats
+    }
+
     internal static func fileExists(_ path: File.Path) -> Bool {
         absence(of: path) == nil
     }
