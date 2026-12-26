@@ -32,7 +32,7 @@ jobs:
     if: ${{ !github.event.repository.private }}
     name: Build · Windows
     runs-on: windows-2022
-    timeout-minutes: 90
+    timeout-minutes: 120
     defaults:
       run:
         shell: bash
@@ -56,41 +56,51 @@ jobs:
           if [ "$status" -ne 0 ]; then exit "$status"; fi
           build=(-c release --enable-all-traits --build-system native --scratch-path C:/b)
           # `swift build` in release leaves out what `@testable import` needs; `swift test list` builds with it.
-          swift test list "${build[@]}"
+          swift test list "${build[@]}" > list.txt
+          tr -d '\r' < list.txt | grep -E 'Watch.* Tests`|/Watch/' > watch.txt
+          wc -l list.txt watch.txt
 
-          # The tests hang on Windows and their output is buffered. The event stream is not: after ten minutes show the
-          # stacks of the test process, the tests that did not end, and every issue.
-          swift test --skip-build "${build[@]}" --event-stream-output-path C:/b/events.jsonl > test.log 2>&1 &
-          test=$!
-          for second in $(seq 600); do
-            kill -0 "$test" 2>/dev/null || break
-            sleep 1
-          done
-          status=0
-          if kill -0 "$test" 2>/dev/null; then
-            status=124
-            powershell -NoProfile -Command 'Get-Process | Where-Object { $_.Path -like "C:\b\*" } | ForEach-Object { $_.Id }' | tr -d '\r' > pids
-            cdb="C:/Program Files (x86)/Windows Kits/10/Debuggers/x64/cdb.exe"
-            for pid in $(cat pids); do
-              echo "== stacks of process $pid"
-              timeout 180 lldb --batch -p "$pid" -o "thread backtrace all" > stacks.log 2>&1 < /dev/null || true
-              cut -c1-300 stacks.log | head -1500
-              if ! grep -q "frame #0" stacks.log && [ -x "$cdb" ]; then
-                MSYS2_ARG_CONV_EXCL='*' timeout 180 "$cdb" -pv -p "$pid" -c "~*k;qd" < /dev/null 2>&1 | cut -c1-300 | head -1500 || true
-              fi
-              powershell -NoProfile -Command "Stop-Process -Force -Id $pid" || true
+          # The tests hang on Windows and their output is buffered. The event stream is not. Each run below gets its own
+          # time; one that does not end shows its stacks, the tests that did not end, and every issue.
+          failed=0
+          run() {
+            local name=$1 limit=$2 status=0 pid test
+            shift 2
+            rm -f C:/b/events.jsonl
+            swift test --skip-build "${build[@]}" --event-stream-output-path C:/b/events.jsonl "$@" > test.log 2>&1 < /dev/null &
+            test=$!
+            for _ in $(seq "$limit"); do
+              kill -0 "$test" 2>/dev/null || break
+              sleep 1
             done
-          else
-            wait "$test" || status=$?
-          fi
-          tail -n 40 test.log | cut -c1-500
-          if [ "$status" -ne 0 ]; then
+            if kill -0 "$test" 2>/dev/null; then
+              status=124
+              powershell -NoProfile -Command 'Get-Process | Where-Object { $_.Path -like "C:\b\*" } | ForEach-Object { $_.Id }' | tr -d '\r' > pids
+              for pid in $(cat pids); do
+                echo "== stacks of process $pid"
+                # lldb takes the stop of the attach for a crash, after which it runs only what -k gives.
+                timeout 90 lldb --batch -p "$pid" -k "thread backtrace all" -k "quit" > stacks.log 2>&1 < /dev/null || true
+                cut -c1-400 stacks.log | head -700
+                powershell -NoProfile -Command "Stop-Process -Force -Id $pid" || true
+              done
+            fi
+            wait "$test" || { [ "$status" -ne 0 ] || status=$?; }
+            echo "== exit $status: $name"
+            [ "$status" -ne 0 ] || return 0
+            failed=1
+            tail -n 5 test.log | cut -c1-500
             echo "== tests that did not end"
             jq -nRr '[inputs | fromjson? | select(.kind == "event") | .payload]
               | (map(select(.kind == "testEnded" or .kind == "testSkipped") | .testID)) as $ended
-              | map(select(.kind == "testStarted") | .testID) - $ended | .[]' C:/b/events.jsonl
+              | map(select(.kind == "testStarted") | .testID) - $ended | map(select(test("swift:"))) | .[:60][]' C:/b/events.jsonl || true
             echo "== issues"
             jq -nRr 'inputs | fromjson? | select(.kind == "event" and .payload.kind == "issueRecorded") | .payload
-              | "\(.testID): \([.messages[].text] | join(" | "))"' C:/b/events.jsonl | cut -c1-600 | head -400
-          fi
-          exit "$status"
+              | "\(.testID): \([.messages[].text] | join(" | "))"' C:/b/events.jsonl | cut -c1-600 | head -200 || true
+          }
+
+          run "every test" 180
+          run "every test but the watch" 180 --skip 'Watch.* Tests`' --skip '/Watch/'
+          while IFS= read -r id; do
+            run "$id" 40 --filter "$(printf '%s' "$id" | sed 's/[][\\.*^$()+?{}|]/\\&/g')"
+          done < watch.txt
+          exit "$failed"
