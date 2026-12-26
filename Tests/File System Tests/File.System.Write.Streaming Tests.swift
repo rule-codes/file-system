@@ -531,6 +531,26 @@ extension `File.System.Write.Streaming Tests`.Test.Integration {
     extension `File.System.Write.Streaming Tests`.Test.Integration {
 
         @Test(.timeLimit(.minutes(1)))
+        func `a streaming write that replaces a closed file stays closed while it is written`() throws {
+            try File.Directory.temporary { dir in
+                let path = dir.path / "closed"
+                try File.System.Write.Atomic.write(
+                    [Byte(bitPattern: 65)],
+                    to: path,
+                    options: .init(permissions: [.owner.read, .owner.write])
+                )
+
+                let context = try File.System.Write.Streaming.open(path: path, options: .init())
+                defer { File.System.Write.Streaming.cleanup(context) }
+                guard let temporary = context.destination.temporary else {
+                    Issue.record("an atomic write has a temporary file")
+                    return
+                }
+                #expect(try File.System.Metadata.Permissions(at: temporary).rawValue & 0o777 == 0o600)
+            }
+        }
+
+        @Test(.timeLimit(.minutes(1)))
         func `a streaming write creates a file with the default permissions less the umask`() async {
             await #expect(processExitsWith: .success) {
                 _ = umask(0o022)

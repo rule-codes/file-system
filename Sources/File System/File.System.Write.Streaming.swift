@@ -313,7 +313,12 @@ extension File.System.Write.Streaming {
                 in: parent,
                 for: resolvedPath
             )
-            let fd = try createFile(at: tempPath, exclusive: true)
+            let replaces = atomicOptions.strategy == .replaceExisting && File.System.Write.fileExists(resolvedPath)
+            let fd = try createFile(
+                at: tempPath,
+                exclusive: true,
+                permissions: replaces ? .ownerReadWrite : File.System.Metadata.Permissions.default.file.kernel
+            )
             return Context(
                 descriptor: fd,
                 destination: .init(temporary: tempPath, resolved: resolvedPath, parent: parent),
@@ -330,7 +335,8 @@ extension File.System.Write.Streaming {
             }
             let fd = try createFile(
                 at: resolvedPath,
-                exclusive: directOptions.strategy == .create
+                exclusive: directOptions.strategy == .create,
+                permissions: File.System.Metadata.Permissions.default.file.kernel
             )
             return Context(descriptor: fd, destination: .init(temporary: nil, resolved: resolvedPath, parent: parent), durability: directOptions.durability, isAtomic: false, strategy: nil)
         }
@@ -426,7 +432,8 @@ extension File.System.Write.Streaming {
 extension File.System.Write.Streaming {
     private static func createFile(
         at path: File.Path,
-        exclusive: Bool
+        exclusive: Bool,
+        permissions: Kernel.File.Permissions
     ) throws(Error) -> Kernel.Descriptor {
         var options: Kernel.File.Open.Options = [.create, .execClose]
         if exclusive {
@@ -438,7 +445,7 @@ extension File.System.Write.Streaming {
         do throws(Kernel.File.Open.Error) {
 
             var descriptor: Kernel.Descriptor = .invalid
-            descriptor = try Kernel.File.Open.open(path: path.view, mode: .write, permissions: File.System.Metadata.Permissions.default.file.kernel, options: options)
+            descriptor = try Kernel.File.Open.open(path: path.view, mode: .write, permissions: permissions, options: options)
             return descriptor
         } catch {
             throw .fileCreationFailed(
