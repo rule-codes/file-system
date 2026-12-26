@@ -4,6 +4,14 @@ import Testing
 
 @testable import File_System
 
+#if canImport(Darwin)
+    import Darwin
+#elseif canImport(Glibc)
+    import Glibc
+#elseif canImport(Musl)
+    import Musl
+#endif
+
 extension `File.System.Write.Atomic Tests` {
     @Suite
     struct Test {
@@ -567,4 +575,162 @@ extension `File.System.Write.Atomic Tests`.Test.`Edge Case` {
             #expect(try File.System.Read.Full.bytes(at: path) == data)
         }
     }
+}
+
+#if os(Linux) || os(macOS)
+    extension `File.System.Write.Atomic Tests`.Test.Integration {
+        @Test(.timeLimit(.minutes(1)))
+        func `an atomic write creates a file with the default permissions less the umask`() async {
+            await #expect(processExitsWith: .success) {
+                _ = umask(0o022)
+                try File.Directory.temporary { dir in
+                    let path = dir.path / "new"
+                    try File.System.Write.Atomic.write([Byte(bitPattern: 65)], to: path)
+                    #expect(try mode(at: path) == 0o644)
+
+                    _ = umask(0o077)
+                    let closed = dir.path / "closed"
+                    try File.System.Write.Atomic.write([Byte(bitPattern: 65)], to: closed)
+                    #expect(try mode(at: closed) == 0o600)
+                }
+            }
+        }
+
+        @Test(.timeLimit(.minutes(1)))
+        func `an atomic write creates a file with the permissions the caller states less the umask`() async {
+            await #expect(processExitsWith: .success) {
+                _ = umask(0o022)
+                try File.Directory.temporary { dir in
+                    let open = dir.path / "open"
+                    try File.System.Write.Atomic.write(
+                        [Byte(bitPattern: 65)],
+                        to: open,
+                        options: .init(permissions: [.owner.read, .owner.write, .group.read, .group.write])
+                    )
+                    #expect(try mode(at: open) == 0o640)
+
+                    let readOnly = dir.path / "read-only"
+                    try File.System.Write.Atomic.write(
+                        [Byte(bitPattern: 65)],
+                        to: readOnly,
+                        options: .init(permissions: [.owner.read])
+                    )
+                    #expect(try mode(at: readOnly) == 0o400)
+                }
+            }
+        }
+
+        @Test(.timeLimit(.minutes(1)))
+        func `a replaced file keeps its permissions only while they are preserved`() async {
+            await #expect(processExitsWith: .success) {
+                _ = umask(0o022)
+                try File.Directory.temporary { dir in
+                    let path = dir.path / "existing"
+                    try File.System.Write.Atomic.write([Byte(bitPattern: 65)], to: path, options: .init(permissions: [.owner.read, .owner.write]))
+
+                    try File.System.Write.Atomic.write([Byte(bitPattern: 65)], to: path)
+                    #expect(try mode(at: path) == 0o600)
+
+                    try File.System.Write.Atomic.write([Byte(bitPattern: 65)], to: path, options: .init(preservation: []))
+                    #expect(try mode(at: path) == 0o644)
+                }
+            }
+        }
+    }
+#endif
+
+#if !os(Windows)
+    extension `File.System.Write.Atomic Tests`.Test.Integration {
+        @Test(.timeLimit(.minutes(1)))
+        func `a directory in the way of an atomic write`() throws {
+            try File.Directory.temporary { dir in
+                let path = dir.path / "taken"
+                try File.System.Create.Directory.create(at: path)
+
+                let error = #expect(throws: File.System.Write.Atomic.Error.self) {
+                    try File.System.Write.Atomic.write([Byte(bitPattern: 65)], to: path)
+                }
+                guard case .renameFailed(_, _, let code, _) = error else {
+                    Issue.record("\(String(describing: error))")
+                    return
+                }
+                #expect(code == .EISDIR)
+            }
+        }
+
+        @Test(.timeLimit(.minutes(1)))
+        func `a file in the place of the parent`() throws {
+            try File.Directory.temporary { dir in
+                let file = dir.path / "file"
+                try File.System.Write.Atomic.write([Byte(bitPattern: 65)], to: file)
+
+                let atomic = #expect(throws: File.System.Write.Atomic.Error.self) {
+                    try File.System.Write.Atomic.write([Byte(bitPattern: 65)], to: file / "under")
+                }
+                guard case .tempFileCreationFailed(_, let code, _) = atomic else {
+                    Issue.record("\(String(describing: atomic))")
+                    return
+                }
+                #expect(code == .ENOTDIR)
+
+                let created = #expect(throws: File.System.Write.Atomic.Error.self) {
+                    try File.System.Write.Atomic.write([Byte(bitPattern: 65)], to: file / "under", intermediates: .created)
+                }
+                guard case .parentVerificationFailed(_, let parentCode, _) = created else {
+                    Issue.record("\(String(describing: created))")
+                    return
+                }
+                #expect(parentCode == .ENOTDIR)
+            }
+        }
+
+        @Test(.timeLimit(.minutes(1)))
+        func `a parent that is missing`() throws {
+            try File.Directory.temporary { dir in
+                let path = dir.path / "missing" / "file"
+
+                let atomic = #expect(throws: File.System.Write.Atomic.Error.self) {
+                    try File.System.Write.Atomic.write([Byte(bitPattern: 65)], to: path)
+                }
+                guard case .parentVerificationFailed(_, let code, _) = atomic else {
+                    Issue.record("\(String(describing: atomic))")
+                    return
+                }
+                #expect(code == .ENOENT)
+            }
+        }
+
+        @Test(.enabled(if: geteuid() != 0), .timeLimit(.minutes(1)))
+        func `a directory without write permission`() throws {
+            try File.Directory.temporary { dir in
+                let parent = dir.path / "closed"
+                try File.System.Create.Directory.create(at: parent)
+                try File.System.Metadata.Permissions.set([.owner.read, .owner.execute], at: parent)
+                defer { try? File.System.Metadata.Permissions.set([.owner.all], at: parent) }
+                let path = parent / "file"
+
+                let atomic = #expect(throws: File.System.Write.Atomic.Error.self) {
+                    try File.System.Write.Atomic.write([Byte(bitPattern: 65)], to: path)
+                }
+                guard case .tempFileCreationFailed(_, let code, _) = atomic else {
+                    Issue.record("\(String(describing: atomic))")
+                    return
+                }
+                #expect(code == .EACCES)
+
+                let streaming = #expect(throws: File.System.Write.Streaming.Error.self) {
+                    try File.System.Write.Streaming.write([Byte(bitPattern: 65)], to: path)
+                }
+                guard case .fileCreationFailed(_, let streamingCode, _) = streaming else {
+                    Issue.record("\(String(describing: streaming))")
+                    return
+                }
+                #expect(streamingCode == .EACCES)
+            }
+        }
+    }
+#endif
+
+private func mode(at path: File.Path) throws -> UInt16 {
+    try File.System.Metadata.Permissions(at: path).rawValue & 0o777
 }

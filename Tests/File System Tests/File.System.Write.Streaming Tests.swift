@@ -4,6 +4,14 @@ import Testing
 
 @testable import File_System
 
+#if canImport(Darwin)
+    import Darwin
+#elseif canImport(Glibc)
+    import Glibc
+#elseif canImport(Musl)
+    import Musl
+#endif
+
 private func byteChunks(_ chunks: [UInt8]...) -> [[Byte]] {
     chunks.map { $0.map(Byte.init(bitPattern:)) }
 }
@@ -515,6 +523,89 @@ extension `File.System.Write.Streaming Tests`.Test.Integration {
 
                 #expect(File.System.Stat.exists(at: path))
             }
+        }
+    }
+#endif
+
+#if os(Linux) || os(macOS)
+    extension `File.System.Write.Streaming Tests`.Test.Integration {
+
+        @Test(.timeLimit(.minutes(1)))
+        func `a streaming write creates a file with the default permissions less the umask`() async {
+            await #expect(processExitsWith: .success) {
+                _ = umask(0o022)
+                try File.Directory.temporary { dir in
+                    let content: [Byte] = [Byte(bitPattern: 65)]
+                    let atomic = dir.path / "atomic"
+                    try File.System.Write.Streaming.write(content, to: atomic)
+                    #expect(try File.System.Metadata.Permissions(at: atomic).rawValue & 0o777 == 0o644)
+
+                    let direct = dir.path / "direct"
+                    try File.System.Write.Streaming.write(content, to: direct, options: .init(commit: .direct(.init())))
+                    #expect(try File.System.Metadata.Permissions(at: direct).rawValue & 0o777 == 0o644)
+
+                    _ = umask(0o077)
+                    let closed = dir.path / "closed"
+                    try File.System.Write.Streaming.write(content, to: closed)
+                    #expect(try File.System.Metadata.Permissions(at: closed).rawValue & 0o777 == 0o600)
+                }
+            }
+        }
+    }
+#endif
+
+#if !os(Windows)
+    extension `File.System.Write.Streaming Tests`.Test.Integration {
+
+        @Test(.timeLimit(.minutes(1)))
+        func `a directory in the way of a streaming write`() throws {
+            try File.Directory.temporary { dir in
+                let content: [Byte] = [Byte(bitPattern: 65)]
+                let path = dir.path / "taken"
+                try File.System.Create.Directory.create(at: path)
+
+                let atomic = #expect(throws: File.System.Write.Streaming.Error.self) {
+                    try File.System.Write.Streaming.write(content, to: path)
+                }
+                guard case .renameFailed(_, _, let renameCode, _) = atomic else {
+                    Issue.record("\(String(describing: atomic))")
+                    return
+                }
+                #expect(renameCode == .EISDIR)
+
+                let direct = #expect(throws: File.System.Write.Streaming.Error.self) {
+                    try File.System.Write.Streaming.write(content, to: path, options: .init(commit: .direct(.init())))
+                }
+                guard case .fileCreationFailed(_, let openCode, _) = direct else {
+                    Issue.record("\(String(describing: direct))")
+                    return
+                }
+                #expect(openCode == .EISDIR)
+            }
+        }
+    }
+#endif
+
+#if os(Linux)
+    extension `File.System.Write.Streaming Tests`.Test.Integration {
+
+        @Test(.timeLimit(.minutes(1)))
+        func `a streaming write to a full disk`() {
+            let content: [Byte] = [Byte(bitPattern: 65)]
+            let full: File.Path = "/dev/full"
+
+            let error = #expect(throws: File.System.Write.Streaming.Error.self) {
+                try File.System.Write.Streaming.write(
+                    content,
+                    to: full,
+                    options: .init(commit: .direct(.init(durability: .none)))
+                )
+            }
+            guard case .writeFailed(_, let code, _) = error else {
+                Issue.record("\(String(describing: error))")
+                return
+            }
+            #expect(code == .ENOSPC)
         }
     }
 #endif

@@ -39,8 +39,6 @@ extension File.System.Write.Atomic {
             message: Swift.String
         )
 
-        case timestampPreservationFailed(Kernel.File.Times.Error)
-
         case renameFailed(
             from: File.Path,
             to: File.Path,
@@ -118,9 +116,6 @@ extension File.System.Write.Atomic.Error: CustomStringConvertible {
 
         case .metadataPreservationFailed(let op, let code, let message):
             return "Metadata preservation failed (\(op)): \(message) (\(code))"
-
-        case .timestampPreservationFailed(let error):
-            return "Timestamp preservation failed (futimens): \(error)"
 
         case .renameFailed(let from, let to, let code, let message):
             return "Rename failed '\(from)' → '\(to)': \(message) (\(code))"

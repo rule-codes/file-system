@@ -12,16 +12,20 @@ extension File.System.Write.Atomic {
 
         public var ownership: Ownership
 
+        public var permissions: File.System.Metadata.Permissions?
+
         public init(
             strategy: Strategy = .replaceExisting,
             durability: File.System.Write.Durability = .full,
             preservation: Preservation = .permissions,
-            ownership: Ownership = .ignore
+            ownership: Ownership = .ignore,
+            permissions: File.System.Metadata.Permissions? = nil
         ) {
             self.strategy = strategy
             self.durability = durability
             self.preservation = preservation
             self.ownership = ownership
+            self.permissions = permissions
         }
     }
 }

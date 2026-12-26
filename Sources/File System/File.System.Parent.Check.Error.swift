@@ -20,6 +20,26 @@ extension File.System.Parent.Check {
     }
 }
 
+extension File.System.Parent.Check.Error {
+
+    internal var captured: Error::Error.Code {
+        switch self {
+        case .notDirectory:
+            #if os(Windows)
+                .win32(267)
+            #else
+                .ENOTDIR
+            #endif
+
+        case .statFailed(_, _, let code):
+            code
+
+        case .accessDenied, .missing, .invalidPath, .networkPathNotFound, .creationFailed:
+            .captured()
+        }
+    }
+}
+
 extension File.System.Parent.Check.Error: CustomStringConvertible {
     public var description: Swift.String {
         switch self {

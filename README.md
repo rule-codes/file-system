@@ -29,6 +29,13 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 - `IO`
 - `Interface`
 
+## Permissions and errors
+
+- A new file gets `File.System.Metadata.Permissions.default.file` (owner reads and writes, others read), less the umask. `File.System.Write.Atomic.Options(permissions:)` states others.
+- An atomic write that replaces a file keeps its permissions while `preservation` holds `.permissions`, the default.
+- Without `.permissions` in `preservation`, the replacing file is created like a new one, with `permissions` or the default, less the umask. A file others could not read then becomes readable by them unless `permissions` closes it.
+- An error of `File.System.Write.Atomic` or `Streaming` carries the system's code in `code`, such as `.ENOSPC`, `.EACCES`, `.EROFS` or `.EISDIR`.
+
 ## Platforms
 
 - macOS 27

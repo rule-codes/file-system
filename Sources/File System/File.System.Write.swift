@@ -16,13 +16,17 @@ extension File.System.Write {
 }
 
 extension File.System.Write {
-    internal static func fileExists(_ path: File.Path) -> Bool {
+    internal static func absence(of path: File.Path) -> Error::Error.Code? {
         do throws(Kernel.File.Stats.Error) {
             _ = try Kernel.File.Stats.lget(path: path.view)
-            return true
+            return nil
         } catch {
-            return false
+            return .captured()
         }
+    }
+
+    internal static func fileExists(_ path: File.Path) -> Bool {
+        absence(of: path) == nil
     }
 }
 
@@ -43,7 +47,19 @@ extension File.System.Write {
             var raw = span.mutableBytes
             try Random.fill(&raw)
         } catch {
-            throw .random("CSPRNG syscall failed: \(error)")
+            let code: Error::Error.Code
+            switch error {
+            case .systemError(let number):
+                #if os(Windows)
+                    code = .win32(UInt32(bitPattern: number))
+                #else
+                    code = .posix(number)
+                #endif
+
+            case .entropyNotReady:
+                code = .io
+            }
+            throw .random(code: code, "CSPRNG syscall failed: \(error)")
         }
 
         #if os(Windows)
@@ -120,22 +136,27 @@ extension File.System.Write {
                         throw Self.Error.write(
                             written: written,
                             expected: total,
+                            code: .io,
                             "write returned 0"
                         )
                     }
                 } catch let error as Kernel.IO.Write.Error {
+                    let code = Error::Error.Code.captured()
                     if case .blocking(.wouldBlock) = error { continue }
                     throw Self.Error.write(
                         written: written,
                         expected: total,
+                        code: code,
                         "write failed: \(error)"
                     )
                 } catch let error as Self.Error {
                     throw error
                 } catch {
+                    let code = Error::Error.Code.captured()
                     throw Self.Error.write(
                         written: written,
                         expected: total,
+                        code: code,
                         "write failed: \(error)"
                     )
                 }
@@ -155,14 +176,14 @@ extension File.System.Write {
             do throws(Kernel.File.Flush.Error) {
                 try Kernel.File.Flush.flush(fd)
             } catch {
-                throw .sync("fsync failed: \(error)")
+                throw .sync(code: .captured(), "fsync failed: \(error)")
             }
 
         case .dataOnly:
             do throws(Kernel.File.Flush.Error) {
                 try Kernel.File.Flush.data(fd)
             } catch {
-                throw .sync("data sync failed: \(error)")
+                throw .sync(code: .captured(), "data sync failed: \(error)")
             }
 
         case .none:
@@ -176,7 +197,7 @@ extension File.System.Write {
         do throws(Kernel.Close.Error) {
             try Kernel.Close.close(fd)
         } catch {
-            throw .close("close failed: \(error)")
+            throw .close(code: .captured(), "close failed: \(error)")
         }
     }
 }
@@ -190,7 +211,7 @@ extension File.System.Write {
         do throws(Kernel.File.Move.Error) {
             try Kernel.File.Move.move(from: source.view, to: dest.view)
         } catch {
-            throw .rename(from: source, to: dest, "\(error)")
+            throw .rename(from: source, to: dest, code: .captured(), "\(error)")
         }
     }
 
@@ -201,10 +222,11 @@ extension File.System.Write {
         do throws(Kernel.File.Move.Error) {
             try Kernel.File.Move.exclusive(from: source.view, to: dest.view)
         } catch {
+            let code = Error::Error.Code.captured()
             if case .exists = error {
                 throw .exists(path: dest)
             }
-            throw .rename(from: source, to: dest, "\(error)")
+            throw .rename(from: source, to: dest, code: code, "\(error)")
         }
     }
 
@@ -220,6 +242,7 @@ extension File.System.Write {
             } catch {
                 throw .directory(
                     path: path,
+                    code: .captured(),
                     "fsync directory failed: \(error)"
                 )
             }
@@ -228,6 +251,7 @@ extension File.System.Write {
             } catch {
                 throw .directory(
                     path: path,
+                    code: .captured(),
                     "fsync directory failed: \(error)"
                 )
             }

@@ -116,40 +116,40 @@ extension File.System.Write.Streaming.Error {
 
     init(_ error: File.System.Write.Error) {
         switch error {
-        case .sync(let msg):
-            self = .syncFailed(code: .io, message: msg)
+        case .sync(let code, let msg):
+            self = .syncFailed(code: code, message: msg)
 
-        case .close(let msg):
-            self = .closeFailed(code: .io, message: msg)
+        case .close(let code, let msg):
+            self = .closeFailed(code: code, message: msg)
 
-        case .rename(let from, let to, let msg):
+        case .rename(let from, let to, let code, let msg):
             self = .renameFailed(
                 from: from,
                 to: to,
-                code: .io,
+                code: code,
                 message: msg
             )
 
         case .exists(let path):
             self = .destinationExists(path: path)
 
-        case .directory(let path, let msg):
+        case .directory(let path, let code, let msg):
             self = .directorySyncFailed(
                 path: path,
-                code: .io,
+                code: code,
                 message: msg
             )
 
-        case .write(let written, _, let msg):
+        case .write(let written, _, let code, let msg):
             self = .writeFailed(
                 bytesWritten: written,
-                code: .io,
+                code: code,
                 message: msg
             )
 
-        case .random(let msg):
+        case .random(let code, let msg):
             self = .randomGenerationFailed(
-                code: .io,
+                code: code,
                 message: msg
             )
         }

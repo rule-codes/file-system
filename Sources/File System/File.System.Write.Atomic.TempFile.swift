@@ -6,32 +6,32 @@ extension File.System.Write.Atomic.Error {
 
     init(_ error: File.System.Write.Error) {
         switch error {
-        case .sync(let msg):
-            self = .syncFailed(code: .io, message: msg)
+        case .sync(let code, let msg):
+            self = .syncFailed(code: code, message: msg)
 
-        case .close(let msg):
-            self = .closeFailed(code: .io, message: msg)
+        case .close(let code, let msg):
+            self = .closeFailed(code: code, message: msg)
 
-        case .rename(let from, let to, let msg):
-            self = .renameFailed(from: from, to: to, code: .io, message: msg)
+        case .rename(let from, let to, let code, let msg):
+            self = .renameFailed(from: from, to: to, code: code, message: msg)
 
         case .exists(let path):
             self = .destinationExists(path: path)
 
-        case .directory(let path, let msg):
-            self = .directorySyncFailed(path: path, code: .io, message: msg)
+        case .directory(let path, let code, let msg):
+            self = .directorySyncFailed(path: path, code: code, message: msg)
 
-        case .write(let written, let expected, let msg):
+        case .write(let written, let expected, let code, let msg):
             self = .writeFailed(
                 bytesWritten: written,
                 bytesExpected: expected,
-                code: .io,
+                code: code,
                 message: msg
             )
 
-        case .random(let msg):
+        case .random(let code, let msg):
             self = .randomGenerationFailed(
-                code: .io,
+                code: code,
                 operation: "getrandom",
                 message: msg
             )
@@ -67,19 +67,29 @@ extension File.System.Write.Atomic {
 
         let (_, parent) = File.System.Write.resolvePaths(resolved)
 
-        if !File.System.Write.fileExists(parent) {
+        if let code = File.System.Write.absence(of: parent) {
             throw .parentVerificationFailed(
                 path: parent,
-                code: .notFound,
+                code: code,
                 message: "Parent directory does not exist"
             )
         }
 
         let destStats = statIfExists(resolved)
 
+        let permissions: Kernel.File.Permissions =
+            if destStats != nil, options.preservation.contains(.permissions) {
+                .ownerReadWrite
+            } else if let stated = options.permissions {
+                stated.kernel
+            } else {
+                File.System.Metadata.Permissions.default.file.kernel
+            }
+
         var tempFile = try createTempFileWithRetry(
             in: parent,
-            for: resolved
+            for: resolved,
+            permissions: permissions
         )
         let tempPath = tempFile.path
         guard let descriptor = tempFile.descriptor.take() else {
@@ -153,10 +163,10 @@ extension File.System.Write.Atomic {
                 try File.System.Write.syncDirectory(parent)
                 phase = .syncedDirectory
             } catch {
-                if case .directory(let path, let msg) = error {
+                if case .directory(let path, let code, let msg) = error {
                     throw .directorySyncFailedAfterCommit(
                         path: path,
-                        code: .io,
+                        code: code,
                         message: msg
                     )
                 }
@@ -191,7 +201,8 @@ extension File.System.Write.Atomic {
 
     private static func createTempFileWithRetry(
         in parent: File.Path,
-        for dest: File.Path
+        for dest: File.Path,
+        permissions: Kernel.File.Permissions
     ) throws(Error) -> TempFile {
         guard let baseName = dest.lastComponent else {
             throw .tempFileCreationFailed(
@@ -219,9 +230,10 @@ extension File.System.Write.Atomic {
             do throws(Kernel.File.Open.Error) {
 
                 var fd: Kernel.Descriptor = .invalid
-                fd = try Kernel.File.Open.open(path: tempPath.view, mode: .readWrite, permissions: .ownerReadWrite, options: [.create, .exclusive])
+                fd = try Kernel.File.Open.open(path: tempPath.view, mode: .readWrite, permissions: permissions, options: [.create, .exclusive])
                 return TempFile(descriptor: fd, path: tempPath)
             } catch {
+                let code = Error::Error.Code.captured()
                 if case .path(.exists) = error,
                     attempt < maxTempFileAttempts - 1
                 {
@@ -229,7 +241,7 @@ extension File.System.Write.Atomic {
                 }
                 throw .tempFileCreationFailed(
                     directory: parent,
-                    code: .io,
+                    code: code,
                     message: "\(error)"
                 )
             }
@@ -257,13 +269,7 @@ extension File.System.Write.Atomic {
                     on: descriptor
                 )
             } catch {
-                let code: Error::Error.Code
-                switch error {
-                case .platform(let e): code = e.code
-                case .permission: code = .accessDenied
-                case .path: code = .notFound
-                case .io: code = .io
-                }
+                let code = Error::Error.Code.captured()
                 throw .metadataPreservationFailed(
                     operation: "fchmod",
                     code: code,
@@ -280,14 +286,8 @@ extension File.System.Write.Atomic {
                     gid: stats.gid
                 )
             } catch {
+                let code = Error::Error.Code.captured()
                 if strict {
-                    let code: Error::Error.Code
-                    switch error {
-                    case .platform(let e): code = e.code
-                    case .permission: code = .accessDenied
-                    case .path: code = .notFound
-                    case .io: code = .io
-                    }
                     throw .metadataPreservationFailed(
                         operation: "fchown",
                         code: code,
@@ -305,7 +305,12 @@ extension File.System.Write.Atomic {
                     on: descriptor
                 )
             } catch {
-                throw .timestampPreservationFailed(error)
+                let code = Error::Error.Code.captured()
+                throw .metadataPreservationFailed(
+                    operation: "futimens",
+                    code: code,
+                    message: "\(error)"
+                )
             }
         }
     }

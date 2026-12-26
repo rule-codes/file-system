@@ -137,7 +137,7 @@ extension File.System.Write.Streaming {
         } catch {
             throw .parentVerificationFailed(
                 path: parent,
-                code: .notFound,
+                code: error.captured,
                 message: "\(error)"
             )
         }
@@ -299,10 +299,10 @@ extension File.System.Write.Streaming {
     ) throws(Error) -> Context {
         let (_, parent) = File.System.Write.resolvePaths(resolvedPath)
 
-        if !File.System.Write.fileExists(parent) {
+        if let code = File.System.Write.absence(of: parent) {
             throw .parentVerificationFailed(
                 path: parent,
-                code: .notFound,
+                code: code,
                 message: "Parent directory does not exist"
             )
         }
@@ -376,10 +376,10 @@ extension File.System.Write.Streaming {
                 do throws(File.System.Write.Error) {
                     try File.System.Write.syncDirectory(context.destination.parent)
                 } catch {
-                    if case .directory(let path, let msg) = error {
+                    if case .directory(let path, let code, let msg) = error {
                         throw Self.Error.directorySyncFailedAfterCommit(
                             path: path,
-                            code: .io,
+                            code: code,
                             message: msg
                         )
                     }
@@ -403,13 +403,7 @@ extension File.System.Write.Streaming {
         do throws(Kernel.File.Attributes.Error) {
             try Kernel.File.Attributes.set(stats.permissions, on: descriptor)
         } catch {
-            let code: Error::Error.Code
-            switch error {
-            case .platform(let e): code = e.code
-            case .permission: code = .accessDenied
-            case .path: code = .notFound
-            case .io: code = .io
-            }
+            let code = Error::Error.Code.captured()
             throw .fileCreationFailed(
                 path: tempPath,
                 code: code,
@@ -444,12 +438,12 @@ extension File.System.Write.Streaming {
         do throws(Kernel.File.Open.Error) {
 
             var descriptor: Kernel.Descriptor = .invalid
-            descriptor = try Kernel.File.Open.open(path: path.view, mode: .write, permissions: .standard, options: options)
+            descriptor = try Kernel.File.Open.open(path: path.view, mode: .write, permissions: File.System.Metadata.Permissions.default.file.kernel, options: options)
             return descriptor
         } catch {
             throw .fileCreationFailed(
                 path: path,
-                code: .notFound,
+                code: .captured(),
                 message: "open failed: \(error)"
             )
         }
