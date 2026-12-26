@@ -55,7 +55,8 @@ jobs:
           done
           if [ "$status" -ne 0 ]; then exit "$status"; fi
           build=(-c release --enable-all-traits --build-system native --scratch-path C:/b)
-          swift build --build-tests "${build[@]}"
+          # `swift build` in release leaves out what `@testable import` needs; `swift test list` builds with it.
+          swift test list "${build[@]}"
 
           # The tests hang on Windows and their output is buffered. The event stream is not: after ten minutes show the
           # stacks of the test process, the tests that did not end, and every issue.
