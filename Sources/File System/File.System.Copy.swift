@@ -206,11 +206,7 @@ extension File.System.Copy {
             to destination: File.Path
         ) throws(Error) {
 
-            try copySymlinkTarget(
-                from: source,
-                to: destination,
-                options: .init(followSymlinks: true)
-            )
+            try copy(from: source, to: destination, options: .init(followSymlinks: false))
         }
     }
 #endif

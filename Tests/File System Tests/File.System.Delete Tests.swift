@@ -90,6 +90,27 @@ extension `File.System.Delete Tests`.Test.Unit {
         }
     }
 
+    @Test(.timeLimit(.minutes(1)))
+    func `Deleting a link to a directory, alone or in a tree, keeps what it points to`() throws {
+        try File.Directory.temporary { dir in
+            let target = dir.path / "target"
+            try File.System.Create.Directory.create(at: target)
+            try File.System.Write.Atomic.write([], to: target / "file")
+            let alone = dir.path / "alone"
+            try File.System.Link.Symbolic.create(at: alone, pointingTo: target)
+            let tree = dir.path / "tree"
+            try File.System.Create.Directory.create(at: tree)
+            try File.System.Link.Symbolic.create(at: tree / "link", pointingTo: target)
+
+            try File.System.Delete.delete(at: alone)
+            try File.System.Delete.delete(at: tree, contents: .deleted)
+
+            #expect(!File.System.Stat.isSymlink(at: alone))
+            #expect(!File.System.Stat.exists(at: tree))
+            #expect(File.System.Stat.isFile(at: target / "file"))
+        }
+    }
+
     @Test
     func `Deleting a tree succeeds though its entries are deleted elsewhere meanwhile`() async throws {
         try await File.Directory.temporary { dir in

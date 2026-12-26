@@ -49,19 +49,27 @@ extension File.System.Delete {
 
     @usableFromInline
     internal static func unlink(at path: File.Path) throws(Error) {
+        #if os(Windows)
+            if Microsoft.Windows32.Kernel.File.isDirectory(path: path) { return try rmdir(at: path) }
+        #endif
         do throws(Kernel.File.Delete.Error) {
-            try remove(path)
-        } catch {
             #if os(Windows)
-                guard case .permission = error, clearReadOnly(path) else { throw .unlink(error) }
-                do throws(Kernel.File.Delete.Error) {
-                    try remove(path)
-                } catch {
-                    throw .unlink(error)
+                try settled { (error: Kernel.File.Delete.Error) in
+                    guard case .permission = error else { return false }
+                    return true
+                } step: { () throws(Kernel.File.Delete.Error) in
+                    do throws(Kernel.File.Delete.Error) {
+                        try remove(path)
+                    } catch {
+                        guard case .permission = error, clearReadOnly(path) else { throw error }
+                        try remove(path)
+                    }
                 }
             #else
-                throw .unlink(error)
+                try remove(path)
             #endif
+        } catch {
+            throw .unlink(error)
         }
     }
 
@@ -70,6 +78,21 @@ extension File.System.Delete {
     }
 
     #if os(Windows)
+        private static func settled<Value, Failure: Swift.Error>(
+            refused: (Failure) -> Bool,
+            step: () throws(Failure) -> Value
+        ) throws(Failure) -> Value {
+            for milliseconds in [1, 2, 4, 8, 16, 32, 64] {
+                do throws(Failure) {
+                    return try step()
+                } catch {
+                    guard refused(error) else { throw error }
+                    Kernel.Thread.sleep(.milliseconds(milliseconds))
+                }
+            }
+            return try step()
+        }
+
         private static func clearReadOnly(_ path: File.Path) -> Bool {
             do throws(Kernel.File.Attributes.Error) {
                 try Kernel.File.Attributes.set(Kernel.File.Permissions(rawValue: 0o600), at: path.view)
@@ -83,7 +106,15 @@ extension File.System.Delete {
     @usableFromInline
     internal static func rmdir(at path: File.Path) throws(Error) {
         do throws(Kernel.Directory.Remove.Error) {
-            try Kernel.Directory.Remove.remove(path.view)
+            #if os(Windows)
+                try settled { (error: Kernel.Directory.Remove.Error) in
+                    error == .permission
+                } step: { () throws(Kernel.Directory.Remove.Error) in
+                    try Kernel.Directory.Remove.remove(path.view)
+                }
+            #else
+                try Kernel.Directory.Remove.remove(path.view)
+            #endif
         } catch {
             throw .rmdir(error)
         }
@@ -96,7 +127,15 @@ extension File.System.Delete {
 
         let stream: Kernel.Directory.Stream
         do throws(Kernel.Directory.Error) {
-            stream = try Kernel.Directory.open(at: path.view)
+            #if os(Windows)
+                stream = try settled { (error: Kernel.Directory.Error) in
+                    error == .permission
+                } step: { () throws(Kernel.Directory.Error) in
+                    try Kernel.Directory.open(at: path.view)
+                }
+            #else
+                stream = try Kernel.Directory.open(at: path.view)
+            #endif
         } catch {
             throw .directory(error)
         }

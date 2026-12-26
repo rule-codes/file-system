@@ -98,9 +98,11 @@ jobs:
               | "\(.testID): \([.messages[].text] | join(" | "))"' C:/b/events.jsonl | cut -c1-600 | head -200 || true
           }
 
-          run "every test" 180
-          run "every test but the watch" 180 --skip 'Watch.* Tests`' --skip '/Watch/'
-          while IFS= read -r id; do
-            run "$id" 40 --filter "$(printf '%s' "$id" | sed 's/[][\\.*^$()+?{}|]/\\&/g')"
-          done < watch.txt
+          run "every test" 600
+          # Only a failure is worth the time of each watch test alone.
+          if [ "$failed" -ne 0 ]; then
+            while IFS= read -r id; do
+              run "$id" 40 --filter "$(printf '%s' "$id" | sed 's/[][\\.*^$()+?{}|]/\\&/g')"
+            done < watch.txt
+          fi
           exit "$failed"

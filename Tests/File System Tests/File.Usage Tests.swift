@@ -143,8 +143,13 @@ extension `File.Usage Tests`.Test {
         #expect((file / child).path == root / child / child)
         #expect(directory.subdirectory(child).parent?.path == root)
         #expect(directory.subdirectory(child).name == child)
-        #expect(directory.description == "/")
-        #expect(directory.debugDescription == "File.Directory(\"/\")")
+        #if os(Windows)
+            #expect(directory.description == "\\")
+            #expect(directory.debugDescription == #"File.Directory("\\")"#)
+        #else
+            #expect(directory.description == "/")
+            #expect(directory.debugDescription == "File.Directory(\"/\")")
+        #endif
         #expect(root.parentOrSelf == root.parentOrSelf.parentOrSelf)
         let lone = File.Path("lone")
         #expect(File.System.Write.resolvePaths(lone).parent == ".")
@@ -362,14 +367,24 @@ extension `File.Usage Tests`.Test {
     @Test
     func `a failure to remove the source after a cross-device move keeps its cause`() {
         #expect("\(File.System.Move.cleanupError(.unlink(.permission)))" == "\(Kernel.File.Delete.Error.permission)")
-        #expect("\(File.System.Move.cleanupError(.stat(.platform(.init(code: .posix(2))))))" == "\(Kernel.File.Delete.Error.notFound)")
+        #if os(Windows)
+            let missing = Error::Error.Code.win32(2)
+        #else
+            let missing = Error::Error.Code.posix(2)
+        #endif
+        #expect("\(File.System.Move.cleanupError(.stat(.platform(.init(code: missing)))))" == "\(Kernel.File.Delete.Error.notFound)")
     }
 
     @Test
     func `each error's description names what failed`() {
         let path = File.Path("/named")
-        #expect(File.System.Parent.Check.Error.missing(path: path).description.contains("/named"))
-        #expect(File.System.Parent.Check.Error.accessDenied(path: path).description.contains("/named"))
+        #if os(Windows)
+            let named = #"\named"#
+        #else
+            let named = "/named"
+        #endif
+        #expect(File.System.Parent.Check.Error.missing(path: path).description.contains(named))
+        #expect(File.System.Parent.Check.Error.accessDenied(path: path).description.contains(named))
         #expect(File.System.Canonical.Error.resolution(.path(.notFound)).description.hasPrefix("Path canonicalization failed"))
         #expect(File.System.Read.Range.Error.open(.path(.notFound)).description.contains("\(Kernel.File.Open.Error.path(.notFound))"))
         #expect(File.System.Metadata.Permissions.Error.chmod(.path(.notFound)).description.hasPrefix("Chmod failed"))
