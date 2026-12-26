@@ -2,7 +2,7 @@ public import Path
 
 extension File.System.Canonical {
 
-    public enum Error: Swift.Error, Sendable, Equatable {
+    public enum Error: Swift.Error, Sendable, Hashable {
 
         case resolution(Path::Path.Canonical.Error)
     }

@@ -2,7 +2,7 @@ public import Kernel
 
 extension File.System.Write.Atomic {
 
-    public enum Error: Swift.Error, Equatable, Sendable {
+    public enum Error: Swift.Error, Hashable, Sendable {
 
         case parentVerificationFailed(
             path: File.Path,
