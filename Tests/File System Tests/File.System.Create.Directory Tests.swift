@@ -215,6 +215,24 @@ extension `File.System.Create.Directory Tests`.Test.Unit {
                 #expect(error?.code == .ENOTDIR)
             }
         }
+
+        @Test(.timeLimit(.minutes(1)))
+        func `a directory below a file carries ENOTDIR with its intermediates too`() throws {
+            try File.Directory.temporary { dir in
+                let file = dir.path / "file"
+                try File.System.Write.Atomic.write([Byte(bitPattern: 65)], to: file)
+                for path in [file / "below", file / "far" / "below"] {
+                    let error = #expect(throws: File.System.Create.Directory.Error.self) {
+                        try File.System.Create.Directory.create(at: path, intermediates: .created)
+                    }
+                    #expect(error?.code == .ENOTDIR)
+                }
+                let error = #expect(throws: File.System.Create.Directory.Error.self) {
+                    try File.System.Create.Directory.create(at: file, intermediates: .created)
+                }
+                #expect(error?.code == .EEXIST)
+            }
+        }
     }
 
 #endif

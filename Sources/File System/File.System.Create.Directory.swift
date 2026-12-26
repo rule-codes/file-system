@@ -51,7 +51,12 @@ extension File.System.Create.Directory {
         }
 
         if let parentPath = path.parent {
-            try createIntermediates(at: parentPath, permissions: permissions)
+            do throws(Self.Error) {
+                try createIntermediates(at: parentPath, permissions: permissions)
+            } catch {
+                guard error.isAlreadyExists else { throw error }
+                throw .mkdir(.notDirectory)
+            }
         }
 
         do throws(Kernel.Directory.Create.Error) {
