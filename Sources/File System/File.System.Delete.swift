@@ -121,10 +121,14 @@ extension File.System.Delete {
 
                 let childPath = path / File.Name(from: entry).entryComponent
 
-                if case .directory = entry.type {
-                    try deleteRecursive(at: childPath)
-                } else {
-                    try unlink(at: childPath)
+                do throws(Error) {
+                    if case .directory = entry.type {
+                        try deleteRecursive(at: childPath)
+                    } else {
+                        try unlink(at: childPath)
+                    }
+                } catch  where error.isNotFound {
+                    continue
                 }
             }
         }

@@ -91,6 +91,42 @@ extension `File.System.Delete Tests`.Test.Unit {
     }
 
     @Test
+    func `Deleting a tree succeeds though its entries are deleted elsewhere meanwhile`() async throws {
+        try await File.Directory.temporary { dir in
+            for round in 0..<20 {
+                let tree = dir.path / "tree\(round)"
+                for folder in 0..<4 {
+                    let nested = tree / "folder\(folder)"
+                    try File.System.Create.Directory.create(at: nested, intermediates: .created)
+                    for file in 0..<50 {
+                        try File.System.Write.Atomic.write([], to: nested / "file\(file)", options: .init(durability: .none))
+                    }
+                }
+
+                let failures = await withTaskGroup(of: File.System.Delete.Error?.self) { group in
+                    for _ in 0..<4 {
+                        group.addTask { @concurrent in
+                            do throws(File.System.Delete.Error) {
+                                try File.System.Delete.delete(at: tree, contents: .deleted)
+                                return nil
+                            } catch {
+                                return error
+                            }
+                        }
+                    }
+                    return await group.reduce(into: []) { $0 += [$1].compactMap(\.self) }
+                }
+
+                for failure in failures {
+                    #expect(failure.isNotFound)
+                    if case .unlink = failure { Issue.record("a file deleted elsewhere failed the delete: \(failure)") }
+                }
+                #expect(!File.System.Stat.exists(at: tree))
+            }
+        }
+    }
+
+    @Test
     func `Options default values`() {
         let _ = File.System.Delete.Options()
     }
