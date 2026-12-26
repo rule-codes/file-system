@@ -265,3 +265,41 @@ extension `File.System.Read.Full Tests`.Test.Unit {
         #expect(error.description.contains("Open failed"))
     }
 }
+
+#if !os(Windows)
+
+    extension `File.System.Read.Full Tests`.Test.`Edge Case` {
+
+        @Test(.timeLimit(.minutes(1)))
+        func `a read of a missing file carries ENOENT`() throws {
+            try File.Directory.temporary { dir in
+                let error = #expect(throws: File.System.Read.Full.Error.self) {
+                    try File.System.Read.Full.bytes(at: dir.path / "missing")
+                }
+                #expect(error?.code == .ENOENT)
+            }
+        }
+
+        @Test(.timeLimit(.minutes(1)))
+        func `a read of a directory carries EISDIR`() throws {
+            try File.Directory.temporary { dir in
+                let error = #expect(throws: File.System.Read.Full.Error.self) {
+                    try File.System.Read.Full.bytes(at: dir.path)
+                }
+                #expect(error?.code == .EISDIR)
+            }
+        }
+
+        @Test(.timeLimit(.minutes(1)))
+        func `a read below a file carries ENOTDIR`() throws {
+            try File.Directory.temporary { dir in
+                try File.System.Write.Atomic.write([Byte(bitPattern: 65)], to: dir.path / "file")
+                let error = #expect(throws: File.System.Read.Full.Error.self) {
+                    try File.System.Read.Full.bytes(at: dir.path / "file" / "below")
+                }
+                #expect(error?.code == .ENOTDIR)
+            }
+        }
+    }
+
+#endif

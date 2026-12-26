@@ -140,3 +140,29 @@ extension File.System.Write.Atomic.Error: CustomStringConvertible {
         }
     }
 }
+
+extension File.System.Write.Atomic.Error {
+
+    public var code: Error::Error.Code? {
+        switch self {
+        case .parentVerificationFailed(_, let code, _),
+            .destinationStatFailed(_, let code, _),
+            .tempFileCreationFailed(_, let code, _),
+            .writeFailed(_, _, let code, _),
+            .syncFailed(let code, _),
+            .closeFailed(let code, _),
+            .metadataPreservationFailed(_, let code, _),
+            .renameFailed(_, _, let code, _),
+            .directorySyncFailed(_, let code, _),
+            .directorySyncFailedAfterCommit(_, let code, _),
+            .randomGenerationFailed(let code, _, _):
+            code
+
+        case .destinationExists:
+            .exists
+
+        case .platformIncompatible, .invalidPath:
+            nil
+        }
+    }
+}

@@ -179,3 +179,42 @@ extension `File.System.Create.Directory Tests`.Test.Unit {
         )
     }
 }
+
+#if !os(Windows)
+
+    extension `File.System.Create.Directory Tests`.Test.`Edge Case` {
+
+        @Test(.timeLimit(.minutes(1)))
+        func `a directory without a parent carries ENOENT`() throws {
+            try File.Directory.temporary { dir in
+                let error = #expect(throws: File.System.Create.Directory.Error.self) {
+                    try File.System.Create.Directory.create(at: dir.path / "missing" / "new")
+                }
+                #expect(error?.code == .ENOENT)
+            }
+        }
+
+        @Test(.timeLimit(.minutes(1)))
+        func `a directory in the place of a file carries EEXIST`() throws {
+            try File.Directory.temporary { dir in
+                try File.System.Write.Atomic.write([Byte(bitPattern: 65)], to: dir.path / "file")
+                let error = #expect(throws: File.System.Create.Directory.Error.self) {
+                    try File.System.Create.Directory.create(at: dir.path / "file")
+                }
+                #expect(error?.code == .EEXIST)
+            }
+        }
+
+        @Test(.timeLimit(.minutes(1)))
+        func `a directory below a file carries ENOTDIR`() throws {
+            try File.Directory.temporary { dir in
+                try File.System.Write.Atomic.write([Byte(bitPattern: 65)], to: dir.path / "file")
+                let error = #expect(throws: File.System.Create.Directory.Error.self) {
+                    try File.System.Create.Directory.create(at: dir.path / "file" / "below")
+                }
+                #expect(error?.code == .ENOTDIR)
+            }
+        }
+    }
+
+#endif

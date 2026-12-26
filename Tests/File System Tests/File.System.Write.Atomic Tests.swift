@@ -672,6 +672,7 @@ extension `File.System.Write.Atomic Tests`.Test.`Edge Case` {
                     return
                 }
                 #expect(code == .EISDIR)
+                #expect(error?.code == .EISDIR)
             }
         }
 
