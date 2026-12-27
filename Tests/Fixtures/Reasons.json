@@ -8,10 +8,10 @@
   },
   {
     "place": "Sources/File System/File.System.Write.swift component unseen",
-    "digest": "bc996bbad2a5d256-1d2b05bd40542521",
+    "digest": "bc996bbad2a5d256-50f454f3378fc642",
     "claim": "safe",
     "reason": "The capacity is total, a sum of counts of the texts and of 2 * count and taken, none of them negative; the call takes every capacity from 0 up.",
-    "writer": 9608
+    "writer": 9767
   },
   {
     "place": "Sources/File System/File.Watch.Options.swift pause unseen",
@@ -61,5 +61,19 @@
     "claim": "safe",
     "reason": "The index is the end of kept, a prefix of text.utf8 that only gets shorter, so it lies in text; samePosition(in:) takes every such index and answers nil inside a character, and the start of text, which it never answers nil for, ends the loop.",
     "writer": 9608
+  },
+  {
+    "place": "Sources/File System/File.System.Parent.Check.swift File.System.Parent.Check.verify unrun",
+    "digest": "3452b8d85edacd14",
+    "claim": "unreachable",
+    "reason": "verify asks Kernel.File.Stats.get(path:), which is handed a path and never a handle, so its only error is .platform; the case .handle stands for the look at an open file, and the compiler asks for it here.",
+    "writer": 9767
+  },
+  {
+    "place": "Sources/File System/File.System.Delete.swift File.System.Delete.deleteRecursive call",
+    "digest": "4641e7bca46042c8",
+    "claim": "unnoticeable",
+    "reason": "The stream closes itself when its last reference goes, at the latest when deleteRecursive returns, and Linux and macOS remove a folder that is still open; the call closes it before rmdir(at:) for Windows, which does not.",
+    "writer": 9767
   }
 ]
