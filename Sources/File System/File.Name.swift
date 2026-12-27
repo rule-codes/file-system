@@ -21,11 +21,6 @@ extension File {
 
 extension File.Name {
 
-    @usableFromInline
-    internal var isDotOrDotDot: Bool {
-        units == [0x2E] || units == [0x2E, 0x2E]
-    }
-
     @inlinable
     public var isHiddenByDotPrefix: Bool {
         units.first == 0x2E

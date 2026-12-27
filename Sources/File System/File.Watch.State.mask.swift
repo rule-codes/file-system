@@ -18,16 +18,16 @@
                 do throws(Kernel.File.Stats.Error) {
                     node = Self.node(try File.System.Stat.info(at: target))
                 } catch {
-                    guard File.System.Stat.exists(at: target) else { return nil }
-                    throw .stats(target, error)
+                    return nil
                 }
 
                 let watch: Kernel.File.Inotify.Watch
                 do throws(Kernel.File.Inotify.Error) {
                     watch = try inotify.add(target, mask: Self.mask)
                 } catch {
-                    guard File.System.Stat.exists(at: target) else { return nil }
-                    throw .open(target, Kernel.File.Open.Error(error))
+                    let failure = Kernel.File.Open.Error(error)
+                    guard failure != .path(.notFound) else { return nil }
+                    throw .open(target, failure)
                 }
                 return Watched(subscription: File.Watch.Subscription(watch: watch), node: node)
             }
@@ -37,9 +37,7 @@
                 let opened: File.Watch.Instance
                 do throws(File.Watch.Instance.Failure) {
                     opened = try await File.Watch.Instance.open(on: events) { [weak self] batch in
-                        guard let state = self else { return false }
-                        await state.receive(batch)
-                        return true
+                        await self?.receive(batch) != nil
                     }
                 } catch {
                     switch error {
@@ -54,7 +52,6 @@
             internal func receive(
                 _ batch: Result<[Kernel.File.Inotify.Event], Kernel.File.Inotify.Error>
             ) async {
-                guard !finished else { return }
                 if case .success(let events) = batch {
                     for event in events {
                         if event.mask.contains(.overflow) {

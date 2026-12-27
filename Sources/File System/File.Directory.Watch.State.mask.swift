@@ -41,9 +41,7 @@
                 let opened: File.Watch.Instance
                 do throws(File.Watch.Instance.Failure) {
                     opened = try await File.Watch.Instance.open(on: events) { [weak self] batch in
-                        guard let state = self else { return false }
-                        await state.receive(batch)
-                        return true
+                        await self?.receive(batch) != nil
                     }
                 } catch {
                     switch error {
@@ -58,7 +56,6 @@
             internal func receive(
                 _ batch: Result<[Kernel.File.Inotify.Event], Kernel.File.Inotify.Error>
             ) async {
-                guard !finished else { return }
                 switch batch {
                 case .success(let events):
                     await apply(events)
@@ -106,10 +103,10 @@
             }
 
             internal func drop(_ path: File.Path) async {
-                let dropped = watched.keys.filter { $0.hasPrefix(path) }
+                let dropped = watched.filter { $0.key.hasPrefix(path) }
                 pending.removeAll { $0.hasPrefix(path) }
-                for path in dropped {
-                    guard let subscription = watched.removeValue(forKey: path) else { continue }
+                for (path, subscription) in dropped {
+                    watched[path] = nil
                     guard paths[subscription.watch] == path else { continue }
                     paths[subscription.watch] = nil
                     instance?.remove(subscription.watch)

@@ -57,13 +57,9 @@ extension File.Directory.Contents {
                 continue
             }
 
-            let name = File.Name(from: kernelEntry)
-            let entryType = mapEntryType(kernelEntry.type, name: name, parent: path)
-            let entry = File.Directory.Entry(name: name, parent: path, type: entryType)
-
             let control: Control
             do throws(E) {
-                control = try body(entry)
+                control = try body(File.Directory.Entry(kernelEntry, parent: path))
             } catch {
                 throw .right(error)
             }
@@ -115,39 +111,6 @@ extension File.Directory.Contents {
             return .readFailed(errno: errno, message: "\(kernelError)")
         }
     }
-}
-
-extension File.Directory.Contents {
-
-    private static func mapEntryType(
-        _ kernelType: Kernel.File.Stats.Kind?,
-        name: File.Name,
-        parent: File.Path
-    ) -> File.Directory.Entry.Kind {
-        guard let kernelType else {
-
-            return File.Directory.Entry.Kind(lstat: parent / name.entryComponent)
-        }
-
-        switch kernelType {
-        case .regular:
-            return .file
-
-        case .directory:
-            return .directory
-
-        case .link(.symbolic):
-            return .symbolicLink
-
-        case .link:
-
-            return .symbolicLink
-
-        case .device, .fifo, .socket, .unknown:
-            return .other
-        }
-    }
-
 }
 
 extension File.Directory.Contents {

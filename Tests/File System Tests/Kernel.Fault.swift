@@ -9,7 +9,7 @@
 
     extension Kernel {
         enum Fault: Sendable {
-            case write, close, stat, pread, flush, flushData, permissions, owner, times, attributes, attribute, random, open
+            case write, close, stat, pread, flush, flushData, permissions, owner, times, attributes, attribute, random, open, list, events, watch, poll
         }
     }
 
@@ -17,6 +17,7 @@
         private var number: UInt64 {
             #if arch(x86_64)
                 switch self {
+                case .events: 0
                 case .write: 1
                 case .close: 3
                 case .stat: 5
@@ -27,12 +28,19 @@
                 case .owner: 93
                 case .attribute: 191
                 case .attributes: 194
+                case .list: 217
+                case .watch: 254
                 case .open: 257
                 case .times: 280
+                case .poll: 291
                 case .random: 318
                 }
             #else
                 switch self {
+                case .poll: 20
+                case .watch: 27
+                case .list: 61
+                case .events: 63
                 case .write: 64
                 case .close: 57
                 case .stat: 80
@@ -54,12 +62,14 @@
             let allow: UInt64 = 0x06 | 0x7FFF_0000 << 32
             let refuse: UInt64 = 0x06 | (0x5_0000 | UInt64(code)) << 32
             let load: UInt64 = 0x20
-            guard self == .open else {
-                return [load, 0x15 | 1 << 24 | number << 32, refuse, allow]
+            let argument: UInt64 = 0x20 | 32 << 32
+            let spares: UInt64
+            switch self {
+            case .open: spares = 0x45 | 1 << 16 | UInt64(O_CREAT) << 32
+            case .events: spares = 0x15 | 1 << 24 | 16384 << 32
+            default: return [load, 0x15 | 1 << 24 | number << 32, refuse, allow]
             }
-            let flags: UInt64 = 0x20 | 32 << 32
-            let creates: UInt64 = 0x45 | 1 << 16 | UInt64(O_CREAT) << 32
-            return [load, 0x15 | 3 << 24 | number << 32, flags, creates, refuse, allow]
+            return [load, 0x15 | 3 << 24 | number << 32, argument, spares, refuse, allow]
         }
 
         @unsafe private struct Program {
@@ -70,22 +80,31 @@
         private final class Run {
             let body: () throws -> Void
             let filter: [UInt64]
+            let isShared: Bool
             var isInstalled = false
             var error: (any Swift.Error)?
 
-            init(_ filter: [UInt64], _ body: @escaping () throws -> Void) {
+            init(_ filter: [UInt64], isShared: Bool, _ body: @escaping () throws -> Void) {
                 self.filter = filter
+                self.isShared = isShared
                 self.body = body
             }
 
             func callAsFunction() {
                 typealias Control = @convention(c) (CInt, UInt, UInt, UInt, UInt) -> CInt
-                guard let symbol = unsafe dlsym(nil, "prctl") else { return }
+                typealias Call = @convention(c) (CLong, UInt, UInt, UInt) -> CLong
+                guard let symbol = unsafe dlsym(nil, "prctl"), let gate = unsafe dlsym(nil, "syscall") else { return }
                 let control = withUnsafePointer(to: symbol) { unsafe UnsafeRawPointer($0).load(as: Control.self) }
+                let call = withUnsafePointer(to: gate) { unsafe UnsafeRawPointer($0).load(as: Call.self) }
+                #if arch(x86_64)
+                    let seccomp = 317
+                #else
+                    let seccomp = 277
+                #endif
                 isInstalled = filter.withUnsafeBufferPointer { filter in
                     guard let start = filter.baseAddress, control(38, 1, 0, 0, 0) == 0 else { return false }
                     return unsafe withUnsafePointer(to: Program(count: UInt16(filter.count), filter: start)) {
-                        control(22, 2, UInt(bitPattern: $0), 0, 0) == 0
+                        isShared ? call(seccomp, 1, 1, UInt(bitPattern: $0)) == 0 : control(22, 2, UInt(bitPattern: $0), 0, 0) == 0
                     }
                 }
                 guard isInstalled else { return }
@@ -95,8 +114,8 @@
 
         struct Unavailable: Swift.Error {}
 
-        func error(_ code: Error::Error.Code, in body: @escaping () throws -> Void) throws -> (any Swift.Error)? {
-            let run = Run(filter(code.posix ?? 0), body)
+        func error(_ code: Error::Error.Code, onEveryThread isShared: Bool = false, in body: @escaping () throws -> Void) throws -> (any Swift.Error)? {
+            let run = Run(filter(code.posix ?? 0), isShared: isShared, body)
             var thread = pthread_t()
             let started = unsafe pthread_create(
                 &thread,

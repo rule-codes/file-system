@@ -3,7 +3,7 @@ public import Kernel
 extension File.Directory {
 
     public struct Iterator: ~Copyable {
-        private var _stream: Kernel.Directory.Stream?
+        private let _stream: Kernel.Directory.Stream
         private let _basePath: File.Path
 
         private init(stream: Kernel.Directory.Stream, basePath: File.Path) {
@@ -12,7 +12,7 @@ extension File.Directory {
         }
 
         deinit {
-            _stream?.close()
+            _stream.close()
         }
     }
 }
@@ -33,14 +33,10 @@ extension File.Directory.Iterator {
     }
 
     public mutating func next() throws(Self.Error) -> File.Directory.Entry? {
-        guard let stream = _stream else {
-            return nil
-        }
-
         while true {
             let kernelEntry: Kernel.Directory.Entry?
             do throws(Kernel.Directory.Error) {
-                kernelEntry = try stream.next()
+                kernelEntry = try _stream.next()
             } catch {
                 throw .directory(error)
             }
@@ -49,47 +45,17 @@ extension File.Directory.Iterator {
                 return nil
             }
 
-            let name = File.Name(from: entry)
-
-            if name.isDotOrDotDot {
+            if entry.isDotOrDotDot {
                 continue
             }
 
-            let entryType: File.Directory.Entry.Kind
-            if let type = entry.type {
-                switch type {
-                case .regular:
-                    entryType = .file
-
-                case .directory:
-                    entryType = .directory
-
-                case .link(.symbolic):
-                    entryType = .symbolicLink
-
-                default:
-                    entryType = .other
-                }
-            } else {
-
-                let entryPath = File.Directory.Entry(name: name, parent: _basePath, type: .other).validPath
-                entryType =
-                    if let entryPath {
-                        File.Directory.Entry.Kind(lstat: entryPath)
-                    } else {
-                        .other
-                    }
-            }
-
-            return File.Directory.Entry(name: name, parent: _basePath, type: entryType)
+            return File.Directory.Entry(entry, parent: _basePath)
         }
     }
 
     public consuming func close() {
-        _stream?.close()
-        _stream = nil
+        _ = consume self
     }
-
 }
 
 extension File.Directory.Iterator.Error: CustomStringConvertible {

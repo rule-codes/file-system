@@ -11,31 +11,19 @@ extension File.Directory.Iterator {
 extension File.Directory.Iterator.Error {
 
     public var isNotFound: Bool {
-        if case .directory(let e) = self {
-            return e == .notFound
-        }
-        return false
+        self == .directory(.notFound)
     }
 
     public var isPermissionDenied: Bool {
-        if case .directory(let e) = self {
-            return e == .permission
-        }
-        return false
+        self == .directory(.permission)
     }
 
     public var isNotADirectory: Bool {
-        if case .directory(let e) = self {
-            return e == .notDirectory
-        }
-        return false
+        self == .directory(.notDirectory)
     }
 
     public var isTooManyOpenFiles: Bool {
-        if case .directory(let e) = self {
-            return e == .tooManyOpenFiles
-        }
-        return false
+        self == .directory(.tooManyOpenFiles)
     }
 }
 

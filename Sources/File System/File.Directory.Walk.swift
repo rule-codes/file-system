@@ -118,11 +118,6 @@ extension File.Directory.Walk {
         options: Options,
         body: (File.Directory.Entry) -> File.Directory.Walk.Control
     ) throws(File.Directory.Walk.Error) {
-
-        if stopped {
-            return
-        }
-
         if let limit = options.depth, depth > limit {
             return
         }
@@ -159,11 +154,13 @@ extension File.Directory.Walk {
                         return .break
                     }
 
-                    if entry.type == .directory {
-                        let subdir = File.Directory(entryPath)
+                    let descends =
+                        entry.type == .directory
+                        || options.followSymlinks && entry.type == .symbolicLink && File.System.Stat.isDirectory(at: entryPath)
+                    if descends {
                         do throws(File.Directory.Walk.Error) {
                             try walkCallback(
-                                at: subdir,
+                                at: File.Directory(entryPath),
                                 depth: depth.add.saturating(.one),
                                 visited: &visited,
                                 stopped: &stopped,
@@ -174,36 +171,9 @@ extension File.Directory.Walk {
                             walkError = error
                             return .break
                         }
+
                         if stopped {
                             return .break
-                        }
-                    } else if entry.type == .symbolicLink && options.followSymlinks {
-                        let info: File.System.Metadata.Info?
-                        do throws(Kernel.File.Stats.Error) {
-                            info = try File.System.Stat.info(at: entryPath)
-                        } catch {
-                            info = nil
-                        }
-                        if let info,
-                            info.type == .directory
-                        {
-                            let subdir = File.Directory(entryPath)
-                            do throws(File.Directory.Walk.Error) {
-                                try walkCallback(
-                                    at: subdir,
-                                    depth: depth.add.saturating(.one),
-                                    visited: &visited,
-                                    stopped: &stopped,
-                                    options: options,
-                                    body: body
-                                )
-                            } catch {
-                                walkError = error
-                                return .break
-                            }
-                            if stopped {
-                                return .break
-                            }
                         }
                     }
                 } else {

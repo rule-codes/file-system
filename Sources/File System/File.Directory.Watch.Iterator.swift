@@ -20,10 +20,13 @@
             public mutating func next(
                 isolation actor: isolated (any Actor)? = #isolation
             ) async throws(File.Directory.Watch.Error) -> File.Directory? {
-                if state == nil {
+                let state: File.Directory.Watch.State
+                if let started = self.state {
+                    state = started
+                } else {
                     state = try File.Directory.Watch.State(path: path, options: options)
+                    self.state = state
                 }
-                guard let state else { return nil }
                 let result = await withTaskCancellationHandler {
                     await state.next()
                 } onCancel: {
