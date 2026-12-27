@@ -190,9 +190,9 @@
             #expect(await closed.reduce(into: []) { $0.append($1) } == [true])
         }
 
-        @Test(.timeLimit(.minutes(1)))
-        func `a blocking read or stat that fails says which`() async throws {
-            try await Self.withIO(.blocking) { io, directory in
+        @Test(.timeLimit(.minutes(1)), arguments: Backend.available)
+        func `a read or stat that fails says which`(backend: Backend) async throws {
+            try await Self.withIO(backend) { io, directory in
                 await #expect {
                     _ = try await io.stat(directory / "missing")
                 } throws: {
@@ -207,7 +207,10 @@
                     _ = try await io.read(from: descriptor, into: &output)
                     Issue.record("the read did not fail")
                 } catch {
-                    if case .read = error {} else { Issue.record("\(error)") }
+                    switch (backend, error) {
+                    case (.blocking, .read), (.completions, .platform(.EBADF)): break
+                    default: Issue.record("\(error)")
+                    }
                 }
                 await io.close(consume descriptor)
             }

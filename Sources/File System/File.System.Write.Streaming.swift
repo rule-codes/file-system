@@ -341,16 +341,7 @@ extension File.System.Write.Streaming {
             if context.durability == .full {
                 do throws(File.System.Write.Error) {
                     try File.System.Write.syncDirectory(context.destination.parent)
-                } catch {
-                    if case .directory(let path, let code, let msg) = error {
-                        throw Self.Error.directorySyncFailedAfterCommit(
-                            path: path,
-                            code: code,
-                            message: msg
-                        )
-                    }
-                    throw Self.Error(error)
-                }
+                } catch { throw Self.Error(error) }
             }
         }
     }

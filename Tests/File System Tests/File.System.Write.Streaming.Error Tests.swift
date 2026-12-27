@@ -321,7 +321,7 @@ extension `File.System.Write.Streaming.Error Tests`.Test.Unit {
             (.close(code: code, "m"), .closeFailed(code: code, message: "m")),
             (.rename(from: "/a", to: "/b", code: code, "m"), .renameFailed(from: "/a", to: "/b", code: code, message: "m")),
             (.exists(path: "/a"), .destinationExists(path: "/a")),
-            (.directory(path: "/a", code: code, "m"), .directorySyncFailed(path: "/a", code: code, message: "m")),
+            (.directory(path: "/a", code: code, "m"), .directorySyncFailedAfterCommit(path: "/a", code: code, message: "m")),
             (.write(written: 1, expected: 2, code: code, "m"), .writeFailed(bytesWritten: 1, code: code, message: "m")),
             (.random(code: code, "m"), .randomGenerationFailed(code: code, message: "m")),
         ]
@@ -330,9 +330,10 @@ extension `File.System.Write.Streaming.Error Tests`.Test.Unit {
 
     @Test func `a description says what failed, where and why`() {
         let code = Error::Error.Code.posix(5)
+        let path: File.Path = "/a"
         let expected: [(File.System.Write.Streaming.Error, Swift.String)] = [
             (.closeFailed(code: code, message: "m"), "Close failed: m (\(code))"),
-            (.directorySyncFailed(path: "/a", code: code, message: "m"), "Directory sync failed '/a': m (\(code))"),
+            (.directorySyncFailed(path: path, code: code, message: "m"), "Directory sync failed '\(path)': m (\(code))"),
             (.invalidState, "Streaming write is not in a valid state for this operation"),
             (.randomGenerationFailed(code: code, message: "m"), "Random token generation failed: m (\(code))"),
             (.invalidPath(.empty), "Invalid path: \(File.Path.Error.empty)"),

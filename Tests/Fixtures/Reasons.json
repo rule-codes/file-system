@@ -40,5 +40,19 @@
     "claim": "safe",
     "reason": "The capacity is message.utf8.count + units.count, two counts that are never negative; the call takes every capacity from 0 up.",
     "writer": 9608
+  },
+  {
+    "place": "Sources/File System/File.System.Read.Range.swift File.System.Read.Range.extent result",
+    "digest": "7a3775fd493be548",
+    "claim": "unnoticeable",
+    "reason": "With nil the caller reads part after part until a part is empty, and gives the same bytes: the size only spares it reads.",
+    "writer": 9608
+  },
+  {
+    "place": "Sources/File System/Path.Component.swift Path.Component.bounded comparison",
+    "digest": "9197f845d45005bb",
+    "claim": "unnoticeable",
+    "reason": "For a text of exactly that many bytes the cut keeps every character, so the component it makes equals the one returned.",
+    "writer": 9608
   }
 ]

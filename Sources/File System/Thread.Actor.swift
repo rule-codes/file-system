@@ -55,11 +55,7 @@
         }
 
         public func close(_ descriptor: consuming Kernel.Descriptor) {
-            do throws(Kernel.Close.Error) {
-                try Kernel.Close.close(consume descriptor)
-            } catch {
-
-            }
+            _ = consume descriptor
         }
     }
 #endif

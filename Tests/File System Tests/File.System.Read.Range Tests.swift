@@ -29,12 +29,13 @@ import Testing
         }
     }
 
-    @Test func `a range before the start fails as a read`() throws {
+    @Test(arguments: [(-1, 4), (Int64.min / 2, Int64.max)] as [(Int64, Int64)])
+    func `a range before the start fails as a read`(offset: Int64, count: Int64) throws {
         try File.Directory.temporary { dir in
             let path = dir.path / "ten"
             try File(path).write.atomic(Self.bytes(0..<10).span)
             let error = #expect(throws: File.System.Read.Range.Error.self) {
-                try File.System.Read.Range.bytes(at: path, from: .init(-1), count: .init(4))
+                try File.System.Read.Range.bytes(at: path, from: .init(offset), count: .init(count))
             }
             guard case .read(let cause) = error else {
                 Issue.record("\(String(describing: error))")
@@ -52,12 +53,14 @@ import Testing
             }
             #expect(missing?.isNotFound == true)
 
-            let path = dir.path / "ten"
-            try File(path).write.atomic(Self.bytes(0..<10).span)
-            let below = #expect(throws: File.System.Read.Range.Error.self) {
-                try File.System.Read.Range.bytes(at: path / "below", from: .init(0), count: .init(4))
-            }
-            #expect(below?.isNotFound == false)
+            #if !os(Windows)
+                let path = dir.path / "ten"
+                try File(path).write.atomic(Self.bytes(0..<10).span)
+                let below = #expect(throws: File.System.Read.Range.Error.self) {
+                    try File.System.Read.Range.bytes(at: path / "below", from: .init(0), count: .init(4))
+                }
+                #expect(below?.isNotFound == false)
+            #endif
         }
     }
 

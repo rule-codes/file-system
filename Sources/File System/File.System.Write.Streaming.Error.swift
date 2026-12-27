@@ -134,7 +134,7 @@ extension File.System.Write.Streaming.Error {
             self = .destinationExists(path: path)
 
         case .directory(let path, let code, let msg):
-            self = .directorySyncFailed(
+            self = .directorySyncFailedAfterCommit(
                 path: path,
                 code: code,
                 message: msg

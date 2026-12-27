@@ -808,3 +808,50 @@ extension `File.System.Write.Atomic Tests`.Test.`Edge Case` {
         }
     }
 #endif
+
+#if os(Linux) || os(macOS)
+    extension `File.System.Write.Atomic Tests`.Test.`Edge Case` {
+        @Test(.timeLimit(.minutes(1)))
+        func `a bare name is written in the working directory, and not over what is there`() async {
+            await #expect(processExitsWith: .success) {
+                try File.Directory.temporary { dir in
+                    try #require(unsafe chdir(dir.path.string) == 0)
+                    let bytes = [Byte(bitPattern: 65)]
+                    #expect(try File.System.Write.Atomic.free(bytes.span, to: "file") == "file")
+                    #expect(throws: File.System.Write.Atomic.Error.destinationExists(path: "file")) {
+                        _ = try File.System.Write.Atomic.write(bytes.span, to: "file" as File.Path, options: .init(strategy: .noClobber))
+                    }
+                    #expect(try File(dir.path / "file").read.bytes() == bytes)
+                }
+            }
+        }
+    }
+#endif
+
+#if os(Linux)
+    extension `File.System.Write.Atomic Tests`.Test.Integration {
+        @Test(.timeLimit(.minutes(1)), arguments: [true, false])
+        func `a replaced file keeps its access list only when asked`(isAsked: Bool) throws {
+            try File.Directory.temporary { dir in
+                let path = dir.path / "file"
+                let name = "system.posix_acl_access"
+                try File(path).write.atomic("old")
+                let entries: [(UInt16, UInt16, UInt32)] = [(1, 6, .max), (2, 4, 1), (4, 4, .max), (16, 4, .max), (32, 4, .max)]
+                var list: [UInt8] = [2, 0, 0, 0]
+                for (tag, permissions, identity) in entries {
+                    withUnsafeBytes(of: tag.littleEndian) { unsafe list.append(contentsOf: $0) }
+                    withUnsafeBytes(of: permissions.littleEndian) { unsafe list.append(contentsOf: $0) }
+                    withUnsafeBytes(of: identity.littleEndian) { unsafe list.append(contentsOf: $0) }
+                }
+                let access = list.map(Byte.init(bitPattern:))
+                do throws(File.System.Metadata.Attributes.Error) {
+                    try File.System.Metadata.Attributes.set(name, to: access.span, at: path)
+                } catch  where error.code == .ENOTSUP {
+                    return
+                }
+                try File(path).write.atomic("new", options: .init(preservation: isAsked ? .acls : .extendedAttributes))
+                #expect(try File.System.Metadata.Attributes.get(name, at: path) == (isAsked ? access : nil))
+            }
+        }
+    }
+#endif

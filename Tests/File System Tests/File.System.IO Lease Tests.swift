@@ -122,6 +122,31 @@
             }
 
             @Test(.timeLimit(.minutes(1)))
+            func `a lease moves nothing where the backend has none or the descriptor refuses it`() async throws {
+                let executor = Thread.Executor()
+                defer { executor.shutdown() }
+                let io: IO<File.System.IO.Capabilities> = .completions(on: try Kernel.Completion.Actor(), blockingOn: executor)
+                let blocking: IO<File.System.IO.Capabilities> = .blocking(on: executor)
+                await #expect(throws: File.System.IO.Error.self) { _ = try await io.lease(minimum: 16) }
+                try await io.register(slots: 1, size: 4096)
+                var lease = try await io.lease(minimum: 4)
+                lease.fill { output in output.append(Byte(bitPattern: 1)) }
+
+                let writer = try await io.open("/dev/null", mode: .write)
+                let reader = try await io.open("/dev/null", mode: .read)
+                var errors: [File.System.IO.Error] = []
+                do throws(File.System.IO.Error) { _ = try await blocking.read(from: reader, into: &lease) } catch { errors.append(error) }
+                do throws(File.System.IO.Error) { _ = try await blocking.write(to: writer, from: lease) } catch { errors.append(error) }
+                do throws(File.System.IO.Error) { _ = try await io.write(to: .invalid, from: lease) } catch { errors.append(error) }
+                do throws(File.System.IO.Error) { _ = try await io.write(to: reader, from: lease) } catch { errors.append(error) }
+                do throws(File.System.IO.Error) { _ = try await io.read(from: writer, into: &lease) } catch { errors.append(error) }
+                #expect(errors == [.lease(.absent), .lease(.absent), .platform(.EBADF), .platform(.EBADF), .platform(.EBADF)])
+                lease.release()
+                await io.close(consume writer)
+                await io.close(consume reader)
+            }
+
+            @Test(.timeLimit(.minutes(1)))
             func `the blocking backend has no lease`() async throws {
                 let executor = Thread.Executor()
                 defer { executor.shutdown() }

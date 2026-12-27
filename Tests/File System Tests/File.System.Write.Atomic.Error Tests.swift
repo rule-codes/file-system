@@ -333,7 +333,7 @@ extension `File.System.Write.Atomic.Error Tests`.Test.Unit {
             (.close(code: code, "m"), .closeFailed(code: code, message: "m")),
             (.rename(from: "/a", to: "/b", code: code, "m"), .renameFailed(from: "/a", to: "/b", code: code, message: "m")),
             (.exists(path: "/a"), .destinationExists(path: "/a")),
-            (.directory(path: "/a", code: code, "m"), .directorySyncFailed(path: "/a", code: code, message: "m")),
+            (.directory(path: "/a", code: code, "m"), .directorySyncFailedAfterCommit(path: "/a", code: code, message: "m")),
             (.write(written: 1, expected: 2, code: code, "m"), .writeFailed(bytesWritten: 1, bytesExpected: 2, code: code, message: "m")),
             (.random(code: code, "m"), .randomGenerationFailed(code: code, operation: "getrandom", message: "m")),
         ]

@@ -19,7 +19,7 @@ extension File.System.Write.Atomic.Error {
             self = .destinationExists(path: path)
 
         case .directory(let path, let code, let msg):
-            self = .directorySyncFailed(path: path, code: code, message: msg)
+            self = .directorySyncFailedAfterCommit(path: path, code: code, message: msg)
 
         case .write(let written, let expected, let code, let msg):
             self = .writeFailed(
@@ -160,16 +160,7 @@ extension File.System.Write.Atomic {
             do throws(File.System.Write.Error) {
                 try File.System.Write.syncDirectory(parent)
                 phase = .syncedDirectory
-            } catch {
-                if case .directory(let path, let code, let msg) = error {
-                    throw .directorySyncFailedAfterCommit(
-                        path: path,
-                        code: code,
-                        message: msg
-                    )
-                }
-                throw Self.Error(error)
-            }
+            } catch { throw Self.Error(error) }
         } else {
             phase = .syncedDirectory
         }
