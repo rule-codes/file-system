@@ -166,13 +166,13 @@ let package = Package(
         .testTarget(
             name: "File System Tests",
             dependencies: [
-                .product(name: "IO", package: "io"),
+                .product(name: "IO", package: "io", condition: .when(traits: ["IO"])),
                 .target(name: "File System"),
                 .target(name: "File System Interface"),
                 .target(name: "File System Test Support"),
-                .product(name: "Clock Concurrency", package: "clock"),
+                .product(name: "Clock Concurrency", package: "clock", condition: .when(traits: ["Watch"])),
                 .product(name: "Either", package: "either"),
-                .product(name: "Glob", package: "glob"),
+                .product(name: "Glob", package: "glob", condition: .when(traits: ["Glob"])),
                 .product(name: "Kernel", package: "kernel"),
                 .product(name: "Kernel Completion", package: "kernel"),
                 .product(name: "Kernel File", package: "kernel"),
@@ -183,7 +183,7 @@ let package = Package(
                     name: "Tagged",
                     package: "tagged"
                 ),
-                .product(name: "Span", package: "span"),
+                .product(name: "Span", package: "span", condition: .when(traits: ["IO"])),
                 .product(name: "Thread Completion", package: "thread"),
                 .product(name: "Thread Event", package: "thread", condition: .when(traits: ["Watch"])),
                 .product(
