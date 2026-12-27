@@ -11,38 +11,33 @@ extension File.System.Create.Directory {
 extension File.System.Create.Directory.Error {
 
     public var isAlreadyExists: Bool {
-        if case .mkdir(let e) = self {
-            return e == .exists
+        switch self {
+        case .mkdir(let e): e == .exists
         }
-        return false
     }
 
     public var isPermissionDenied: Bool {
-        if case .mkdir(let e) = self {
-            return e == .permission
+        switch self {
+        case .mkdir(let e): e == .permission
         }
-        return false
     }
 
     public var isParentNotFound: Bool {
-        if case .mkdir(let e) = self {
-            return e == .notFound || e == .notDirectory
+        switch self {
+        case .mkdir(let e): e == .notFound || e == .notDirectory
         }
-        return false
     }
 
     public var isReadOnly: Bool {
-        if case .mkdir(let e) = self {
-            return e == .readOnly
+        switch self {
+        case .mkdir(let e): e == .readOnly
         }
-        return false
     }
 
     public var isNoSpace: Bool {
-        if case .mkdir(let e) = self {
-            return e == .noSpace
+        switch self {
+        case .mkdir(let e): e == .noSpace
         }
-        return false
     }
 }
 
