@@ -17,7 +17,7 @@
         @Test(
             .timeLimit(.minutes(1)),
             arguments: [
-                (.write, .full, []), (.flush, .full, []), (.flushData, .dataOnly, []), (.close, .none, []), (.random, .none, []),
+                (.write, .full, []), (.flush, .full, []), (.flushData, .dataOnly, []), (.close, .none, []),
                 (.permissions, .none, .permissions), (.times, .none, .timestamps),
                 (.attributes, .none, .extendedAttributes), (.attribute, .none, .extendedAttributes),
             ] as [(Kernel.Fault, File.System.Write.Durability, File.System.Write.Atomic.Preservation)]
@@ -37,7 +37,7 @@
                 let code = Error::Error.Code.EIO
                 switch (fault, error as? File.System.Write.Atomic.Error) {
                 case (.write, .writeFailed(0, 3, code, _)), (.flush, .syncFailed(code, _)), (.flushData, .syncFailed(code, _)),
-                    (.close, .closeFailed(code, _)), (.random, .randomGenerationFailed(code, _, _)),
+                    (.close, .closeFailed(code, _)),
                     (.permissions, .metadataPreservationFailed("fchmod", code, _)), (.times, .metadataPreservationFailed("futimens", code, _)),
                     (.attributes, .metadataPreservationFailed("listxattr", code, _)), (.attribute, .metadataPreservationFailed("xattr", code, _)):
                     break
@@ -111,7 +111,7 @@
             }
         }
 
-        @Test(.timeLimit(.minutes(1)), arguments: [Kernel.Fault.write, .flush, .random, .permissions])
+        @Test(.timeLimit(.minutes(1)), arguments: [Kernel.Fault.write, .flush, .permissions])
         func `a step of a streaming write that fails leaves the old file alone and nothing beside it`(fault: Kernel.Fault) throws {
             try File.Directory.temporary { dir in
                 let path = dir.path / "file"
@@ -128,7 +128,7 @@
                 ] as [() throws -> Void] {
                     let error = try fault.error(code, in: write)
                     switch (fault, error as? File.System.Write.Streaming.Error) {
-                    case (.write, .writeFailed(0, code, _)), (.flush, .syncFailed(code, _)), (.random, .randomGenerationFailed(code, _)),
+                    case (.write, .writeFailed(0, code, _)), (.flush, .syncFailed(code, _)),
                         (.permissions, .fileCreationFailed(_, code, _)):
                         break
 

@@ -63,7 +63,7 @@ extension `File.System.Write Tests`.Test.Unit {
 
         @Test(.timeLimit(.minutes(1))) func `a temporary name keeps to 255 bytes and never cuts a character`() throws {
             let name = try File.Path.Component("a" + Swift.String(repeating: "é", count: 127))
-            let made = try File.System.Write.component(".", name, ".atomic.", "7.", random: 12, ".tmp")
+            let made = File.System.Write.component(".", name, ".atomic.", "7.", random: 12, ".tmp")
             #expect(made.string.utf8.count == 254)
             #expect(made.string.hasPrefix(".aéé") && made.string.hasSuffix(".tmp"))
             let middle = try #require(made.string.split(separator: ".").dropLast().last)

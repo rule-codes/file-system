@@ -28,13 +28,6 @@ extension File.System.Write.Atomic.Error {
                 code: code,
                 message: msg
             )
-
-        case .random(let code, let msg):
-            self = .randomGenerationFailed(
-                code: code,
-                operation: "getrandom",
-                message: msg
-            )
         }
     }
 }
@@ -199,17 +192,14 @@ extension File.System.Write.Atomic {
         }
         let pid = Kernel.Process.ID.current
 
-        let tempComponent: File.Path.Component
-        do throws(File.System.Write.Error) {
-            tempComponent = try File.System.Write.component(
-                ".",
-                baseName,
-                ".atomic.",
-                "\(pid).",
-                random: 12,
-                ".tmp"
-            )
-        } catch { throw Self.Error(error) }
+        let tempComponent = File.System.Write.component(
+            ".",
+            baseName,
+            ".atomic.",
+            "\(pid).",
+            random: 12,
+            ".tmp"
+        )
         let tempPath = parent.appending(tempComponent)
 
         do throws(Kernel.File.Open.Error) {

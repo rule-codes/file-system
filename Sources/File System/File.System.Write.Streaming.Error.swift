@@ -51,8 +51,6 @@ extension File.System.Write.Streaming {
 
         case invalidState
 
-        case randomGenerationFailed(code: Error::Error.Code, message: Swift.String)
-
         case userError(message: Swift.String)
 
         case invalidFillResult(produced: Int, capacity: Int)
@@ -97,9 +95,6 @@ extension File.System.Write.Streaming.Error: CustomStringConvertible {
         case .invalidState:
             return "Streaming write is not in a valid state for this operation"
 
-        case .randomGenerationFailed(let code, let message):
-            return "Random token generation failed: \(message) (\(code))"
-
         case .userError(let message):
             return "User-provided closure failed: \(message)"
 
@@ -143,12 +138,6 @@ extension File.System.Write.Streaming.Error {
         case .write(let written, _, let code, let msg):
             self = .writeFailed(
                 bytesWritten: written,
-                code: code,
-                message: msg
-            )
-
-        case .random(let code, let msg):
-            self = .randomGenerationFailed(
                 code: code,
                 message: msg
             )

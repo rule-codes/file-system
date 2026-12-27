@@ -60,12 +60,6 @@ extension File.System.Write.Atomic {
             message: Swift.String
         )
 
-        case randomGenerationFailed(
-            code: Error::Error.Code,
-            operation: Swift.String,
-            message: Swift.String
-        )
-
         case platformIncompatible(operation: Swift.String, message: Swift.String)
 
         case invalidPath(Path::Path.Error)
@@ -129,9 +123,6 @@ extension File.System.Write.Atomic.Error: CustomStringConvertible {
         case .directorySyncFailedAfterCommit(let path, let code, let message):
             return "Directory sync failed after commit '\(path)': \(message) (\(code))"
 
-        case .randomGenerationFailed(let code, let operation, let message):
-            return "Random generation failed (\(operation)): \(message) (\(code))"
-
         case .platformIncompatible(let operation, let message):
             return "Platform incompatible (\(operation)): \(message)"
 
@@ -154,8 +145,7 @@ extension File.System.Write.Atomic.Error {
             .metadataPreservationFailed(_, let code, _),
             .renameFailed(_, _, let code, _),
             .directorySyncFailed(_, let code, _),
-            .directorySyncFailedAfterCommit(_, let code, _),
-            .randomGenerationFailed(let code, _, _):
+            .directorySyncFailedAfterCommit(_, let code, _):
             code
 
         case .destinationExists:

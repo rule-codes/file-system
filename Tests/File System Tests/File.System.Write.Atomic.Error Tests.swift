@@ -284,26 +284,6 @@ extension `File.System.Write.Atomic.Error Tests`.Test.`Edge Case` {
     }
 
     @Test
-    func `Error.randomGenerationFailed`() {
-        let code = Error::Error.Code.posix(38)
-        let error = File.System.Write.Atomic.Error.randomGenerationFailed(
-            code: code,
-            operation: "getrandom",
-            message: "CSPRNG failure"
-        )
-
-        if case .randomGenerationFailed(let c, let op, let msg) = error {
-            #expect(c == code)
-            #expect(op == "getrandom")
-            #expect(msg == "CSPRNG failure")
-        } else {
-            Issue.record("Expected randomGenerationFailed error")
-        }
-
-        #expect(error.description.contains("Random generation failed"))
-    }
-
-    @Test
     func `Error.directorySyncFailed`() {
         let path: File.Path = "/tmp"
         let code = Error::Error.Code.posix(5)
@@ -335,7 +315,6 @@ extension `File.System.Write.Atomic.Error Tests`.Test.Unit {
             (.exists(path: "/a"), .destinationExists(path: "/a")),
             (.directory(path: "/a", code: code, "m"), .directorySyncFailedAfterCommit(path: "/a", code: code, message: "m")),
             (.write(written: 1, expected: 2, code: code, "m"), .writeFailed(bytesWritten: 1, bytesExpected: 2, code: code, message: "m")),
-            (.random(code: code, "m"), .randomGenerationFailed(code: code, operation: "getrandom", message: "m")),
         ]
         for (cause, error) in expected { #expect(File.System.Write.Atomic.Error(cause) == error) }
     }

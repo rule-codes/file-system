@@ -414,10 +414,7 @@ extension File.System.Write.Streaming {
                 message: "destination has no filename component"
             )
         }
-        let tempComponent: File.Path.Component
-        do throws(File.System.Write.Error) {
-            tempComponent = try File.System.Write.component(".", baseName, ".streaming.", random: 12, ".tmp")
-        } catch { throw Self.Error(error) }
+        let tempComponent = File.System.Write.component(".", baseName, ".streaming.", random: 12, ".tmp")
         return parent.appending(tempComponent)
     }
 }

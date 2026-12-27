@@ -269,23 +269,6 @@
             }
         }
 
-        @Test(.timeLimit(.minutes(1)), arguments: [Error::Error.Code.EIO, .EAGAIN])
-        func `a temporary name without a random part is refused`(code: Error::Error.Code) throws {
-            let error = try Kernel.Fault.random.error(code) { _ = try File.Path.Temporary.unique(prefix: "a") }
-            #expect(error as? File.Path.Temporary.Error == .random)
-        }
-
-        @Test(.timeLimit(.minutes(1)))
-        func `a random source that is not ready is an input error of the write`() throws {
-            try File.Directory.temporary { dir in
-                let error = try Kernel.Fault.random.error(.EAGAIN) { try File.System.Write.Atomic.write(Self.text, to: dir.path / "file") }
-                guard case .randomGenerationFailed(.io, _, _) = error as? File.System.Write.Atomic.Error else {
-                    Issue.record("\(String(describing: error))")
-                    return
-                }
-            }
-        }
-
         @Test(.timeLimit(.minutes(1)))
         func `an account without a home has no support folder and no trash`() async {
             await #expect(processExitsWith: .success) {

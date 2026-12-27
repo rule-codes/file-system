@@ -78,10 +78,6 @@ extension File.Path.Temporary {
         } catch {
             throw .component(error)
         }
-        do throws(File.System.Write.Error) {
-            return try File.System.Write.component(prefix, random: 16, suffix)
-        } catch {
-            throw .random
-        }
+        return File.System.Write.component(prefix, random: 16, suffix)
     }
 }

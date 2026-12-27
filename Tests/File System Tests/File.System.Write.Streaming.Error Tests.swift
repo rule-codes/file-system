@@ -204,22 +204,6 @@ extension `File.System.Write.Streaming.Error Tests`.Test.Unit {
     }
 
     @Test
-    func `randomGenerationFailed case`() {
-        let code = Error::Error.Code.posix(38)
-        let error = File.System.Write.Streaming.Error.randomGenerationFailed(
-            code: code,
-            message: "CSPRNG failure"
-        )
-
-        if case .randomGenerationFailed(let c, let m) = error {
-            #expect(c == code)
-            #expect(m == "CSPRNG failure")
-        } else {
-            Issue.record("Expected randomGenerationFailed case")
-        }
-    }
-
-    @Test
     func `userError case`() {
         let error = File.System.Write.Streaming.Error.userError(
             message: "Custom error from closure"
@@ -323,7 +307,6 @@ extension `File.System.Write.Streaming.Error Tests`.Test.Unit {
             (.exists(path: "/a"), .destinationExists(path: "/a")),
             (.directory(path: "/a", code: code, "m"), .directorySyncFailedAfterCommit(path: "/a", code: code, message: "m")),
             (.write(written: 1, expected: 2, code: code, "m"), .writeFailed(bytesWritten: 1, code: code, message: "m")),
-            (.random(code: code, "m"), .randomGenerationFailed(code: code, message: "m")),
         ]
         for (cause, error) in expected { #expect(File.System.Write.Streaming.Error(cause) == error) }
     }
@@ -335,7 +318,6 @@ extension `File.System.Write.Streaming.Error Tests`.Test.Unit {
             (.closeFailed(code: code, message: "m"), "Close failed: m (\(code))"),
             (.directorySyncFailed(path: path, code: code, message: "m"), "Directory sync failed '\(path)': m (\(code))"),
             (.invalidState, "Streaming write is not in a valid state for this operation"),
-            (.randomGenerationFailed(code: code, message: "m"), "Random token generation failed: m (\(code))"),
             (.invalidPath(.empty), "Invalid path: \(File.Path.Error.empty)"),
         ]
         for (error, text) in expected { #expect(error.description == text) }

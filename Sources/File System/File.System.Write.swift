@@ -52,27 +52,14 @@ extension File.System.Write {
         _ number: Swift.String = "",
         random count: Int,
         _ tail: Swift.String
-    ) throws(Self.Error) -> File.Path.Component {
+    ) -> File.Path.Component {
         precondition(count <= 16)
         var bytes = InlineArray<16, UInt8>(repeating: 0)
-        do throws(Random.Error) {
+        do {
             var span = bytes.mutableSpan
             var raw = span.mutableBytes
-            try Random.fill(&raw)
-        } catch {
-            let code: Error::Error.Code
-            switch error {
-            case .systemError(let number):
-                #if os(Windows)
-                    code = .win32(UInt32(bitPattern: number))
-                #else
-                    code = .posix(number)
-                #endif
-
-            case .entropyNotReady:
-                code = .io
-            }
-            throw .random(code: code, "CSPRNG syscall failed: \(error)")
+            var source = Random.System()
+            source.fill(&raw)
         }
 
         #if os(Windows)
