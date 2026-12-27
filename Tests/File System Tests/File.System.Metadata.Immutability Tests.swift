@@ -52,19 +52,19 @@
 
             @Test(.timeLimit(.minutes(1)))
             func `a file marked immutable is told as such, and a link to it only when followed`() throws {
-                try File.Directory.temporary { dir in
+                let isMarked = try File.Directory.temporary { dir in
                     let file = dir.path / "file"
                     let link = dir.path / "link"
                     try File.System.Write.Atomic.write([Byte](utf8: "text"), to: file)
                     try File.System.Link.Symbolic.create(at: link, pointingTo: "file")
-                    guard Self.mark(file, isImmutable: true) else {
-                        try Test.cancel("this user or this file system cannot mark a file immutable")
-                    }
+                    guard Self.mark(file, isImmutable: true) else { return false }
                     defer { #expect(Self.mark(file, isImmutable: false)) }
                     #expect(try File.System.Metadata.Immutability.isSet(at: file))
                     #expect(try File.System.Metadata.Immutability.isSet(at: link))
                     #expect(try !File.System.Metadata.Immutability.isSet(at: link, links: .unfollowed))
+                    return true
                 }
+                if !isMarked { try Test.cancel("this user or this file system cannot mark a file immutable") }
             }
         #endif
 
