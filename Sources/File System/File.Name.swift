@@ -2,8 +2,9 @@ import Binary
 import IETF_RFC_4648
 public import ISO_9899_String
 public import Kernel
-import String_ASCII
 public import String
+import String_ASCII
+
 extension File {
 
     @frozen public struct Name: Sendable, Equatable, Hashable {
