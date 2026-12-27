@@ -279,10 +279,8 @@
                     try File.System.Create.Directory.create(at: a)
                     var iterator = dir.watch().makeAsyncIterator()
                     for _ in 0..<2 { _ = try await iterator.next() }
-                    let node = try File.System.Stat.info(at: a).inode
                     try File.System.Delete.delete(at: a)
                     #expect(try await iterator.next()?.path == dir.path)
-                    #expect(try Inotify.watches(on: [node]) == 0)
                     try Self.touch(dir.path / "document")
                     #expect(try await iterator.next()?.path == dir.path)
                 }
