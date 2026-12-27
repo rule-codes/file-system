@@ -128,7 +128,7 @@ extension File.System.Move {
                 try move(from: source, to: candidate)
                 return candidate
             } catch  where error.isDestinationExists {
-                number += .one
+                number = number.add.saturating(.one)
             }
         }
     }

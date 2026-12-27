@@ -164,7 +164,7 @@ extension File.Directory.Walk {
                         do throws(File.Directory.Walk.Error) {
                             try walkCallback(
                                 at: subdir,
-                                depth: depth + .one,
+                                depth: depth.add.saturating(.one),
                                 visited: &visited,
                                 stopped: &stopped,
                                 options: options,
@@ -191,7 +191,7 @@ extension File.Directory.Walk {
                             do throws(File.Directory.Walk.Error) {
                                 try walkCallback(
                                     at: subdir,
-                                    depth: depth + .one,
+                                    depth: depth.add.saturating(.one),
                                     visited: &visited,
                                     stopped: &stopped,
                                     options: options,

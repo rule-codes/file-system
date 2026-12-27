@@ -75,7 +75,7 @@ extension File.System.Write.Atomic {
                 try write(bytes, to: candidate, intermediates: intermediates, options: options)
                 return candidate
             } catch  where error.isDestinationExists {
-                number += .one
+                number = number.add.saturating(.one)
             }
         }
     }
