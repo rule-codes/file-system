@@ -49,18 +49,11 @@
     "writer": 9608
   },
   {
-    "place": "Sources/File System/Path.Component.swift Path.Component.bounded comparison",
-    "digest": "9197f845d45005bb",
-    "claim": "unnoticeable",
-    "reason": "For a text of exactly that many bytes the cut keeps every character, so the component it makes equals the one returned.",
-    "writer": 9608
-  },
-  {
     "place": "Sources/File System/Path.Component.swift bounded unseen",
-    "digest": "acdbd281dffc86ff",
+    "digest": "dc4fbd0bb5abb8e9",
     "claim": "safe",
     "reason": "The index is the end of kept, a prefix of text.utf8 that only gets shorter, so it lies in text; samePosition(in:) takes every such index and answers nil inside a character, and the start of text, which it never answers nil for, ends the loop.",
-    "writer": 9608
+    "writer": 11003
   },
   {
     "place": "Sources/File System/File.System.Parent.Check.swift File.System.Parent.Check.verify unrun",

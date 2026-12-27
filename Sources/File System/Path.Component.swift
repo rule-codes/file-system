@@ -14,7 +14,19 @@ extension Path.Component {
         }
         var kept = text.utf8.prefix(max(0, bytes))
         while kept.endIndex.samePosition(in: text) == nil { _ = kept.popLast() }
-        return kept.isEmpty ? nil : Path.Component(unchecked: Swift.String(Substring(kept)))
+        return kept.isEmpty ? nil : Path.Component(keeping: Swift.String(Substring(kept)))
+    }
+}
+
+extension Path.Component {
+
+    internal init(keeping text: Swift.String) {
+        #if os(Windows)
+            let units = Swift.Array(text.utf16)
+            self.init(unchecked: units.span)
+        #else
+            self.init(unchecked: text.utf8.span)
+        #endif
     }
 }
 
@@ -171,6 +183,6 @@ extension Path.Component {
     public func numbered(_ number: Cardinal) -> Path.Component {
         guard number > .one else { return self }
         let suffix = self.extension.map { "." + $0.string } ?? ""
-        return Path.Component(unchecked: "\(stem.string) \(Int(clamping: number))\(suffix)")
+        return Path.Component(keeping: "\(stem.string) \(Int(clamping: number))\(suffix)")
     }
 }

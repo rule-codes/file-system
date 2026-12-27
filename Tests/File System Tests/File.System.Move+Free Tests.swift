@@ -54,6 +54,21 @@ extension `File.System.Move Tests`.Test.Unit {
         }
     }
 
+    #if !os(Windows)
+        @Test(.timeLimit(.minutes(1)))
+        func `A free move to a taken name that holds a line break takes the numbered name`() throws {
+            try File.Directory.temporary { dir in
+                let taken = dir.path / File.Path.Component(unchecked: "a\nb.txt".utf8.span)
+                try Self.write("first", to: taken)
+                try Self.write("new", to: dir.path / "new.txt")
+                let placed = try File.System.Move.free(from: dir.path / "new.txt", to: taken)
+                #expect(placed == dir.path / File.Path.Component(unchecked: "a\nb 2.txt".utf8.span))
+                #expect(try Self.text(at: taken) == "first")
+                #expect(try Self.text(at: placed) == "new")
+            }
+        }
+    #endif
+
     @Test(.timeLimit(.minutes(1)))
     func `A free move of a file that already has the name leaves it where it is`() throws {
         try File.Directory.temporary { dir in

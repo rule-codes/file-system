@@ -356,6 +356,33 @@
                 }
             }
 
+            @Test(.timeLimit(.minutes(1)), arguments: ["a\nb.md", "a\u{1}b.md", "a\u{7F}b.md"])
+            func `A name with a control character is matched as it is on the disk`(name: Swift.String) throws {
+                try File.Directory.temporary { dir in
+                    let path = dir.path / File.Path.Component(unchecked: name.utf8.span)
+                    try File.System.Write.Atomic.write([Byte]().span, to: path)
+
+                    let matches = try dir.glob(include: ["*.md"])
+
+                    #expect(matches.map(\.path) == [path])
+                    #expect(matches.allSatisfy { $0.isFile })
+                    #expect(try dir.glob.files(include: ["**/*.md"]) == [File(path)])
+                }
+            }
+
+            @Test(.timeLimit(.minutes(1)))
+            func `A folder whose name holds a line break is matched with what is in it`() throws {
+                try File.Directory.temporary { dir in
+                    let folder = dir.path / File.Path.Component(unchecked: "a\nb".utf8.span)
+                    try File.System.Create.Directory.create(at: folder)
+                    let path = folder / "main.swift"
+                    try File.System.Write.Atomic.write([Byte]().span, to: path)
+
+                    #expect(try dir.glob.directories(include: ["*"]) == [File.Directory(folder)])
+                    #expect(try dir.glob.files(include: ["**/*.swift"]) == [File(path)])
+                }
+            }
+
             @Test(.timeLimit(.minutes(1)))
             func `Match Equatable conformance`() throws {
                 try File.Directory.temporary { dir in

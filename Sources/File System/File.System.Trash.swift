@@ -28,7 +28,7 @@ extension File.System {
             var number: Cardinal = .one
             while true {
                 let numbered = name.numbered(number)
-                let recorded = info / File.Path.Component(unchecked: numbered.string + ".trashinfo")
+                let recorded = info / File.Path.Component(keeping: numbered.string + ".trashinfo")
                 do throws(File.System.Write.Atomic.Error) {
                     try File.System.Write.Atomic.write(entry.span, to: recorded, options: .init(strategy: .noClobber))
                 } catch  where error.isDestinationExists {

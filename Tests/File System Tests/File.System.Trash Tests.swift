@@ -59,6 +59,26 @@
         }
 
         @Test(.timeLimit(.minutes(1)))
+        func `A file whose name holds a line break moves into the trash under that name, and a second is numbered`() throws {
+            try File.Directory.temporary { dir in
+                let previous = unsafe getenv("XDG_DATA_HOME").map { unsafe Swift.String(cString: $0) }
+                unsafe setenv("XDG_DATA_HOME", (dir.path / "data").string, 1)
+                defer { if let previous { unsafe setenv("XDG_DATA_HOME", previous, 1) } else { unsafe unsetenv("XDG_DATA_HOME") } }
+
+                let trash = dir.path / "data" / "Trash"
+                let path = dir.path / File.Path.Component(unchecked: "a\nb.txt".utf8.span)
+                for name in ["a\nb.txt", "a\nb 2.txt"] {
+                    try File.System.Write.Atomic.write([Byte]().span, to: path)
+                    let placed = try File.System.Trash.move(path)
+                    #expect(placed == trash / "files" / File.Path.Component(unchecked: name.utf8.span))
+                    #expect(File.System.Stat.exists(at: placed))
+                    let record = trash / "info" / File.Path.Component(unchecked: (name + ".trashinfo").utf8.span)
+                    #expect(try Self.text(at: record).contains("/a%0Ab.txt\n"))
+                }
+            }
+        }
+
+        @Test(.timeLimit(.minutes(1)))
         func `Trashing a missing file fails as missing`() throws {
             try File.Directory.temporary { dir in
                 #expect(throws: File.System.Trash.Error.missing) {

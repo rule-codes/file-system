@@ -6,13 +6,13 @@ public import Path
 extension File.Path {
 
     @usableFromInline
-    package init(__unchecked: Void, _ string: Swift.String) {
-        self = Path::Path(stringLiteral: string)
-    }
-
-    @usableFromInline
     package init(matched string: Swift.String) {
-        self.init(__unchecked: (), string)
+        #if os(Windows)
+            let units = Swift.Array(string.utf16)
+            self.init(units.span)
+        #else
+            self.init(string.utf8.span)
+        #endif
     }
 
     @usableFromInline

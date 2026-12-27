@@ -21,6 +21,22 @@ extension `Path.Component Tests`.Bound.Unit {
         #expect(component.bounded() == component)
     }
 
+    #if !os(Windows)
+        @Test
+        func `a component of exactly the bound keeps units that are no text`() {
+            let units: [UInt8] = [0x61, 0xFF]
+            let component = Path.Component(unchecked: units.span)
+            #expect(component.string.utf8.count == 4)
+            #expect(component.bounded(to: 4) == component)
+        }
+
+        @Test
+        func `a component that holds a line break is cut and keeps it`() {
+            let component = Path.Component(unchecked: "a\nbcdef".utf8.span)
+            #expect(component.bounded(to: 3)?.string == "a\nb")
+        }
+    #endif
+
     @Test
     func `a long component is cut to the byte count`() throws {
         let component: Path.Component = try Path.Component("abcdefghij")
