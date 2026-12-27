@@ -170,20 +170,13 @@ extension `File.System Tests`.Test.Unit {
 
         @Test(.timeLimit(.minutes(1)))
         func `Very long path component`() throws {
+            try File.Directory.temporary { dir in
+                let path = dir.path / (try File.Path.Component(Swift.String(repeating: "a", count: 255)))
+                let handle = try File.Handle.open(path, mode: .write, options: [.create, .execClose])
+                try handle.close()
 
-            let longName = Swift.String(repeating: "a", count: 255)
-            let path = "/tmp/\(longName)"
-            defer { cleanup(path) }
-
-            let filePath = try File.Path(path)
-            let handle = try File.Handle.open(
-                filePath,
-                mode: .write,
-                options: [.create, .execClose]
-            )
-            try handle.close()
-
-            #expect(File.System.Stat.exists(at: filePath))
+                #expect(File.System.Stat.exists(at: path))
+            }
         }
 
         @Test(.timeLimit(.minutes(1)))

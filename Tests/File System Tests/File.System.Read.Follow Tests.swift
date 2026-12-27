@@ -70,6 +70,8 @@ import Testing
             _ = try follow.advance()
             try File(path).write.append(Self.bytes("789").span)
             #expect(try follow.advance() == .init(lines: [], continuity: .broken))
+            try File(path).write.append(Self.bytes("x").span)
+            #expect(try follow.advance() == .init(lines: [], continuity: .continuous))
             try File(path).write.append(Self.bytes("0\nb\n").span)
             #expect(try follow.advance().lines == [Self.bytes("b")])
         }
