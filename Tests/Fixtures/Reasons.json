@@ -1,14 +1,14 @@
 [
   {
     "place": "Sources/File System/File.System.Read.swift contents precondition",
-    "digest": "1bced452e76d7729-17626b5bcf70e722",
+    "digest": "1bced452e76d7729-1bd8bc6e56871334",
     "claim": "safe",
     "reason": "The count written is total, which starts at 0 and only takes sum.partialValue after the guard has held read > 0, no overflow and sum.partialValue <= raw.count, so it lies between 0 and the size of the buffer.",
     "writer": 9608
   },
   {
     "place": "Sources/File System/File.System.Write.swift component unseen",
-    "digest": "bc996bbad2a5d256-8de1feefa5b20626",
+    "digest": "bc996bbad2a5d256-1d2b05bd40542521",
     "claim": "safe",
     "reason": "The capacity is total, a sum of counts of the texts and of 2 * count and taken, none of them negative; the call takes every capacity from 0 up.",
     "writer": 9608
@@ -29,7 +29,7 @@
   },
   {
     "place": "Sources/File System/IO where Capabilities is File.System.IO.Capabilities.swift completions precondition",
-    "digest": "da42271f8a0f6138-ec34671f72c46e92",
+    "digest": "fa03e655ae105b04-ec34671f72c46e92",
     "claim": "safe",
     "reason": "The count written is min(buffer.count, initialized + count), so at most the size of the buffer; it is not negative, for initialized is the span's own count and transferred() gives a count no larger than an Int32, whose sum with it does not overflow.",
     "writer": 9608
@@ -53,6 +53,13 @@
     "digest": "9197f845d45005bb",
     "claim": "unnoticeable",
     "reason": "For a text of exactly that many bytes the cut keeps every character, so the component it makes equals the one returned.",
+    "writer": 9608
+  },
+  {
+    "place": "Sources/File System/Path.Component.swift bounded unseen",
+    "digest": "acdbd281dffc86ff",
+    "claim": "safe",
+    "reason": "The index is the end of kept, a prefix of text.utf8 that only gets shorter, so it lies in text; samePosition(in:) takes every such index and answers nil inside a character, and the start of text, which it never answers nil for, ends the loop.",
     "writer": 9608
   }
 ]

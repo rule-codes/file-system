@@ -5,6 +5,10 @@ import Testing
 
 @testable import File_System
 
+#if os(Linux)
+    import Linux_Kernel
+#endif
+
 enum `File.System.Stat Tests` {}
 
 extension `File.System.Stat Tests` {
@@ -294,3 +298,19 @@ struct `File.System.Stat Creation Tests` {
         }
     }
 }
+
+#if os(Linux)
+    extension `File.System.Stat Tests`.Test.Unit {
+        @Test(.timeLimit(.minutes(1)))
+        func `a file has a creation time wherever its file system keeps one`() throws {
+            try File.Directory.temporary { dir in
+                let path = dir.path / "made.txt"
+                try File.System.Write.Atomic.write([Byte(bitPattern: 1)], to: path)
+                let found = try Kernel.File.Statx.get(path: path.view, mask: .birthTime, options: [])
+                let made = try File.System.Stat.creation(at: path)
+                #expect((made != nil) == found.mask.contains(.birthTime))
+                #expect(try File.System.Stat.creation(at: path, links: .unfollowed) == made)
+            }
+        }
+    }
+#endif
