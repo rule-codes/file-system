@@ -117,14 +117,6 @@ extension File.System.Write.Append {
             do throws(Kernel.IO.Write.Error) {
                 written = Int(clamping: try Kernel.IO.Write.write(descriptor, from: bytes.extracting(totalWritten...)))
             } catch {
-
-                #if !os(Windows)
-                    if case .platform(let kernelError) = error,
-                        kernelError.code == Error::Error.Code.EINTR
-                    {
-                        continue
-                    }
-                #endif
                 throw .write(error)
             }
             totalWritten = try Self.advance(

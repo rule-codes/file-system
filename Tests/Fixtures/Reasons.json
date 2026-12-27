@@ -8,10 +8,10 @@
   },
   {
     "place": "Sources/File System/File.System.Write.swift component unseen",
-    "digest": "bc996bbad2a5d256-50f454f3378fc642",
+    "digest": "9a4d02991a7e80fb-5dc69116695e07b7",
     "claim": "safe",
     "reason": "The capacity is total, a sum of counts of the texts and of 2 * count and taken, none of them negative; the call takes every capacity from 0 up.",
-    "writer": 9766
+    "writer": 9925
   },
   {
     "place": "Sources/File System/File.Watch.Options.swift pause unseen",
