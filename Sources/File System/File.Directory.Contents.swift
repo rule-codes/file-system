@@ -110,7 +110,7 @@ extension File.Directory.Contents {
             if let posix = kernelError.code.posix {
                 errno = posix
             } else if let win32 = kernelError.code.win32 {
-                errno = Int32(win32)
+                errno = Int32(bitPattern: win32)
             }
             return .readFailed(errno: errno, message: "\(kernelError)")
         }

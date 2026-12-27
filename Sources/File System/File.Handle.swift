@@ -27,6 +27,9 @@ extension File {
 
 extension File.Handle {
 
+    @usableFromInline
+    internal static var transfer: Int { 0x7FFF_F000 }
+
     @inlinable
     public static func open(
         _ path: borrowing File.Path,
@@ -42,16 +45,9 @@ extension File.Handle {
     public mutating func read(count: Cardinal) throws(Kernel.IO.Read.Error) -> [Byte] {
         guard count > .zero else { return [] }
 
-        let rawBuffer = UnsafeMutableRawBufferPointer.allocate(byteCount: Int(clamping: count), alignment: 1)
-        defer { unsafe rawBuffer.deallocate() }
-
-        let bytesRead = try unsafe Kernel.IO.Read.read(
-            _descriptor.kernel,
-            into: rawBuffer
-        )
-
-        return unsafe Array(UnsafeRawBufferPointer(start: rawBuffer.baseAddress, count: Int(clamping: bytesRead)))
-            .map(Byte.init(bitPattern:))
+        return try [Byte](capacity: max(0, min(Int(clamping: count), Self.transfer))) { output throws(Kernel.IO.Read.Error) in
+            _ = try Kernel.IO.Read.read(_descriptor.kernel, into: &output)
+        }
     }
 
     @inlinable
@@ -64,94 +60,19 @@ extension File.Handle {
 
     @inlinable
     public mutating func write(_ bytes: borrowing Swift.Span<Byte>) throws(File.Handle.Error) {
-        if bytes.count == 0 { return }
-        try bytes.withUnsafeBytes {
-            (rawBuffer: UnsafeRawBufferPointer) throws(File.Handle.Error) in
-            try unsafe writeAll(rawBuffer)
-        }
-    }
-
-    @inlinable
-    mutating func writeAll(
-        _ buffer: UnsafeRawBufferPointer
-    ) throws(File.Handle.Error) {
         var totalWritten = 0
-        while totalWritten < buffer.count {
-            let remaining = unsafe UnsafeRawBufferPointer(rebasing: buffer[totalWritten...])
+        while totalWritten < bytes.count {
             let written: Int
             do throws(Kernel.IO.Write.Error) {
-                written = Int(
-                    clamping: try unsafe Kernel.IO.Write.write(
-                        _descriptor.kernel,
-                        from: remaining
-                    )
-                )
+                written = Int(clamping: try Kernel.IO.Write.write(_descriptor.kernel, from: bytes.extracting(totalWritten...)))
             } catch {
                 throw .write(error)
             }
             totalWritten = try Self.advance(
                 totalWritten: totalWritten,
                 by: written,
-                expected: buffer.count
+                expected: bytes.count
             )
-        }
-    }
-
-    @usableFromInline
-    package mutating func pwrite(
-        _ buffer: UnsafeRawBufferPointer,
-        at offset: Int64
-    ) throws(Kernel.IO.Write.Error) -> Int {
-        guard unsafe !buffer.isEmpty else { return 0 }
-
-        do throws(Kernel.IO.Write.Error) {
-            return Int(
-                clamping: try unsafe Kernel.IO.Write.pwrite(
-                    _descriptor.kernel,
-                    from: buffer,
-                    at: Kernel.File.Offset(offset)
-                )
-            )
-        } catch let error {
-
-            #if !os(Windows)
-                if case .platform(let p) = error, p.code == .ESPIPE, offset == 0 {
-                    return Int(
-                        clamping: try unsafe Kernel.IO.Write.write(
-                            _descriptor.kernel,
-                            from: buffer
-                        )
-                    )
-                }
-            #endif
-            throw error
-        }
-    }
-
-    @usableFromInline
-    package mutating func pwrite(
-        all buffer: UnsafeRawBufferPointer,
-        at offset: Int64
-    ) throws(File.Handle.Error) {
-        guard unsafe !buffer.isEmpty else { return }
-
-        var totalWritten = 0
-        var currentOffset = offset
-
-        while totalWritten < buffer.count {
-            let remaining = unsafe UnsafeRawBufferPointer(rebasing: buffer[totalWritten...])
-            let written: Int
-            do throws(Kernel.IO.Write.Error) {
-                written = try unsafe pwrite(remaining, at: currentOffset)
-            } catch {
-                throw .write(error)
-            }
-            totalWritten = try Self.advance(
-                totalWritten: totalWritten,
-                by: written,
-                expected: buffer.count
-            )
-            currentOffset += Int64(written)
         }
     }
 

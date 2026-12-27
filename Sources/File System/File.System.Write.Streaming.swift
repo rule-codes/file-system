@@ -43,43 +43,7 @@ extension File.System.Write.Streaming {
         intermediates: File.System.Intermediates = .required,
         options: Options = Options()
     ) throws(Error) {
-        try ensureParent(for: path, intermediates: intermediates)
-
-        var capturedError: Self.Error? = nil
-        let resolved = copy path
-
-        let wasContiguous = bytes.withContiguousStorageIfAvailable { buffer -> Bool in
-            do throws(Error) {
-
-                var contextStorage: Context? = nil
-                contextStorage = try Self.open(path: resolved, options: options)
-                guard let context = contextStorage.take() else {
-                    preconditionFailure("open produced a context")
-                }
-                var succeeded = false
-                defer {
-                    if !succeeded {
-                        Self.cleanup(context)
-                    }
-                }
-                try unsafe Self.write(chunk: buffer.span, to: context)
-                try Self.commit(context)
-                succeeded = true
-            } catch {
-                capturedError = error
-            }
-            return true
-        }
-
-        if let error = capturedError {
-            throw error
-        }
-
-        if wasContiguous != nil {
-            return
-        }
-
-        try write(Array(bytes), to: path, options: options)
+        try write(bytes.span, to: path, intermediates: intermediates, options: options)
     }
 
     @inlinable
@@ -250,17 +214,18 @@ extension File.System.Write.Streaming {
                 break
             }
 
-            guard bytesProduced <= buffer.count else {
+            let filled = buffer.span
+            guard bytesProduced > 0, bytesProduced <= filled.count else {
                 let failure: Self.Error = .invalidFillResult(
                     produced: bytesProduced,
-                    capacity: buffer.count
+                    capacity: filled.count
                 )
                 writeError = failure
                 throw failure
             }
 
             do throws(Error) {
-                try write(chunk: buffer.span.extracting(0..<bytesProduced), to: context)
+                try write(chunk: filled.extracting(0..<bytesProduced), to: context)
             } catch let error {
                 writeError = error
                 throw error
@@ -328,11 +293,6 @@ extension File.System.Write.Streaming {
             )
 
         case .direct(let directOptions):
-            if case .create = directOptions.strategy {
-                if File.System.Write.fileExists(resolvedPath) {
-                    throw .destinationExists(path: resolvedPath)
-                }
-            }
             let fd = try createFile(
                 at: resolvedPath,
                 exclusive: directOptions.strategy == .create,
@@ -443,9 +403,11 @@ extension File.System.Write.Streaming {
             descriptor = try Kernel.File.Open.open(path: path.view, mode: .write, permissions: permissions, options: options)
             return descriptor
         } catch {
+            let code = Error::Error.Code.captured()
+            if case .path(.exists) = error { throw .destinationExists(path: path) }
             throw .fileCreationFailed(
                 path: path,
-                code: .captured(),
+                code: code,
                 message: "open failed: \(error)"
             )
         }

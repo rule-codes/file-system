@@ -312,3 +312,31 @@ extension `File.System.Write.Streaming.Error Tests`.Test.`Edge Case` {
         #expect(error.description.contains("1024"))
     }
 }
+
+extension `File.System.Write.Streaming.Error Tests`.Test.Unit {
+    @Test func `each failure of a write keeps its path, code and message`() {
+        let code = Error::Error.Code.posix(5)
+        let expected: [(File.System.Write.Error, File.System.Write.Streaming.Error)] = [
+            (.sync(code: code, "m"), .syncFailed(code: code, message: "m")),
+            (.close(code: code, "m"), .closeFailed(code: code, message: "m")),
+            (.rename(from: "/a", to: "/b", code: code, "m"), .renameFailed(from: "/a", to: "/b", code: code, message: "m")),
+            (.exists(path: "/a"), .destinationExists(path: "/a")),
+            (.directory(path: "/a", code: code, "m"), .directorySyncFailed(path: "/a", code: code, message: "m")),
+            (.write(written: 1, expected: 2, code: code, "m"), .writeFailed(bytesWritten: 1, code: code, message: "m")),
+            (.random(code: code, "m"), .randomGenerationFailed(code: code, message: "m")),
+        ]
+        for (cause, error) in expected { #expect(File.System.Write.Streaming.Error(cause) == error) }
+    }
+
+    @Test func `a description says what failed, where and why`() {
+        let code = Error::Error.Code.posix(5)
+        let expected: [(File.System.Write.Streaming.Error, Swift.String)] = [
+            (.closeFailed(code: code, message: "m"), "Close failed: m (\(code))"),
+            (.directorySyncFailed(path: "/a", code: code, message: "m"), "Directory sync failed '/a': m (\(code))"),
+            (.invalidState, "Streaming write is not in a valid state for this operation"),
+            (.randomGenerationFailed(code: code, message: "m"), "Random token generation failed: m (\(code))"),
+            (.invalidPath(.empty), "Invalid path: \(File.Path.Error.empty)"),
+        ]
+        for (error, text) in expected { #expect(error.description == text) }
+    }
+}

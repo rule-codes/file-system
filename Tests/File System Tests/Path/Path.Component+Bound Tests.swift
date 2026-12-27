@@ -62,3 +62,19 @@ extension `Path.Component Tests`.Bound.`Edge Case` {
         #expect(component.bounded(to: 3)?.string == "ab ")
     }
 }
+
+extension `Path.Component Tests`.Bound.Unit {
+
+    @Test(arguments: ["report.pdf", "ab\u{E9}\u{65}\u{301}z", "\u{1F468}\u{200D}\u{1F469}\u{200D}\u{1F467}a", "\u{1F1F3}\u{1F1F1}\u{1F1E7}\u{1F1EA}"])
+    func `at every length the cut keeps the characters that fit, counted one by one`(text: Swift.String) throws {
+        let component: Path.Component = try Path.Component(text)
+        for bound in 0...text.utf8.count + 1 {
+            var kept = ""
+            for character in text {
+                guard kept.utf8.count + character.utf8.count <= bound else { break }
+                kept.append(character)
+            }
+            #expect(component.bounded(to: Cardinal(UInt(bound)))?.string == (kept.isEmpty ? nil : kept))
+        }
+    }
+}

@@ -41,6 +41,40 @@
                 }
             #endif
 
+            struct Recording: _Concurrency.Clock {
+                struct Instant: InstantProtocol {
+                    var offset: Swift.Duration
+
+                    func advanced(by duration: Swift.Duration) -> Self { Self(offset: offset + duration) }
+
+                    func duration(to other: Self) -> Swift.Duration { other.offset - offset }
+
+                    static func < (lhs: Self, rhs: Self) -> Bool { lhs.offset < rhs.offset }
+                }
+
+                let slept: AsyncStream<Swift.Duration>.Continuation
+
+                var now: Instant { Instant(offset: .zero) }
+
+                var minimumResolution: Swift.Duration { .zero }
+
+                func sleep(until deadline: Instant, tolerance: Swift.Duration?) async throws { slept.yield(deadline.offset) }
+            }
+
+            @Test(
+                arguments: [
+                    (.milliseconds(250), .milliseconds(250)),
+                    (.seconds(Int64.max), .seconds(3_155_760_000)),
+                    (Swift.Duration(attoseconds: .max), .seconds(3_155_760_000)),
+                ] as [(Swift.Duration, Swift.Duration)]
+            )
+            func `a pause sleeps its latency, and a century where a clock could not hold it`(latency: Swift.Duration, expected: Swift.Duration) async {
+                let (sleeps, slept) = AsyncStream<Swift.Duration>.makeStream()
+                await File.Watch.pause(on: Recording(slept: slept))(latency)
+                slept.finish()
+                #expect(await sleeps.reduce(into: []) { $0.append($1) } == [expected])
+            }
+
             @Test
             func `a write into the file is reported`() async throws {
                 try await File.Directory.temporary { dir in

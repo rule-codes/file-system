@@ -13,36 +13,40 @@ extension File.System.Read {
         from offset: Kernel.File.Offset,
         count: Int
     ) throws(Kernel.IO.Read.Error) -> [Byte] {
-        var failure: Kernel.IO.Read.Error?
-        let contents = unsafe [Byte](unsafeUninitializedCapacity: count) { buffer, total in
-            let raw = UnsafeMutableRawBufferPointer(buffer)
-            while total < count {
-                let slice = unsafe UnsafeMutableRawBufferPointer(rebasing: raw[total...])
-                do throws(Kernel.IO.Read.Error) {
-                    let read = try unsafe Kernel.IO.Read.pread(
-                        descriptor,
-                        into: slice,
-                        at: Kernel.File.Offset(offset.underlying + Int64(total))
-                    )
-                    guard read > 0 else { break }
-                    total += Int(clamping: read)
-                } catch {
+        try [Byte](capacity: max(0, count)) { output throws(Kernel.IO.Read.Error) in
+            try unsafe output.withUnsafeMutableBufferPointer { buffer, initialized throws(Kernel.IO.Read.Error) in
+                let raw = UnsafeMutableRawBufferPointer(buffer)
+                var total = 0
+                var position = offset.underlying
+                defer { initialized = total }
+                while total < raw.count {
+                    let read: Int
+                    do throws(Kernel.IO.Read.Error) {
+                        read = Int(
+                            clamping: try unsafe Kernel.IO.Read.pread(
+                                descriptor,
+                                into: UnsafeMutableRawBufferPointer(rebasing: raw[total...]),
+                                at: Kernel.File.Offset(position)
+                            )
+                        )
+                    } catch {
 
-                    #if !os(Windows)
-                        if case .platform(let kernelError) = error,
-                            kernelError.code == Error::Error.Code.EINTR
-                        {
-                            continue
-                        }
-                    #endif
-                    failure = error
-                    break
+                        #if !os(Windows)
+                            if case .platform(let kernelError) = error,
+                                kernelError.code == Error::Error.Code.EINTR
+                            {
+                                continue
+                            }
+                        #endif
+                        throw error
+                    }
+                    let sum = total.addingReportingOverflow(read)
+                    let next = position.addingReportingOverflow(Int64(read))
+                    guard read > 0, !sum.overflow, sum.partialValue <= raw.count, !next.overflow else { break }
+                    total = sum.partialValue
+                    position = next.partialValue
                 }
             }
         }
-        if let failure {
-            throw failure
-        }
-        return contents
     }
 }

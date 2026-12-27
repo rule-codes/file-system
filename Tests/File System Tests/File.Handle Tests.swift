@@ -301,165 +301,54 @@ extension `File.Handle Tests`.Test.Unit {
             #expect(File.System.Stat.exists(at: filePath))
         }
     }
-
-}
-
-extension `File.Handle Tests`.Test.Unit {
-    @Test(.timeLimit(.minutes(1)))
-    func `pwrite writes at absolute offset`() throws {
-        try File.Directory.temporary { dir in
-            let filePath = dir.path / "pwrite_test.bin"
-
-            var handle = try File.Handle.open(
-                filePath,
-                mode: .write,
-                options: [.create, .truncate]
-            )
-
-            let bytes1: [Byte] = ([0x41, 0x41, 0x41, 0x41] as [UInt8]).map(Byte.init(bitPattern:))
-            try bytes1.withUnsafeBytes { buffer in
-                let written = unsafe try handle.pwrite(buffer, at: 0)
-                #expect(written == 4)
-            }
-
-            let bytes2: [Byte] = ([0x42, 0x42, 0x42, 0x42] as [UInt8]).map(Byte.init(bitPattern:))
-            try bytes2.withUnsafeBytes { buffer in
-                let written = unsafe try handle.pwrite(buffer, at: 4)
-                #expect(written == 4)
-            }
-
-            try handle.close()
-
-            let content = try File.System.Read.Full.read(from: filePath) {
-                $0.withUnsafeBytes { unsafe $0.map(Byte.init(bitPattern:)) }
-            }
-            #expect(content == ([0x41, 0x41, 0x41, 0x41, 0x42, 0x42, 0x42, 0x42] as [UInt8]).map(Byte.init(bitPattern:)))
-        }
-    }
-
-    @Test(.timeLimit(.minutes(1)))
-    func `pwrite does not advance file position`() throws {
-        try File.Directory.temporary { dir in
-            let filePath = dir.path / "pwrite_pos_test.bin"
-
-            let initial: [Byte] = ([0, 0, 0, 0, 0, 0, 0, 0] as [UInt8]).map(Byte.init(bitPattern:))
-            try File.System.Write.Atomic.write(initial.span, to: filePath)
-
-            var handle = try File.Handle.open(filePath, mode: .readWrite)
-
-            let pos1 = try handle.seek(to: 0, from: .current)
-            #expect(pos1 == 0)
-
-            let bytes: [Byte] = ([0xFF, 0xFF] as [UInt8]).map(Byte.init(bitPattern:))
-            try bytes.withUnsafeBytes { buffer in
-                _ = unsafe try handle.pwrite(buffer, at: 4)
-            }
-
-            let pos2 = try handle.seek(to: 0, from: .current)
-            #expect(pos2 == 0)
-
-            try handle.close()
-        }
-    }
-
-    @Test(.timeLimit(.minutes(1)))
-    func `pwrite overwrites at specified offset`() throws {
-        try File.Directory.temporary { dir in
-            let filePath = dir.path / "pwrite_overwrite.bin"
-
-            let initial: [Byte] = ([0x58, 0x58, 0x58, 0x58, 0x58, 0x58, 0x58, 0x58] as [UInt8]).map(Byte.init(bitPattern:))
-            try File.System.Write.Atomic.write(initial.span, to: filePath)
-
-            var handle = try File.Handle.open(filePath, mode: .write)
-
-            let bytes: [Byte] = ([0x59, 0x59, 0x59, 0x59] as [UInt8]).map(Byte.init(bitPattern:))
-            try bytes.withUnsafeBytes { buffer in
-                _ = unsafe try handle.pwrite(buffer, at: 2)
-            }
-
-            try handle.close()
-
-            let content = try File.System.Read.Full.read(from: filePath) {
-                $0.withUnsafeBytes { unsafe $0.map(Byte.init(bitPattern:)) }
-            }
-            #expect(content == ([0x58, 0x58, 0x59, 0x59, 0x59, 0x59, 0x58, 0x58] as [UInt8]).map(Byte.init(bitPattern:)))
-        }
-    }
-
-    @Test(.timeLimit(.minutes(1)))
-    func `pwrite with empty buffer returns 0`() throws {
-        try File.Directory.temporary { dir in
-            let filePath = dir.path / "pwrite_empty.bin"
-
-            var handle = try File.Handle.open(filePath, mode: .write, options: [.create])
-
-            let empty: [Byte] = []
-            try empty.withUnsafeBytes { buffer in
-                let written = unsafe try handle.pwrite(buffer, at: 0)
-                #expect(written == 0)
-            }
-
-            try handle.close()
-        }
-    }
-
-    @Test(.timeLimit(.minutes(1)))
-    func `pwriteAll writes all bytes`() throws {
-        try File.Directory.temporary { dir in
-            let filePath = dir.path / "pwriteall_test.bin"
-
-            var handle = try File.Handle.open(
-                filePath,
-                mode: .write,
-                options: [.create, .truncate]
-            )
-
-            let data = [Byte](repeating: Byte(bitPattern: 0xAB), count: 10_000)
-            try data.withUnsafeBytes { buffer in
-                unsafe try handle.pwrite(all: buffer, at: 0)
-            }
-
-            try handle.close()
-
-            let content = try File.System.Read.Full.read(from: filePath) {
-                $0.withUnsafeBytes { unsafe $0.map(Byte.init(bitPattern:)) }
-            }
-            #expect(content.count == 10_000)
-            #expect(content.allSatisfy { $0 == Byte(bitPattern: 0xAB) })
-        }
-    }
-
-    @Test(.timeLimit(.minutes(1)))
-    func `pwriteAll at non-zero offset`() throws {
-        try File.Directory.temporary { dir in
-            let filePath = dir.path / "pwriteall_offset.bin"
-
-            let initial = [Byte](repeating: Byte(bitPattern: 0), count: 100)
-            try File.System.Write.Atomic.write(initial.span, to: filePath)
-
-            var handle = try File.Handle.open(filePath, mode: .write)
-
-            let data: [Byte] = ([1, 2, 3, 4, 5] as [UInt8]).map(Byte.init(bitPattern:))
-            try data.withUnsafeBytes { buffer in
-                unsafe try handle.pwrite(all: buffer, at: 50)
-            }
-
-            try handle.close()
-
-            let content = try File.System.Read.Full.read(from: filePath) {
-                $0.withUnsafeBytes { unsafe $0.map(Byte.init(bitPattern:)) }
-            }
-            #expect(content[50] == Byte(bitPattern: 1))
-            #expect(content[51] == Byte(bitPattern: 2))
-            #expect(content[52] == Byte(bitPattern: 3))
-            #expect(content[53] == Byte(bitPattern: 4))
-            #expect(content[54] == Byte(bitPattern: 5))
-        }
-    }
-
 }
 
 extension `File.Handle Tests`.Test.`Edge Case` {
+    @Test(.timeLimit(.minutes(1)))
+    func `advance refuses more bytes than there were, and a sum that does not fit`() {
+        #expect(throws: File.Handle.Error.shortWrite(written: 3, expected: 10)) {
+            try File.Handle.advance(totalWritten: 3, by: 8, expected: 10)
+        }
+        #expect(throws: File.Handle.Error.shortWrite(written: 3, expected: .max)) {
+            try File.Handle.advance(totalWritten: 3, by: .max, expected: .max)
+        }
+    }
+
+    @Test(.timeLimit(.minutes(1)))
+    func `a read of the largest count gives what the file holds, and a read of none gives none`() throws {
+        try File.Directory.temporary { dir in
+            let content = ([1, 2, 3] as [UInt8]).map(Byte.init(bitPattern:))
+            let path = dir.path / "test.bin"
+            try File.System.Write.Atomic.write(content.span, to: path)
+            var handle = try File.Handle.open(path, mode: .read)
+            #expect(try handle.read(count: 0) == [])
+            #expect(try handle.read(count: Cardinal(UInt.max)) == content)
+            try handle.close()
+        }
+    }
+
+    @Test(.timeLimit(.minutes(1)))
+    func `a write through a handle opened for reading fails as a write, not a short write`() throws {
+        try File.Directory.temporary { dir in
+            let content = [Byte(bitPattern: 1)]
+            let path = dir.path / "test.bin"
+            try File.System.Write.Atomic.write(content.span, to: path)
+            var handle = try File.Handle.open(path, mode: .read)
+            do throws(File.Handle.Error) {
+                try handle.write(content.span)
+                Issue.record("the write did not fail")
+            } catch {
+                guard case .write(let cause) = error else {
+                    Issue.record("\(error)")
+                    return
+                }
+                #expect(!error.isShortWrite)
+                #expect(error.description == "Write failed: \(cause)")
+            }
+            try handle.close()
+        }
+    }
+
     @Test(.timeLimit(.minutes(1)))
     func `advance throws shortWrite when a syscall reports zero progress`() {
         #expect(throws: File.Handle.Error.self) {

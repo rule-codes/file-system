@@ -208,3 +208,14 @@ extension `File.Directory.Contents Tests`.Test.Unit {
         #expect(type == .other)
     }
 }
+
+extension `File.Directory.Contents Tests`.Test.`Edge Case` {
+    @Test func `a Windows code above the largest signed number keeps its bits`() {
+        let error = Kernel.Directory.Error.platform(Error::Error(code: .win32(0x8007_0005)))
+        guard case .readFailed(let errno, _) = File.Directory.Contents.mapKernelError(error, path: "/a") else {
+            Issue.record("the error is no failed read")
+            return
+        }
+        #expect(errno == Int32(bitPattern: 0x8007_0005))
+    }
+}

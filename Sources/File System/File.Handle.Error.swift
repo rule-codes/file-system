@@ -26,10 +26,11 @@ extension File.Handle {
         by writtenThisCall: Int,
         expected: Int
     ) throws(File.Handle.Error) -> Int {
-        guard writtenThisCall > 0 else {
+        let total = totalWritten.addingReportingOverflow(writtenThisCall)
+        guard writtenThisCall > 0, !total.overflow, total.partialValue <= expected else {
             throw .shortWrite(written: totalWritten, expected: expected)
         }
-        return totalWritten + writtenThisCall
+        return total.partialValue
     }
 }
 

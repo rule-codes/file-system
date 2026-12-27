@@ -36,10 +36,6 @@ extension File.System.Write {
         if case .link = stats.type { return nil }
         return stats
     }
-
-    internal static func fileExists(_ path: File.Path) -> Bool {
-        absence(of: path) == nil
-    }
 }
 
 extension File.System.Write {
@@ -83,28 +79,25 @@ extension File.System.Write {
         let taken = name.map { Self.prefix(of: $0, fitting: 255 - around) } ?? 0
         let total = around + taken
 
-        return withUnsafeTemporaryAllocation(of: Path::Path.Char.self, capacity: total) { buffer in
-            var end = 0
+        return withTemporaryAllocation(of: Path::Path.Char.self, capacity: total) { output in
             func put(_ unit: Path::Path.Char) {
-                unsafe buffer.initializeElement(at: end, to: unit)
-                end += 1
+                if !output.isFull { output.append(unit) }
             }
             for unit in first { put(unit) }
             if let name {
-                unsafe name.view.withUnsafePointer { start in
-                    for index in 0..<taken { put(unsafe start[index]) }
-                }
+                let units = name.view.span
+                for index in units.indices where index < taken { put(units[index]) }
             }
             for unit in third { put(unit) }
             for unit in fourth { put(unit) }
             for index in 0..<count {
                 let byte = bytes[index]
                 for digit in [byte >> 4, byte & 0x0F] as InlineArray<2, UInt8> {
-                    put(Path::Path.Char(digit < 10 ? UInt8(ascii: "0") + digit : UInt8(ascii: "a") + digit - 10))
+                    put(Path::Path.Char((digit < 10 ? 0x30 : 0x57) + (digit & 0x0F)))
                 }
             }
             for unit in last { put(unit) }
-            return File.Path.Component(unchecked: unsafe Swift.Span(_unsafeElements: buffer))
+            return File.Path.Component(unchecked: output.span)
         }
     }
 }
@@ -130,49 +123,32 @@ extension File.System.Write {
         to fd: borrowing Kernel.Descriptor
     ) throws(Self.Error) {
         let total = span.count
-        if total == 0 { return }
-
         var written = 0
 
-        try span.withUnsafeBytes { buffer throws(Self.Error) in
-            while written < total {
-                let slice = unsafe UnsafeRawBufferPointer(rebasing: buffer[written...])
-
-                do {
-                    let rc = Int(clamping: unsafe try Kernel.IO.Write.write(fd, from: slice))
-                    if rc > 0 {
-                        written += rc
-                        continue
-                    }
-                    if rc == 0 {
-                        throw Self.Error.write(
-                            written: written,
-                            expected: total,
-                            code: .io,
-                            "write returned 0"
-                        )
-                    }
-                } catch let error as Kernel.IO.Write.Error {
-                    let code = Error::Error.Code.captured()
-                    if case .blocking(.wouldBlock) = error { continue }
-                    throw Self.Error.write(
-                        written: written,
-                        expected: total,
-                        code: code,
-                        "write failed: \(error)"
-                    )
-                } catch let error as Self.Error {
-                    throw error
-                } catch {
-                    let code = Error::Error.Code.captured()
-                    throw Self.Error.write(
-                        written: written,
-                        expected: total,
-                        code: code,
-                        "write failed: \(error)"
-                    )
-                }
+        while written < total {
+            let count: Int
+            do throws(Kernel.IO.Write.Error) {
+                count = Int(clamping: try Kernel.IO.Write.write(fd, from: span.extracting(written...)))
+            } catch {
+                let code = Error::Error.Code.captured()
+                if case .blocking(.wouldBlock) = error { continue }
+                throw .write(
+                    written: written,
+                    expected: total,
+                    code: code,
+                    "write failed: \(error)"
+                )
             }
+            let sum = written.addingReportingOverflow(count)
+            guard count > 0, !sum.overflow, sum.partialValue <= total else {
+                throw .write(
+                    written: written,
+                    expected: total,
+                    code: .io,
+                    "write returned \(count)"
+                )
+            }
+            written = sum.partialValue
         }
     }
 }

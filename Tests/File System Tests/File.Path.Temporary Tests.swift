@@ -2,6 +2,14 @@ import Testing
 
 @testable import File_System
 
+#if canImport(Glibc)
+    import Glibc
+#elseif canImport(Musl)
+    import Musl
+#elseif canImport(Darwin)
+    import Darwin
+#endif
+
 enum `File.Path.Temporary Tests` {}
 
 extension `File.Path.Temporary Tests` {
@@ -163,3 +171,28 @@ extension `File.Path.Temporary Tests`.Test.Unique {
         #expect(first != second)
     }
 }
+
+extension `File.Path.Temporary Tests`.Test.Sibling {
+    @Test func `the root has no sibling, and a name takes no separator`() {
+        #expect(throws: File.Path.Temporary.Error.parent) {
+            try File.Path.Temporary.sibling(of: "/", prefix: "a")
+        }
+        #expect(throws: File.Path.Temporary.Error.component(.containsPathSeparator)) {
+            try File.Path.Temporary.sibling(of: "/work/a", prefix: "a/b")
+        }
+    }
+}
+
+#if os(Linux) || os(macOS)
+    extension `File.Path.Temporary Tests`.Test.Unique {
+        @Test(.timeLimit(.minutes(1)))
+        func `an empty temporary directory is named as the fault`() async {
+            await #expect(processExitsWith: .success) {
+                unsafe setenv("TMPDIR", "", 1)
+                #expect(throws: File.Path.Temporary.Error.directory(.empty)) {
+                    try File.Path.Temporary.unique(prefix: "a")
+                }
+            }
+        }
+    }
+#endif

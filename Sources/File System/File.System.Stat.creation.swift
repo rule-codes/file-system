@@ -30,10 +30,9 @@ extension File.System.Stat {
                         options: links == .followed ? [] : .noFollow
                     )
                     guard found.mask.contains(.birthTime) else { return nil }
-                    return Time.Instant(
-                        _unchecked: (),
+                    return try Time.Instant(
                         secondsSinceUnixEpoch: found.birthTime.seconds,
-                        nanosecondFraction: Int32(found.birthTime.nanoseconds)
+                        nanosecondFraction: Int32(clamping: found.birthTime.nanoseconds)
                     )
                 } catch {
                     return nil

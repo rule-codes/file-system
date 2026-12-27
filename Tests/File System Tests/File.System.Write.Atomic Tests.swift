@@ -562,7 +562,7 @@ extension `File.System.Write.Atomic Tests`.Test.Integration {
 #endif
 
 extension `File.System.Write.Atomic Tests`.Test.`Edge Case` {
-    @Test(arguments: [230, 255])
+    @Test(.timeLimit(.minutes(1)), arguments: [230, 255])
     func `Write a file whose name fills the file system's limit`(length: Int) throws {
         try File.Directory.temporary { dir in
             let name = Swift.String(repeating: "é", count: length / 2) + Swift.String(repeating: "a", count: length % 2)
@@ -752,3 +752,59 @@ extension `File.System.Write.Atomic Tests`.Test.`Edge Case` {
 private func mode(at path: File.Path) throws -> UInt16 {
     try File.System.Metadata.Permissions(at: path).rawValue & 0o777
 }
+
+extension `File.System.Write.Atomic Tests`.Test.`Edge Case` {
+    @Test(.timeLimit(.minutes(1))) func `a destination without a name cannot be written, nor a free one found for it`() {
+        let bytes = [Byte(bitPattern: 65)]
+        let errors = [
+            #expect(throws: File.System.Write.Atomic.Error.self) { try File.System.Write.Atomic.write(bytes.span, to: "/" as File.Path) },
+            #expect(throws: File.System.Write.Atomic.Error.self) { try File.System.Write.Atomic.free(bytes.span, to: "/") },
+        ]
+        for error in errors {
+            guard case .tempFileCreationFailed(_, .invalid, _) = error else {
+                Issue.record("\(String(describing: error))")
+                continue
+            }
+        }
+    }
+}
+
+#if !os(Windows)
+    extension `File.System.Write.Atomic Tests`.Test.Integration {
+        @Test(.timeLimit(.minutes(1)))
+        func `a replaced file keeps its times and owner when asked`() throws {
+            try File.Directory.temporary { dir in
+                let path = dir.path / "file"
+                try File(path).write.atomic("old")
+                let time = Time.Instant(secondsSinceUnixEpoch: 1_000_000_000)
+                try Kernel.File.Times.set(access: time, modification: time, at: path.view)
+                let before = try File.System.Stat.info(at: path)
+
+                try File(path).write.atomic("new", options: .init(preservation: .timestamps, ownership: .preserve(strict: true)))
+                let after = try File.System.Stat.info(at: path)
+                #expect(after.times.modification == time)
+                #expect(after.owner == before.owner)
+                #expect(after.inode != before.inode)
+                #expect(try File(path).read.bytes() == [Byte](utf8: "new"))
+            }
+        }
+
+        @Test(
+            .timeLimit(.minutes(1)),
+            arguments: [
+                (.extendedAttributes, [Byte(bitPattern: 7)]),
+                ([.acls, .timestamps], nil),
+                (.permissions, nil),
+            ] as [(File.System.Write.Atomic.Preservation, [Byte]?)]
+        )
+        func `a replaced file keeps its attributes only when asked`(preservation: File.System.Write.Atomic.Preservation, expected: [Byte]?) throws {
+            try File.Directory.temporary { dir in
+                let path = dir.path / "file"
+                try File(path).write.atomic("old")
+                try File.System.Metadata.Attributes.set("user.example", to: [Byte(bitPattern: 7)].span, at: path)
+                try File(path).write.atomic("new", options: .init(preservation: preservation))
+                #expect(try File.System.Metadata.Attributes.get("user.example", at: path) == expected)
+            }
+        }
+    }
+#endif

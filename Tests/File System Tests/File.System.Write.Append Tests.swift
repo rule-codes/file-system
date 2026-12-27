@@ -253,3 +253,44 @@ extension `File.System.Write.Append Tests`.Test.`Edge Case` {
         #expect(total == 6)
     }
 }
+
+extension `File.System.Write.Append Tests`.Test.`Edge Case` {
+    @Test(.timeLimit(.minutes(1))) func `advance refuses more bytes than there were, and a sum that does not fit`() {
+        #expect(throws: File.System.Write.Append.Error.shortWrite(written: 3, expected: 10)) {
+            try File.System.Write.Append.advance(totalWritten: 3, by: 8, expected: 10)
+        }
+        #expect(throws: File.System.Write.Append.Error.shortWrite(written: 3, expected: .max)) {
+            try File.System.Write.Append.advance(totalWritten: 3, by: .max, expected: .max)
+        }
+    }
+
+    #if os(Linux)
+        @Test(.timeLimit(.minutes(1))) func `an append to a full device fails as a write without space`() throws {
+            let error = #expect(throws: File.System.Write.Append.Error.self) {
+                try File.System.Write.Append.append([Byte(bitPattern: 65)].span, to: "/dev/full")
+            }
+            guard case .write(let cause) = error else {
+                Issue.record("\(String(describing: error))")
+                return
+            }
+            #expect(error?.isNoSpace == true)
+            #expect(error?.description == "Write failed: \(cause)")
+        }
+    #endif
+
+    #if !os(Windows)
+        @Test func `each question about an append error is answered yes by its own cause alone`() {
+            let platform = { (code: Error::Error.Code) in Error::Error(code: code) }
+            let errors: [File.System.Write.Append.Error] = [
+                .open(.path(.notFound)), .open(.platform(platform(.EACCES))), .open(.path(.isDirectory)),
+                .open(.platform(platform(.EROFS))), .open(.platform(platform(.ENOSPC))),
+                .write(.platform(platform(.ENOSPC))), .write(.platform(platform(.EIO))), .shortWrite(written: 1, expected: 2),
+            ]
+            #expect(errors.map(\.isNotFound) == [true, false, false, false, false, false, false, false])
+            #expect(errors.map(\.isPermissionDenied) == [false, true, false, false, false, false, false, false])
+            #expect(errors.map(\.isDirectory) == [false, false, true, false, false, false, false, false])
+            #expect(errors.map(\.isReadOnly) == [false, false, false, true, false, false, false, false])
+            #expect(errors.map(\.isNoSpace) == [false, false, false, false, true, true, false, false])
+        }
+    #endif
+}

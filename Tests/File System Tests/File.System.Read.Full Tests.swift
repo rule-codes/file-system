@@ -303,3 +303,39 @@ extension `File.System.Read.Full Tests`.Test.Unit {
     }
 
 #endif
+
+#if !os(Windows)
+    extension `File.System.Read.Full Tests`.Test.Unit {
+        @Test func `each question about a read error is answered yes by its own cause alone`() {
+            let platform = { (code: Error::Error.Code) in Error::Error(code: code) }
+            let errors: [File.System.Read.Full.Error] = [
+                .open(.path(.notFound)), .open(.platform(platform(.EACCES))), .open(.path(.isDirectory)), .isDirectory("/a"),
+                .open(.handle(.limit(.process))), .stat(.platform(platform(.EIO))), .read(.platform(platform(.EIO))),
+            ]
+            #expect(errors.map(\.isNotFound) == [true, false, false, false, false, false, false])
+            #expect(errors.map(\.isPermissionDenied) == [false, true, false, false, false, false, false])
+            #expect(errors.map(\.isDirectory) == [false, false, true, true, false, false, false])
+            #expect(errors.map(\.isTooManyOpenFiles) == [false, false, false, false, true, false, false])
+        }
+
+        @Test func `a read error gives the code of its cause, and says which step failed`() {
+            let cause = Error::Error(code: .EIO)
+            #expect(File.System.Read.Full.Error.stat(.platform(cause)).code == .EIO)
+            #expect(File.System.Read.Full.Error.stat(.handle(.invalid)).code == .EBADF)
+            #expect(File.System.Read.Full.Error.read(.platform(cause)).code == .EIO)
+            #expect(File.System.Read.Full.Error.stat(.platform(cause)).description == "Stat failed: \(cause)")
+            #expect(File.System.Read.Full.Error.read(.platform(cause)).description == "Read failed: \(cause)")
+            #expect(File.System.Read.Full.Error.isDirectory("/a/directory").description == "Is a directory: /a/directory")
+        }
+
+        @Test(.timeLimit(.minutes(1))) func `a link that leads to itself is reported as a loop, not a directory`() throws {
+            try File.Directory.temporary { dir in
+                let path = dir.path / "loop"
+                try File.System.Link.Symbolic.create(at: path, pointingTo: path)
+                let error = #expect(throws: File.System.Read.Full.Error.self) { try File(path).read.bytes() }
+                #expect(error?.code == .ELOOP)
+                #expect(error?.isDirectory == false)
+            }
+        }
+    }
+#endif

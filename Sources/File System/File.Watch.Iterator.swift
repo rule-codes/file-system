@@ -32,7 +32,10 @@
                 } onCancel: {
                     state.resume()
                 }
-                return try result.get()
+                switch result {
+                case .success(let change): return change
+                case .failure(let error): throw error
+                }
             }
         }
 

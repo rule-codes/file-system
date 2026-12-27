@@ -1,0 +1,44 @@
+[
+  {
+    "place": "Sources/File System/File.System.Read.swift contents precondition",
+    "digest": "1bced452e76d7729-17626b5bcf70e722",
+    "claim": "safe",
+    "reason": "The count written is total, which starts at 0 and only takes sum.partialValue after the guard has held read > 0, no overflow and sum.partialValue <= raw.count, so it lies between 0 and the size of the buffer.",
+    "writer": 9608
+  },
+  {
+    "place": "Sources/File System/File.System.Write.swift component unseen",
+    "digest": "bc996bbad2a5d256-8de1feefa5b20626",
+    "claim": "safe",
+    "reason": "The capacity is total, a sum of counts of the texts and of 2 * count and taken, none of them negative; the call takes every capacity from 0 up.",
+    "writer": 9608
+  },
+  {
+    "place": "Sources/File System/File.Watch.Options.swift pause unseen",
+    "digest": "c91637965713000a-f18edadafab50883",
+    "claim": "safe",
+    "reason": "The clock is handed Swift.min(duration, .seconds(3_155_760_000)), so never a deadline more than a century ahead, which a clock's seconds hold; both callers in State.advance pause only for a latency above zero.",
+    "writer": 9608
+  },
+  {
+    "place": "Sources/File System/File.Watch.Signal.swift resume unseen",
+    "digest": "6cea1033c7ab9be4-29f1d2360278f4ce",
+    "claim": "safe",
+    "reason": "A continuation stands in state.waiter only when wait() put it there without resuming it, and state.waiter.take() empties it under the lock, so each continuation is resumed once.",
+    "writer": 9608
+  },
+  {
+    "place": "Sources/File System/IO where Capabilities is File.System.IO.Capabilities.swift completions precondition",
+    "digest": "da42271f8a0f6138-ec34671f72c46e92",
+    "claim": "safe",
+    "reason": "The count written is min(buffer.count, initialized + count), so at most the size of the buffer; it is not negative, for initialized is the span's own count and transferred() gives a count no larger than an Int32, whose sum with it does not overflow.",
+    "writer": 9608
+  },
+  {
+    "place": "Sources/File System/Swift.String.swift init unseen",
+    "digest": "454b6a1eceb15a7b-303f0f83a2829aaa",
+    "claim": "safe",
+    "reason": "The capacity is message.utf8.count + units.count, two counts that are never negative; the call takes every capacity from 0 up.",
+    "writer": 9608
+  }
+]

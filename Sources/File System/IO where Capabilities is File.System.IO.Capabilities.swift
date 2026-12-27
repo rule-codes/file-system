@@ -34,8 +34,7 @@
             from fd: borrowing Kernel.Descriptor,
             into output: inout Span<Byte>.Output
         ) async throws(File.System.IO.Error) -> Cardinal {
-            let read = try await capabilities.read(fd, &output)
-            return Cardinal(UInt(read))
+            try await capabilities.read(fd, &output)
         }
 
         @inlinable
@@ -43,8 +42,7 @@
             to fd: borrowing Kernel.Descriptor,
             from bytes: Span<Byte>
         ) async throws(File.System.IO.Error) -> Cardinal {
-            let written = try await capabilities.write(fd, bytes)
-            return Cardinal(UInt(written))
+            try await capabilities.write(fd, bytes)
         }
 
         @inlinable
@@ -89,12 +87,10 @@
                     await actor.close(consume fd)
                 },
                 read: { fd, buf throws(File.System.IO.Error) in
-                    let read: Cardinal = try await actor.read(from: fd, into: &buf)
-                    return Int(clamping: read)
+                    try await actor.read(from: fd, into: &buf)
                 },
                 write: { fd, buf throws(File.System.IO.Error) in
-                    let written: Cardinal = try await actor.write(to: fd, from: buf)
-                    return Int(clamping: written)
+                    try await actor.write(to: fd, from: buf)
                 },
                 stat: { path throws(File.System.IO.Error) in
                     try await actor.stat(path)
@@ -126,55 +122,36 @@
                     close: { fd in
                         await thread.close(consume fd)
                     },
-                    read: { fd, output throws(File.System.IO.Error) -> Int in
-                        guard output.freeCapacity > 0 else { return 0 }
-                        return try await unsafe output.withUnsafeMutableBufferPointer {
-                            buffer,
-                            initializedCount async throws(File.System.IO.Error) -> Int in
-                            guard let base = buffer.baseAddress else {
-                                preconditionFailure("an output span with free capacity has a base address")
+                    read: { fd, output throws(File.System.IO.Error) -> Cardinal in
+                        let (buffer, initialized) = unsafe output.withUnsafeMutableBufferPointer { buffer, initialized in
+                            unsafe (buffer, initialized)
+                        }
+                        let free = unsafe UnsafeMutableBufferPointer(rebasing: buffer.dropFirst(max(0, initialized)))
+                        guard let base = free.baseAddress, !free.isEmpty else { return .zero }
+                        let descriptor = try Self.duplicate(fd)
+                        let address = unsafe Memory.Address(base)
+                        let length = Memory.Address.Count(UInt(free.count))
+                        do throws(Kernel.Completion.Failure) {
+                            let count = try await completion.submit(
+                                .read(address: address, length: length, offset: nil),
+                                descriptor: consume descriptor
+                            ) { event throws(Kernel.Completion.Failure) in
+                                try event.result.transferred()
                             }
-                            let descriptor: Kernel.Descriptor
-                            do throws(Kernel.Descriptor.Duplicate.Error) {
-                                descriptor = try Kernel.Descriptor.Duplicate.duplicate(fd)
-                            } catch {
-                                throw .platform(error.code)
+                            unsafe output.withUnsafeMutableBufferPointer { buffer, initialized in
+                                let sum = initialized.addingReportingOverflow(Int(clamping: count))
+                                initialized = min(buffer.count, sum.partialValue)
                             }
-                            let address = unsafe Memory.Address(base + initializedCount)
-                            let length = Memory.Address.Count(UInt(buffer.count - initializedCount))
-                            do throws(Kernel.Completion.Failure) {
-                                let count = try await completion.submit(
-                                    .read(address: address, length: length, offset: nil),
-                                    descriptor: consume descriptor
-                                ) { event throws(Kernel.Completion.Failure) in
-                                    if let error = event.result.failure {
-                                        throw Kernel.Completion.Failure(error)
-                                    }
-                                    guard let value = event.result.value else {
-                                        preconditionFailure("a successful completion carries a value")
-                                    }
-                                    return Int(value)
-                                }
-                                initializedCount += count
-                                return count
-                            } catch {
-                                throw error.fileSystemError
-                            }
+                            return count
+                        } catch {
+                            throw error.fileSystemError
                         }
                     },
-                    write: { fd, bytes throws(File.System.IO.Error) -> Int in
-                        guard !bytes.isEmpty else { return 0 }
-                        return try await unsafe bytes.withUnsafeBufferPointer {
-                            buffer async throws(File.System.IO.Error) -> Int in
-                            guard let base = buffer.baseAddress else {
-                                preconditionFailure("a span with elements has a base address")
-                            }
-                            let descriptor: Kernel.Descriptor
-                            do throws(Kernel.Descriptor.Duplicate.Error) {
-                                descriptor = try Kernel.Descriptor.Duplicate.duplicate(fd)
-                            } catch {
-                                throw .platform(error.code)
-                            }
+                    write: { fd, bytes throws(File.System.IO.Error) -> Cardinal in
+                        try await unsafe bytes.withUnsafeBufferPointer {
+                            buffer async throws(File.System.IO.Error) -> Cardinal in
+                            guard let base = buffer.baseAddress, !buffer.isEmpty else { return .zero }
+                            let descriptor = try Self.duplicate(fd)
                             let address = unsafe Memory.Address(base)
                             let length = Memory.Address.Count(UInt(buffer.count))
                             do throws(Kernel.Completion.Failure) {
@@ -182,13 +159,7 @@
                                     .write(address: address, length: length, offset: nil),
                                     descriptor: consume descriptor
                                 ) { event throws(Kernel.Completion.Failure) in
-                                    if let error = event.result.failure {
-                                        throw Kernel.Completion.Failure(error)
-                                    }
-                                    guard let value = event.result.value else {
-                                        preconditionFailure("a successful completion carries a value")
-                                    }
-                                    return Int(value)
+                                    try event.result.transferred()
                                 }
                             } catch {
                                 throw error.fileSystemError

@@ -25,13 +25,13 @@
                 @Sendable (
                     borrowing Kernel.Descriptor,
                     inout Span<Byte>.Output
-                ) async throws(File.System.IO.Error) -> Int
+                ) async throws(File.System.IO.Error) -> Cardinal
 
             public let write:
                 @Sendable (
                     borrowing Kernel.Descriptor,
                     Span<Byte>
-                ) async throws(File.System.IO.Error) -> Int
+                ) async throws(File.System.IO.Error) -> Cardinal
 
             public let stat:
                 @Sendable (
@@ -55,12 +55,12 @@
                     @Sendable @escaping (
                         borrowing Kernel.Descriptor,
                         inout Span<Byte>.Output
-                    ) async throws(File.System.IO.Error) -> Int,
+                    ) async throws(File.System.IO.Error) -> Cardinal,
                 write:
                     @Sendable @escaping (
                         borrowing Kernel.Descriptor,
                         Span<Byte>
-                    ) async throws(File.System.IO.Error) -> Int,
+                    ) async throws(File.System.IO.Error) -> Cardinal,
                 stat:
                     @Sendable @escaping (
                         borrowing File.Path
@@ -90,12 +90,12 @@
                         @Sendable @escaping (
                             borrowing Kernel.Descriptor,
                             inout Span<Byte>.Output
-                        ) async throws(File.System.IO.Error) -> Int,
+                        ) async throws(File.System.IO.Error) -> Cardinal,
                     write:
                         @Sendable @escaping (
                             borrowing Kernel.Descriptor,
                             Span<Byte>
-                        ) async throws(File.System.IO.Error) -> Int,
+                        ) async throws(File.System.IO.Error) -> Cardinal,
                     stat:
                         @Sendable @escaping (
                             borrowing File.Path

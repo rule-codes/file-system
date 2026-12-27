@@ -324,3 +324,27 @@ extension `File.System.Write.Atomic.Error Tests`.Test.`Edge Case` {
         #expect(error.description.contains("Directory sync failed"))
     }
 }
+
+extension `File.System.Write.Atomic.Error Tests`.Test.Unit {
+    @Test func `each failure of a write keeps its path, code and message`() {
+        let code = Error::Error.Code.posix(5)
+        let expected: [(File.System.Write.Error, File.System.Write.Atomic.Error)] = [
+            (.sync(code: code, "m"), .syncFailed(code: code, message: "m")),
+            (.close(code: code, "m"), .closeFailed(code: code, message: "m")),
+            (.rename(from: "/a", to: "/b", code: code, "m"), .renameFailed(from: "/a", to: "/b", code: code, message: "m")),
+            (.exists(path: "/a"), .destinationExists(path: "/a")),
+            (.directory(path: "/a", code: code, "m"), .directorySyncFailed(path: "/a", code: code, message: "m")),
+            (.write(written: 1, expected: 2, code: code, "m"), .writeFailed(bytesWritten: 1, bytesExpected: 2, code: code, message: "m")),
+            (.random(code: code, "m"), .randomGenerationFailed(code: code, operation: "getrandom", message: "m")),
+        ]
+        for (cause, error) in expected { #expect(File.System.Write.Atomic.Error(cause) == error) }
+    }
+
+    @Test func `an error gives its code, and none where no system call failed`() {
+        #expect(File.System.Write.Atomic.Error.destinationExists(path: "/a").code == .exists)
+        #expect(File.System.Write.Atomic.Error.platformIncompatible(operation: "o", message: "m").code == nil)
+        #expect(File.System.Write.Atomic.Error.invalidPath(.empty).code == nil)
+        #expect(File.System.Write.Atomic.Error.invalidPath(.empty).description == "Invalid path: \(File.Path.Error.empty)")
+        #expect(!File.System.Write.Atomic.Error.invalidPath(.empty).isDestinationExists)
+    }
+}

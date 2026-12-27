@@ -66,5 +66,66 @@
                 }
             }
         }
+
+        @Test(
+            .timeLimit(.minutes(1)),
+            arguments: [
+                (-1, "1969-12-31T23:59:59"),
+                (0, "1970-01-01T00:00:00"),
+                (951_782_400, "2000-02-29T00:00:00"),
+                (951_868_800, "2000-03-01T00:00:00"),
+                (-62_167_219_200, "0000-01-01T00:00:00"),
+            ] as [(Int64, Swift.String)]
+        )
+        func `A date is right on both sides of 1970, of a leap day and of year zero`(seconds: Int64, expected: Swift.String) {
+            #expect(File.System.Trash.date(Time.Instant(secondsSinceUnixEpoch: seconds), in: Time.Zone.Rule { _ in .utc }) == expected)
+        }
+
+        @Test(.timeLimit(.minutes(1))) func `The last and the first instant have a date in every zone`() {
+            let last = File.System.Trash.date(Time.Instant(secondsSinceUnixEpoch: .max), in: Time.Zone.Rule { _ in .seconds(3_600) })
+            let first = File.System.Trash.date(Time.Instant(secondsSinceUnixEpoch: .min), in: Time.Zone.Rule { _ in .seconds(-3_600) })
+            #expect(last == "292277026596-12-04T16:30:07")
+            #expect(first == "-292277022657-01-27T07:29:52")
+        }
+
+        @Test(.timeLimit(.minutes(1))) func `A path that is not absolute cannot be trashed`() {
+            #expect(throws: File.System.Trash.Error.unavailable) { try File.System.Trash.move("relative.txt") }
+        }
+
+        @Test(.timeLimit(.minutes(1)))
+        func `A name taken among the files is numbered, and a trash that cannot be made is forbidden`() async {
+            await #expect(processExitsWith: .success) {
+                try File.Directory.temporary { dir in
+                    let trash = dir.path / "data" / "Trash"
+                    let path = dir.path / "Report.txt"
+                    unsafe setenv("XDG_DATA_HOME", (dir.path / "data").string, 1)
+                    try File.System.Create.Directory.create(at: trash / "files", intermediates: .created)
+                    try File(trash / "files" / "Report.txt").write.atomic("taken")
+                    try File(path).write.atomic("moved")
+
+                    #expect(try File.System.Trash.move(path) == trash / "files" / "Report 2.txt")
+                    #expect(try File(trash / "files" / "Report.txt").read.bytes() == [Byte](utf8: "taken"))
+                    #expect(!File.System.Stat.exists(at: trash / "info" / "Report.txt.trashinfo"))
+
+                    unsafe setenv("XDG_DATA_HOME", (trash / "files" / "Report.txt").string, 1)
+                    try File(path).write.atomic("kept")
+                    #expect(throws: File.System.Trash.Error.forbidden) { try File.System.Trash.move(path) }
+                    #expect(File.System.Stat.exists(at: path))
+                }
+            }
+        }
+
+        @Test(.timeLimit(.minutes(1)))
+        func `A name too long for its record is forbidden, and the file stays where it is`() async {
+            await #expect(processExitsWith: .success) {
+                try File.Directory.temporary { dir in
+                    unsafe setenv("XDG_DATA_HOME", (dir.path / "data").string, 1)
+                    let path = dir.path / (try File.Path.Component(Swift.String(repeating: "a", count: 250)))
+                    try File(path).write.atomic("kept")
+                    #expect(throws: File.System.Trash.Error.forbidden) { try File.System.Trash.move(path) }
+                    #expect(File.System.Stat.exists(at: path))
+                }
+            }
+        }
     }
 #endif

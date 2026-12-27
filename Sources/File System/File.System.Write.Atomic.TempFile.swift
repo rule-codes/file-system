@@ -86,15 +86,13 @@ extension File.System.Write.Atomic {
                 File.System.Metadata.Permissions.default.file.kernel
             }
 
-        var tempFile = try createTempFileWithRetry(
+        let tempFile = try createTempFile(
             in: parent,
             for: resolved,
             permissions: permissions
         )
         let tempPath = tempFile.path
-        guard let descriptor = tempFile.descriptor.take() else {
-            preconditionFailure("a created temporary file holds its descriptor")
-        }
+        let descriptor = tempFile.descriptor
         phase = .writing
 
         defer {
@@ -142,7 +140,7 @@ extension File.System.Write.Atomic {
         case .replaceExisting:
             do throws(File.System.Write.Error) {
                 try File.System.Write.atomicRename(
-                    from: tempFile.path,
+                    from: tempPath,
                     to: resolved
                 )
             } catch { throw Self.Error(error) }
@@ -150,7 +148,7 @@ extension File.System.Write.Atomic {
         case .noClobber:
             do throws(File.System.Write.Error) {
                 try File.System.Write.atomicRenameNoClobber(
-                    from: tempFile.path,
+                    from: tempPath,
                     to: resolved
                 )
             } catch { throw Self.Error(error) }
@@ -193,13 +191,11 @@ extension File.System.Write.Atomic {
 extension File.System.Write.Atomic {
 
     private struct TempFile: ~Copyable, Sendable {
-        var descriptor: Kernel.Descriptor?
+        let descriptor: Kernel.Descriptor
         let path: File.Path
     }
 
-    private static let maxTempFileAttempts = 64
-
-    private static func createTempFileWithRetry(
+    private static func createTempFile(
         in parent: File.Path,
         for dest: File.Path,
         permissions: Kernel.File.Permissions
@@ -213,46 +209,31 @@ extension File.System.Write.Atomic {
         }
         let pid = Kernel.Process.ID.current
 
-        for attempt in 0..<maxTempFileAttempts {
-            let tempComponent: File.Path.Component
-            do throws(File.System.Write.Error) {
-                tempComponent = try File.System.Write.component(
-                    ".",
-                    baseName,
-                    ".atomic.",
-                    "\(pid).",
-                    random: 12,
-                    ".tmp"
-                )
-            } catch { throw Self.Error(error) }
-            let tempPath = parent.appending(tempComponent)
+        let tempComponent: File.Path.Component
+        do throws(File.System.Write.Error) {
+            tempComponent = try File.System.Write.component(
+                ".",
+                baseName,
+                ".atomic.",
+                "\(pid).",
+                random: 12,
+                ".tmp"
+            )
+        } catch { throw Self.Error(error) }
+        let tempPath = parent.appending(tempComponent)
 
-            do throws(Kernel.File.Open.Error) {
+        do throws(Kernel.File.Open.Error) {
 
-                var fd: Kernel.Descriptor = .invalid
-                fd = try Kernel.File.Open.open(path: tempPath.view, mode: .readWrite, permissions: permissions, options: [.create, .exclusive])
-                return TempFile(descriptor: fd, path: tempPath)
-            } catch {
-                let code = Error::Error.Code.captured()
-                if case .path(.exists) = error,
-                    attempt < maxTempFileAttempts - 1
-                {
-                    continue
-                }
-                throw .tempFileCreationFailed(
-                    directory: parent,
-                    code: code,
-                    message: "\(error)"
-                )
-            }
+            var fd: Kernel.Descriptor = .invalid
+            fd = try Kernel.File.Open.open(path: tempPath.view, mode: .readWrite, permissions: permissions, options: [.create, .exclusive])
+            return TempFile(descriptor: fd, path: tempPath)
+        } catch {
+            throw .tempFileCreationFailed(
+                directory: parent,
+                code: .captured(),
+                message: "\(error)"
+            )
         }
-
-        throw .tempFileCreationFailed(
-            directory: parent,
-
-            code: .exists,
-            message: "Failed after \(maxTempFileAttempts) attempts"
-        )
     }
 }
 

@@ -83,10 +83,11 @@ extension File.System.Write.Append {
         by writtenThisCall: Int,
         expected: Int
     ) throws(Self.Error) -> Int {
-        guard writtenThisCall > 0 else {
+        let total = totalWritten.addingReportingOverflow(writtenThisCall)
+        guard writtenThisCall > 0, !total.overflow, total.partialValue <= expected else {
             throw .shortWrite(written: totalWritten, expected: expected)
         }
-        return totalWritten + writtenThisCall
+        return total.partialValue
     }
 }
 
@@ -110,24 +111,11 @@ extension File.System.Write.Append {
             throw .open(error)
         }
 
-        if bytes.count == 0 { return }
-
-        try bytes.withUnsafeBytes { (rawBuffer: UnsafeRawBufferPointer) throws(Self.Error) in
-            try unsafe writeAll(descriptor, from: rawBuffer)
-        }
-    }
-
-    private static func writeAll(
-        _ descriptor: borrowing Kernel.Descriptor,
-        from buffer: UnsafeRawBufferPointer
-    ) throws(Self.Error) {
         var totalWritten = 0
-        while totalWritten < buffer.count {
-            let slice = unsafe UnsafeRawBufferPointer(rebasing: buffer[totalWritten...])
+        while totalWritten < bytes.count {
             let written: Int
             do throws(Kernel.IO.Write.Error) {
-                let count = try unsafe Kernel.IO.Write.write(descriptor, from: slice)
-                written = Int(clamping: count)
+                written = Int(clamping: try Kernel.IO.Write.write(descriptor, from: bytes.extracting(totalWritten...)))
             } catch {
 
                 #if !os(Windows)
@@ -142,7 +130,7 @@ extension File.System.Write.Append {
             totalWritten = try Self.advance(
                 totalWritten: totalWritten,
                 by: written,
-                expected: buffer.count
+                expected: bytes.count
             )
         }
     }

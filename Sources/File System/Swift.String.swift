@@ -7,16 +7,11 @@ extension Swift.String {
         #if os(Windows)
             self = message + Swift.String(path)
         #else
-            let count = path.count
-            self = unsafe path.view.withUnsafePointer { start in
-                Swift.String(unsafeUninitializedCapacity: message.utf8.count + count) { buffer in
-                    var end = unsafe buffer.initialize(fromContentsOf: message.utf8)
-                    for index in 0..<count {
-                        unsafe buffer.initializeElement(at: end, to: start[index])
-                        end += 1
-                    }
-                    return end
-                }
+            let units = path.view.span
+            self = withTemporaryAllocation(of: UInt8.self, capacity: message.utf8.count + units.count) { output in
+                for unit in message.utf8 where !output.isFull { output.append(unit) }
+                for index in units.indices where !output.isFull { output.append(units[index]) }
+                return output.span.withUnsafeBufferPointer { unsafe Swift.String(decoding: $0, as: UTF8.self) }
             }
         #endif
     }

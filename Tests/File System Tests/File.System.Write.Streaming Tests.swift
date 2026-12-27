@@ -253,11 +253,14 @@ extension `File.System.Write.Streaming Tests`.Test.Unit {
     }
 
     @Test(.timeLimit(.minutes(1)))
-    func `parentNotFound error for invalid path`() {
-        #expect(throws: File.System.Write.Streaming.Error.self) {
+    func `parentNotFound error for invalid path`() throws {
+        try File.Directory.temporary { dir in
             let chunks: [[Byte]] = byteChunks([1, 2, 3])
-            let filePath = File.Path("/nonexistent/directory/file.txt")
-            try File.System.Write.Streaming.write(chunks, to: filePath)
+            #expect(throws: File.System.Write.Streaming.Error.self) {
+                try File.System.Write.Streaming.write(chunks, to: dir.path / "missing" / "file.txt")
+            }
+            let left = try File.Directory.Contents.list(at: dir)
+            #expect(left.isEmpty)
         }
     }
 
@@ -646,3 +649,146 @@ extension `File.System.Write.Streaming Tests`.Test.Integration {
         }
     }
 #endif
+
+extension `File.System.Write.Streaming Tests`.Test.`Edge Case` {
+
+    enum Stop: Swift.Error { case early }
+
+    @Test(.timeLimit(.minutes(1)), arguments: [-1, 5, Int.min, Int.max])
+    func `a fill that reports a count its buffer cannot hold fails and leaves no file`(produced: Int) throws {
+        try File.Directory.temporary { dir in
+            var buffer = [Byte](repeating: Byte(bitPattern: 0), count: 4)
+            let error = #expect(throws: File.System.Write.Streaming.Error.invalidFillResult(produced: produced, capacity: 4)) {
+                try File.System.Write.Streaming.write(to: dir.path / "file", using: &buffer) { _ in produced }
+            }
+            #expect(error?.description == "Fill closure returned \(produced) bytes but buffer capacity is 4")
+            let left = try File.Directory.Contents.list(at: dir)
+            #expect(left.isEmpty)
+        }
+    }
+
+    @Test(.timeLimit(.minutes(1))) func `a fill that throws fails with its error and leaves no file`() throws {
+        try File.Directory.temporary { dir in
+            var buffer = [Byte](repeating: Byte(bitPattern: 0), count: 4)
+            let error = #expect(throws: File.System.Write.Streaming.Error.userError(message: "early")) {
+                try File.System.Write.Streaming.write(to: dir.path / "file", using: &buffer) { _ throws(Stop) in throw .early }
+            }
+            #expect(error?.description == "User-provided closure failed: early")
+            let left = try File.Directory.Contents.list(at: dir)
+            #expect(left.isEmpty)
+        }
+    }
+
+    @Test(.timeLimit(.minutes(1))) func `a slice is written, its missing parent made when asked`() throws {
+        try File.Directory.temporary { dir in
+            let bytes = ([1, 2, 3, 4] as [UInt8]).map(Byte.init(bitPattern:))
+            let path = dir.path / "made" / "file"
+            #expect(throws: File.System.Write.Streaming.Error.self) {
+                try File.System.Write.Streaming.write(bytes[1..<3], to: path)
+            }
+            try File.System.Write.Streaming.write(bytes[1..<3], to: path, intermediates: .created)
+            #expect(try File(path).read.bytes() == Array(bytes[1..<3]))
+        }
+    }
+
+    @Test(.timeLimit(.minutes(1))) func `a destination without a name cannot be written`() {
+        let error = #expect(throws: File.System.Write.Streaming.Error.self) {
+            try File.System.Write.Streaming.write([Byte(bitPattern: 65)], to: "/" as File.Path)
+        }
+        guard case .fileCreationFailed(let path, .invalid, _) = error else {
+            Issue.record("\(String(describing: error))")
+            return
+        }
+        #expect(path == "/")
+    }
+
+    #if os(Linux)
+        private static let direct = File.System.Write.Streaming.Options(commit: .direct(.init(durability: .none)))
+
+        @Test(.timeLimit(.minutes(1))) func `a full device fails the write with its code, whichever way the bytes come`() throws {
+            let full: File.Path = "/dev/full"
+            let byte = [Byte(bitPattern: 65)]
+            let expected = File.System.Write.Streaming.Error.self
+            var buffer = byte
+            let errors = [
+                #expect(throws: expected) { try File.System.Write.Streaming.write(byte, to: full, options: Self.direct) },
+                #expect(throws: expected) { try File.System.Write.Streaming.write([byte, byte], to: full, options: Self.direct) },
+                #expect(throws: expected) { try File.System.Write.Streaming.write(to: full, using: &buffer, options: Self.direct) { _ in 1 } },
+            ]
+            for error in errors {
+                guard case .writeFailed(0, .ENOSPC, _) = error else {
+                    Issue.record("\(String(describing: error))")
+                    continue
+                }
+            }
+        }
+
+        @Test(.timeLimit(.minutes(1)), arguments: [File.System.Write.Durability.full, .dataOnly])
+        func `a device that cannot be flushed fails the commit`(durability: File.System.Write.Durability) {
+            let options = File.System.Write.Streaming.Options(commit: .direct(.init(durability: durability)))
+            var buffer = [Byte(bitPattern: 65)]
+            let error = #expect(throws: File.System.Write.Streaming.Error.self) {
+                try File.System.Write.Streaming.write(to: "/dev/null" as File.Path, using: &buffer, options: options) { _ in 0 }
+            }
+            guard case .syncFailed(.EINVAL, let message) = error else {
+                Issue.record("\(String(describing: error))")
+                return
+            }
+            #expect(error?.description == "Sync failed: \(message) (\(Error::Error.Code.EINVAL))")
+        }
+    #endif
+}
+
+extension `File.System.Write.Streaming Tests`.Test.`Edge Case` {
+    @Test(.timeLimit(.minutes(1)))
+    func `a missing parent is made for every form of the bytes`() throws {
+        try File.Directory.temporary { dir in
+            let bytes = [Byte(bitPattern: 65)]
+            var buffer = bytes
+            var isFilled = false
+            try File.System.Write.Streaming.write(bytes, to: dir.path / "a" / "file", intermediates: .created)
+            try File.System.Write.Streaming.write(bytes.span, to: dir.path / "b" / "file", intermediates: .created)
+            try File.System.Write.Streaming.write([bytes], to: dir.path / "c" / "file", intermediates: .created)
+            try File.System.Write.Streaming.write(to: dir.path / "d" / "file", using: &buffer, intermediates: .created) { _ in
+                defer { isFilled = true }
+                return isFilled ? 0 : 1
+            }
+            for parent in [dir.path / "a", dir.path / "b", dir.path / "c", dir.path / "d"] {
+                #expect(try File(parent / "file").read.bytes() == bytes)
+            }
+        }
+    }
+
+    @Test(.timeLimit(.minutes(1)))
+    func `a direct write that must create makes a new file, and refuses one that is there`() throws {
+        try File.Directory.temporary { dir in
+            let options = File.System.Write.Streaming.Options(commit: .direct(.init(strategy: .create)))
+            let path = dir.path / "file"
+            let first = ([1, 2, 3] as [UInt8]).map(Byte.init(bitPattern:))
+            try File.System.Write.Streaming.write(first, to: path, options: options)
+            #expect(throws: File.System.Write.Streaming.Error.destinationExists(path: path)) {
+                try File.System.Write.Streaming.write([Byte(bitPattern: 9)], to: path, options: options)
+            }
+            #expect(try File(path).read.bytes() == first)
+
+            try File.System.Write.Streaming.write([Byte(bitPattern: 9)], to: path, options: .init(commit: .direct(.init(strategy: .truncate))))
+            #expect(try File(path).read.bytes() == [Byte(bitPattern: 9)])
+        }
+    }
+
+    #if !os(Windows)
+        @Test(.timeLimit(.minutes(1)))
+        func `a replaced file keeps permissions that differ from a new file's`() throws {
+            try File.Directory.temporary { dir in
+                let path = dir.path / "file"
+                let bytes = [Byte(bitPattern: 65)]
+                try File.System.Write.Atomic.write(bytes, to: path)
+                try File.System.Metadata.Permissions.set([.owner.read, .owner.write, .group.write], at: path)
+                try File.System.Write.Streaming.write(bytes, to: path)
+                #expect(try File.System.Metadata.Permissions(at: path) == [.owner.read, .owner.write, .group.write])
+                try File.System.Write.Atomic.write(bytes, to: path)
+                #expect(try File.System.Metadata.Permissions(at: path) == [.owner.read, .owner.write, .group.write])
+            }
+        }
+    #endif
+}

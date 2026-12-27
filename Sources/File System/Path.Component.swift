@@ -12,18 +12,9 @@ extension Path.Component {
         guard text.utf8.count > bytes else {
             return self
         }
-        var end = text.startIndex
-        while end < text.endIndex {
-            let next = text.index(after: end)
-            guard text.utf8.distance(from: text.startIndex, to: next) <= bytes else {
-                break
-            }
-            end = next
-        }
-        guard end > text.startIndex else {
-            return nil
-        }
-        return Path.Component(unchecked: Swift.String(text[..<end]))
+        var kept = text.utf8.prefix(max(0, bytes))
+        while kept.endIndex.samePosition(in: text) == nil { _ = kept.popLast() }
+        return kept.isEmpty ? nil : Path.Component(unchecked: Swift.String(Substring(kept)))
     }
 }
 
@@ -61,18 +52,14 @@ extension Path.Component {
             }
             words.append(character)
         }
-        guard
-            let first = words.firstIndex(where: { !Self.isLoose($0) }),
-            let last = words.lastIndex(where: { !Self.isLoose($0) })
-        else {
+        var kept = words.drop(while: Self.isLoose)
+        while let last = kept.last, Self.isLoose(last) { _ = kept.popLast() }
+        guard !kept.isEmpty else {
             return nil
         }
-        var name = Swift.String(words[first...last])
-        let device = name.prefix { $0 != "." }
-        if Self.reserved.contains(device.uppercased()) {
-            name.insert("_", at: device.endIndex)
-        }
-        self.init(unchecked: name)
+        let device = kept.prefix { $0 != "." }
+        let name = Self.reserved.contains(device.uppercased()) ? device + "_" + kept.drop { $0 != "." } : kept
+        self.init(unchecked: Swift.String(name))
     }
 
     public init(cleaning text: Swift.String, fallback: Path.Component) {
@@ -156,8 +143,9 @@ extension Path.Component {
 
             guard count > 0 else { throw .empty }
 
-            if spilled.isEmpty {
-                try self.init(checking: inline.span.extracting(0..<count))
+            let units = inline.span
+            if count <= units.count {
+                try self.init(checking: units.extracting(0..<count))
             } else {
                 try self.init(checking: spilled.span)
             }

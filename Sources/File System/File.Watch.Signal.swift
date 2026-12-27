@@ -18,10 +18,8 @@
             }
 
             internal func raise() {
-                state.withLock { state in
-                    state.raised = true
-                    return state.waiter.take()
-                }?.resume()
+                state.withLock { $0.raised = true }
+                resume()
             }
 
             internal func resume() {

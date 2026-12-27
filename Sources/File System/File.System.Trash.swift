@@ -76,7 +76,7 @@ extension File.System {
         }
 
         private static func percentEncode(_ bytes: Swift.String.UTF8View) -> Swift.String {
-            let digits: [UInt8] = [
+            let digits: InlineArray<16, UInt8> = [
                 0x30, 0x31, 0x32, 0x33, 0x34, 0x35, 0x36, 0x37,
                 0x38, 0x39, 0x41, 0x42, 0x43, 0x44, 0x45, 0x46,
             ]
@@ -102,10 +102,9 @@ extension File.System {
 
         static func date(_ instant: Time.Instant, in rule: Time.Zone.Rule) -> Swift.String {
             let offset = rule.offset(at: instant).offset.underlying
-            let magnitude = Swift.Int64(Swift.Int(clamping: offset.magnitude.value))
-            let seconds = offset.polarity == .negative ? -magnitude : magnitude
-            let localSeconds = instant.seconds + seconds
-            let daySeconds: Swift.Int64 = 86_400
+            let magnitude = Swift.Int128(Swift.UInt(offset.magnitude.value))
+            let localSeconds = Swift.Int128(instant.seconds) + (offset.polarity == .negative ? -magnitude : magnitude)
+            let daySeconds: Swift.Int128 = 86_400
             var days = localSeconds / daySeconds
             var remainder = localSeconds % daySeconds
             if remainder < 0 {
@@ -122,12 +121,13 @@ extension File.System {
             let day = Swift.Int(doy - (153 * mp + 2) / 5 + 1)
             let month = Swift.Int(mp < 10 ? mp + 3 : mp - 9)
             let year = Swift.Int(y + (month <= 2 ? 1 : 0))
-            let hour = Swift.Int(remainder / 3_600)
+            let hour = Swift.Int(remainder / 3_600 % 24)
             let minute = Swift.Int((remainder % 3_600) / 60)
             let second = Swift.Int(remainder % 60)
             func padded(_ value: Swift.Int, _ width: Swift.Int) -> Swift.String {
-                let digits = Swift.String(value)
-                return Swift.String(repeating: "0", count: Swift.max(0, width - digits.count)) + digits
+                var digits = Swift.String(value)
+                while digits.utf8.count < width { digits = "0" + digits }
+                return digits
             }
             return "\(padded(year, 4))-\(padded(month, 2))-\(padded(day, 2))T"
                 + "\(padded(hour, 2)):\(padded(minute, 2)):\(padded(second, 2))"

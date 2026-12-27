@@ -28,7 +28,7 @@
                     // swift-linter:disable:next do throws for typed catch
                     // REASON: Clock.sleep throws untyped CancellationError, its only failure; a cancelled pause ends early and the watch then sees the cancellation.
                     do {
-                        try await clock.sleep(for: duration)
+                        try await clock.sleep(for: Swift.min(duration, .seconds(3_155_760_000)))
                     } catch {
                         return
                     }

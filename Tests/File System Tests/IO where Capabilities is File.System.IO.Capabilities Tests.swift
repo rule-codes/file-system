@@ -134,5 +134,96 @@
                 }
             }
         }
+
+        @Test(arguments: Backend.available)
+        func `a read fills only what is free, and nothing is moved where nothing fits`(backend: Backend) async throws {
+            try await Self.withIO(backend) { io, directory in
+                let path = directory / "file"
+                let payload = ([1, 2, 3, 4] as [UInt8]).map(Byte.init(bitPattern:))
+                try File(path).write.atomic(payload.span)
+                let descriptor = try await io.open(path, mode: .readWrite)
+                #expect(try await io.write(to: descriptor, from: [Byte]().span) == 0)
+
+                let storage = UnsafeMutableBufferPointer<Byte>.allocate(capacity: 3)
+                defer { unsafe storage.deallocate() }
+                var output = unsafe OutputSpan(buffer: storage, initializedCount: 0)
+                output.append(Byte(bitPattern: 9))
+                #expect(try await io.read(from: descriptor, into: &output) == 2)
+                let isFull = output.isFull
+                #expect(isFull)
+                #expect(try await io.read(from: descriptor, into: &output) == 0)
+                let count = unsafe output.finalize(for: storage)
+                #expect(unsafe Array(storage.prefix(count)) == [Byte(bitPattern: 9), payload[0], payload[1]])
+                await io.close(consume descriptor)
+            }
+        }
+
+        @Test(arguments: Backend.available)
+        func `a write to a descriptor opened for reading fails`(backend: Backend) async throws {
+            try await Self.withIO(backend) { io, directory in
+                let path = directory / "file"
+                try await Self.create(path, 0o600, on: io)
+                let descriptor = try await io.open(path, mode: .read)
+                await #expect(throws: File.System.IO.Error.self) {
+                    _ = try await io.write(to: descriptor, from: [Byte(bitPattern: 1)].span)
+                }
+                await io.close(consume descriptor)
+            }
+        }
+
+        @Test(.timeLimit(.minutes(1)))
+        func `closing hands the descriptor to the capability`() async throws {
+            let executor = Thread.Executor()
+            defer { executor.shutdown() }
+            let (closed, signal) = AsyncStream<Bool>.makeStream()
+            let real: IO<File.System.IO.Capabilities> = .blocking(on: executor)
+            let capabilities = File.System.IO.Capabilities(
+                open: real.capabilities.open,
+                close: { signal.yield($0.isValid) },
+                read: real.capabilities.read,
+                write: real.capabilities.write,
+                stat: real.capabilities.stat
+            )
+            let io = IO(capabilities: capabilities, runner: real.runner)
+            await io.close(try await io.open("/dev/null", mode: .read))
+            signal.finish()
+            #expect(await closed.reduce(into: []) { $0.append($1) } == [true])
+        }
+
+        @Test(.timeLimit(.minutes(1)))
+        func `a blocking read or stat that fails says which`() async throws {
+            try await Self.withIO(.blocking) { io, directory in
+                await #expect {
+                    _ = try await io.stat(directory / "missing")
+                } throws: {
+                    guard case .stat = $0 as? File.System.IO.Error else { return false }
+                    return true
+                }
+                let descriptor = try await io.open(directory / "file", mode: .write, options: [.create, .execClose])
+                let storage = UnsafeMutableBufferPointer<Byte>.allocate(capacity: 1)
+                defer { unsafe storage.deallocate() }
+                do throws(File.System.IO.Error) {
+                    var output = unsafe OutputSpan(buffer: storage, initializedCount: 0)
+                    _ = try await io.read(from: descriptor, into: &output)
+                    Issue.record("the read did not fail")
+                } catch {
+                    if case .read = error {} else { Issue.record("\(error)") }
+                }
+                await io.close(consume descriptor)
+            }
+        }
+
+        #if os(Linux)
+            @Test(.timeLimit(.minutes(1)))
+            func `the default takes completions exactly where the kernel has them, and only they have slots`() async {
+                let executor = Thread.Executor()
+                defer { executor.shutdown() }
+                let io: IO<File.System.IO.Capabilities> = .default(on: executor)
+                #expect((io.capabilities.completion != nil) == Kernel.IO.Uring.isSupported)
+
+                let blocking: IO<File.System.IO.Capabilities> = .blocking(on: executor)
+                await #expect(throws: File.System.IO.Error.lease(.absent)) { try await blocking.register(slots: 1, size: 4096) }
+            }
+        #endif
     }
 #endif
