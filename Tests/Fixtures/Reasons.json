@@ -8,7 +8,7 @@
   },
   {
     "place": "Sources/File System/File.System.Write.swift component unseen",
-    "digest": "bc996bbad2a5d256-244a17fdcbb50cd9",
+    "digest": "bc996bbad2a5d256-50f454f3378fc642",
     "claim": "safe",
     "reason": "The capacity is total, a sum of counts of the texts and of 2 * count and taken, none of them negative; the call takes every capacity from 0 up.",
     "writer": 9766
