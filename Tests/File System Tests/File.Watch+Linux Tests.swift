@@ -212,6 +212,40 @@
                 }
             }
 
+            @Test
+            func `a change that is undone within the latency is not reported`() async throws {
+                try await File.Directory.temporary { dir in
+                    let path = dir.path / "document"
+                    let away = dir.path / "away"
+                    try Self.touch(path)
+                    let (sleeps, slept) = AsyncStream<Void>.makeStream()
+                    let clock = Acting {
+                        if File.System.Stat.exists(at: away) { try File.System.Move.move(from: away, to: path) }
+                        slept.yield()
+                    }
+                    let state = try File.Watch.State(path: path, options: .init(latency: .seconds(1), clock: clock))
+                    _ = try await state.next().get()
+                    let size = try File.System.Stat.info(at: path).size
+                    let changed = Task {
+                        _ = await state.next()
+                        return try File.System.Stat.info(at: path).size
+                    }
+                    try File.System.Move.move(from: path, to: away)
+                    var pauses = sleeps.makeAsyncIterator()
+                    await pauses.next()
+                    try Self.touch(path)
+                    #expect(try await changed.value > size)
+                }
+            }
+
+            private struct Acting: _Concurrency.Clock {
+                let act: @Sendable () throws -> Void
+                var now: `File.Watch Tests`.Recording.Instant { .init(offset: .zero) }
+                var minimumResolution: Swift.Duration { .zero }
+
+                func sleep(until deadline: `File.Watch Tests`.Recording.Instant, tolerance: Swift.Duration?) async throws { try act() }
+            }
+
             private struct Endless: _Concurrency.Clock {
                 let slept: AsyncStream<Void>.Continuation
                 let never = AsyncStream<Never>.makeStream()
