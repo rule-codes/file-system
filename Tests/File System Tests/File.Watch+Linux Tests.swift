@@ -226,6 +226,26 @@
             }
 
             @Test
+            func `changes during the latency are held back, and each folder stands there once`() async throws {
+                try await File.Directory.temporary { dir in
+                    let (sleeps, slept) = AsyncStream<Void>.makeStream()
+                    let folder = dir.path / "folder"
+                    let state = try File.Directory.Watch.State(path: dir.path, options: .init(latency: .seconds(1), clock: Endless(slept: slept)))
+                    _ = try await state.next().get()
+                    let burst = Task { try await state.next().get()?.path }
+                    try Self.touch(dir.path / "first")
+                    var pauses = sleeps.makeAsyncIterator()
+                    await pauses.next()
+                    try Self.touch(dir.path / "second")
+                    try File.System.Create.Directory.create(at: folder)
+                    while await state.pending.count < 2 { try await Task.sleep(for: .milliseconds(1)) }
+                    #expect(await state.pending == [dir.path, folder])
+                    burst.cancel()
+                    #expect(try await burst.value == nil)
+                }
+            }
+
+            @Test
             func `a change that is undone within the latency is not reported`() async throws {
                 try await File.Directory.temporary { dir in
                     let path = dir.path / "document"
@@ -465,16 +485,10 @@
             func `a process without a free descriptor cannot watch`() async {
                 await #expect(processExitsWith: .success) {
                     try await File.Directory.temporary { dir in
-                        _ = try Kernel.Event.Actor.shared()
-                        var limit = rlimit()
-                        #expect(unsafe getrlimit(__rlimit_resource_t(RLIMIT_NOFILE.rawValue), &limit) == 0)
-                        let former = limit.rlim_cur
-                        limit.rlim_cur = 0
-                        #expect(unsafe setrlimit(__rlimit_resource_t(RLIMIT_NOFILE.rawValue), &limit) == 0)
+                        let error = try Kernel.Fault.notify.error(.EMFILE, onEveryThread: true) {}
+                        #expect(error == nil)
                         let directory = await Self.first(dir)
                         let file = await Self.first(File(dir.path / "document"))
-                        limit.rlim_cur = former
-                        #expect(unsafe setrlimit(__rlimit_resource_t(RLIMIT_NOFILE.rawValue), &limit) == 0)
                         #expect(directory == .open(dir.path, .handle(.limit(.process))))
                         #expect(file == .open(dir.path, .handle(.limit(.process))))
                     }

@@ -11,7 +11,7 @@
     extension Kernel {
         enum Fault: Sendable {
             case write, close, stat, pread, flush, flushData, permissions, owner, times, attributes, attribute, random, open, list, events, watch, poll
-            case status, creation, target, link, unlink, folder, removal, mode, rename, setup
+            case status, creation, target, link, unlink, folder, removal, mode, rename, setup, notify
         }
     }
 
@@ -45,6 +45,7 @@
                 case .removal: 84
                 case .mode: 90
                 case .rename: 316
+                case .notify: 294
                 case .setup: 425
                 }
             #else
@@ -75,6 +76,7 @@
                 case .removal: 35
                 case .mode: 53
                 case .rename: 276
+                case .notify: 26
                 case .setup: 425
                 }
             #endif
