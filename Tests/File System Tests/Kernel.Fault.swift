@@ -10,6 +10,7 @@
     extension Kernel {
         enum Fault: Sendable {
             case write, close, stat, pread, flush, flushData, permissions, owner, times, attributes, attribute, random, open
+            case status, creation, entries, target, link, unlink, folder, removal, mode, rename
         }
     }
 
@@ -30,6 +31,16 @@
                 case .open: 257
                 case .times: 280
                 case .random: 318
+                case .status: 262
+                case .creation: 332
+                case .entries: 217
+                case .target: 89
+                case .link: 88
+                case .unlink: 87
+                case .folder: 83
+                case .removal: 84
+                case .mode: 90
+                case .rename: 316
                 }
             #else
                 switch self {
@@ -46,6 +57,16 @@
                 case .open: 56
                 case .times: 88
                 case .random: 278
+                case .status: 79
+                case .creation: 291
+                case .entries: 61
+                case .target: 78
+                case .link: 36
+                case .unlink: 35
+                case .folder: 34
+                case .removal: 35
+                case .mode: 53
+                case .rename: 276
                 }
             #endif
         }

@@ -69,7 +69,7 @@ extension File.System.Move {
         let copyOptions = File.System.Copy.Options(
             overwrite: options.overwrite,
             attributes: true,
-            followSymlinks: true
+            followSymlinks: false
         )
 
         do throws(File.System.Copy.Error) {

@@ -5,6 +5,14 @@ import Testing
 
 @testable import File_System
 
+#if canImport(Darwin)
+    import Darwin
+#elseif canImport(Glibc)
+    import Glibc
+#elseif canImport(Musl)
+    import Musl
+#endif
+
 enum `File.System.Copy.Recursive Tests` {}
 
 extension `File.System.Copy.Recursive Tests` {
@@ -273,3 +281,55 @@ extension `File.System.Copy.Recursive Tests` {
         }
     }
 }
+
+#if !os(Windows)
+    extension `File.System.Copy.Recursive Tests`.`File.System.Copy.recursive` {
+
+        @Test(.timeLimit(.minutes(1)))
+        func `A pipe is left out, also behind a link that is followed`() throws {
+            try File.Directory.temporary { dir in
+                let source = dir.path / "source"
+                try File.System.Create.Directory.create(at: source)
+                try #require(unsafe mkfifo(Swift.String(source / "pipe"), 0o600) == 0)
+                try File.System.Link.Symbolic.create(at: source / "link", pointingTo: "pipe")
+                try File.System.Write.Atomic.write([Byte](utf8: "text"), to: source / "file")
+
+                try File.System.Copy.recursive(from: source, to: dir.path / "copy")
+
+                let names = try File.Directory.Contents.names(at: File.Directory(dir.path / "copy"))
+                #expect(names.map { Swift.String(lossy: $0) } == ["file"])
+            }
+        }
+
+        @Test(.timeLimit(.minutes(1)))
+        func `A link to nowhere that is followed ends the copy and leaves none`() throws {
+            try File.Directory.temporary { dir in
+                let source = dir.path / "source"
+                try File.System.Create.Directory.create(at: source)
+                try File.System.Link.Symbolic.create(at: source / "link", pointingTo: "nowhere")
+                #expect(throws: File.System.Copy.Error.sourceNotFound) {
+                    try File.System.Copy.recursive(from: source, to: dir.path / "copy")
+                }
+                #expect(!File.System.Stat.exists(at: dir.path / "copy"))
+            }
+        }
+
+        @Test(.timeLimit(.minutes(1)), arguments: [true, false])
+        func `A folder keeps its mode and times when asked`(isKept: Bool) throws {
+            try File.Directory.temporary { dir in
+                let source = dir.path / "source"
+                try File.System.Create.Directory.create(at: source, options: .init(permissions: [.owner.all]))
+                try File.System.Write.Atomic.write([Byte](utf8: "text"), to: source / "file")
+                let past = try Time.Instant(secondsSinceUnixEpoch: 1_000_000_000, nanosecondFraction: 0)
+                try Kernel.File.Times.set(access: past, modification: past, at: source.view)
+
+                try File.System.Copy.recursive(from: source, to: dir.path / "copy", options: .init(attributes: isKept))
+
+                let info = try File.System.Stat.info(at: dir.path / "copy")
+                #expect((info.permissions == [.owner.all]) == isKept)
+                #expect((info.times.access == past) == isKept)
+                #expect((info.times.modification == past) == isKept)
+            }
+        }
+    }
+#endif

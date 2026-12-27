@@ -188,3 +188,24 @@ extension `File.System.Link.Hard Tests` {
         }
     }
 #endif
+
+#if !os(Windows)
+    extension `File.System.Link.Hard Tests`.Test.Unit {
+        @Test
+        func `each cause answers only its own questions`() {
+            typealias Failure = File.System.Link.Hard.Error
+            let questions: [KeyPath<Failure, Bool>] = [\.isSourceNotFound, \.isPermissionDenied, \.isAlreadyExists, \.isCrossDevice, \.isDirectory]
+            let answers: [(Failure, [KeyPath<Failure, Bool>])] = [
+                (.link(.notFound), [\.isSourceNotFound]),
+                (.link(.permission), [\.isPermissionDenied]),
+                (.link(.exists), [\.isAlreadyExists]),
+                (.link(.crossDevice), [\.isCrossDevice]),
+                (.link(.isDirectory), [\.isDirectory]),
+                (.link(.loop), []),
+            ]
+            for (error, expected) in answers {
+                #expect(questions.filter { error[keyPath: $0] } == expected, "\(error)")
+            }
+        }
+    }
+#endif

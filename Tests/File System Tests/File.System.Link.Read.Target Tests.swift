@@ -164,3 +164,32 @@ extension `File.System.Link.Read.Target Tests`.Test.Unit {
     }
 
 }
+
+#if !os(Windows)
+    extension `File.System.Link.Read.Target Tests`.Test.Unit {
+        @Test
+        func `each cause answers only its own questions`() {
+            typealias Failure = File.System.Link.Read.Target.Error
+            let questions: [KeyPath<Failure, Bool>] = [\.isNotFound, \.isPermissionDenied, \.isNotASymlink]
+            let answers: [(Failure, [KeyPath<Failure, Bool>])] = [
+                (.stat(.platform(Error::Error(code: .ENOENT))), [\.isNotFound]),
+                (.stat(.platform(Error::Error(code: .EACCES))), [\.isPermissionDenied]),
+                (.stat(.platform(Error::Error(code: .EIO))), []),
+                (.readlink(.notFound), [\.isNotFound]),
+                (.readlink(.permission), [\.isPermissionDenied]),
+                (.readlink(.notSymbolicLink), [\.isNotASymlink]),
+                (.notASymlink("/file"), [\.isNotASymlink]),
+            ]
+            for (error, expected) in answers {
+                #expect(questions.filter { error[keyPath: $0] } == expected, "\(error)")
+            }
+        }
+
+        @Test
+        func `each description names the step and its cause`() {
+            let cause = Error::Error(code: .EIO)
+            #expect("\(File.System.Link.Read.Target.Error.stat(.platform(cause)))" == "Stat failed: \(cause)")
+            #expect("\(File.System.Link.Read.Target.Error.readlink(.platform(cause)))" == "Readlink failed: \(cause)")
+        }
+    }
+#endif

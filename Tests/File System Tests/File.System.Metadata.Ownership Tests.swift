@@ -155,3 +155,33 @@ extension `File.System.Metadata.Ownership Tests`.Test.Unit {
         }.value
     }
 }
+
+#if !os(Windows)
+    extension `File.System.Metadata.Ownership Tests`.Test.Unit {
+        @Test
+        func `each cause answers only its own questions`() {
+            typealias Failure = File.System.Metadata.Ownership.Error
+            let questions: [KeyPath<Failure, Bool>] = [\.isNotFound, \.isPermissionDenied, \.isReadOnly]
+            let answers: [(Failure, [KeyPath<Failure, Bool>])] = [
+                (.stat(.platform(Error::Error(code: .ENOENT))), [\.isNotFound]),
+                (.stat(.platform(Error::Error(code: .EACCES))), [\.isPermissionDenied]),
+                (.stat(.platform(Error::Error(code: .EIO))), []),
+                (.chown(.path(.notFound)), [\.isNotFound]),
+                (.chown(.path(.loop)), []),
+                (.chown(.permission(.forbidden)), [\.isPermissionDenied]),
+                (.chown(.permission(.notPermitted)), [\.isPermissionDenied]),
+                (.chown(.permission(.readOnlyFilesystem)), [\.isReadOnly]),
+            ]
+            for (error, expected) in answers {
+                #expect(questions.filter { error[keyPath: $0] } == expected, "\(error)")
+            }
+        }
+
+        @Test
+        func `each description names the step and its cause`() {
+            let cause = Error::Error(code: .EIO)
+            #expect("\(File.System.Metadata.Ownership.Error.stat(.platform(cause)))" == "Stat failed: \(cause)")
+            #expect("\(File.System.Metadata.Ownership.Error.chown(.platform(cause)))" == "Chown failed: \(Kernel.File.Chown.Error.platform(cause))")
+        }
+    }
+#endif

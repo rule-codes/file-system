@@ -338,3 +338,30 @@ extension `File.System.Delete Tests`.Test.`Edge Case` {
         }
     #endif
 }
+
+#if !os(Windows)
+    extension `File.System.Delete Tests`.Test.Unit {
+        @Test
+        func `each cause answers only its own questions`() {
+            typealias Failure = File.System.Delete.Error
+            let questions: [KeyPath<Failure, Bool>] = [\.isNotFound, \.isPermissionDenied, \.isDirectory, \.isDirectoryNotEmpty]
+            let answers: [(Failure, [KeyPath<Failure, Bool>])] = [
+                (.stat(.platform(Error::Error(code: .ENOENT))), [\.isNotFound]),
+                (.stat(.platform(Error::Error(code: .EACCES))), [\.isPermissionDenied]),
+                (.stat(.platform(Error::Error(code: .EIO))), []),
+                (.unlink(.notFound), [\.isNotFound]),
+                (.unlink(.permission), [\.isPermissionDenied]),
+                (.unlink(.isDirectory), [\.isDirectory]),
+                (.rmdir(.notFound), [\.isNotFound]),
+                (.rmdir(.permission), [\.isPermissionDenied]),
+                (.rmdir(.notEmpty), [\.isDirectoryNotEmpty]),
+                (.directory(.notFound), [\.isNotFound]),
+                (.directory(.permission), [\.isPermissionDenied]),
+                (.directory(.io), []),
+            ]
+            for (error, expected) in answers {
+                #expect(questions.filter { error[keyPath: $0] } == expected, "\(error)")
+            }
+        }
+    }
+#endif

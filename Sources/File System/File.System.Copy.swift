@@ -96,7 +96,7 @@ extension File.System.Copy {
         }
 
         if options.attributes {
-            copyDirectoryAttributes(from: source, to: destination)
+            setPermissions(sourceInfo, at: destination)
         }
 
         let entries: [File.Directory.Entry]
@@ -139,7 +139,7 @@ extension File.System.Copy {
         }
 
         if options.attributes {
-            copyDirectoryTimestamps(from: source, to: destination)
+            setTimes(sourceInfo, at: destination)
         }
 
         success = true
@@ -214,49 +214,23 @@ extension File.System.Copy {
 
 extension File.System.Copy {
 
-    private static func copyDirectoryAttributes(
-        from source: File.Path,
-        to destination: File.Path
-    ) {
+    private static func setPermissions(_ info: File.System.Metadata.Info, at destination: File.Path) {
         #if !os(Windows)
-
-            let sourceInfo: File.System.Metadata.Info
-            do throws(Kernel.File.Stats.Error) {
-                sourceInfo = try File.System.Stat.info(at: source)
-            } catch {
-                return
-            }
-
             do throws(Kernel.File.Attributes.Error) {
-                try Kernel.File.Attributes.set(sourceInfo.permissions.kernel, at: destination.view)
-            } catch {
-
-            }
+                try Kernel.File.Attributes.set(info.permissions.kernel, at: destination.view)
+            } catch {}
         #endif
     }
 
-    private static func copyDirectoryTimestamps(
-        from source: File.Path,
-        to destination: File.Path
-    ) {
+    private static func setTimes(_ info: File.System.Metadata.Info, at destination: File.Path) {
         #if !os(Windows)
-
-            let sourceInfo: File.System.Metadata.Info
-            do throws(Kernel.File.Stats.Error) {
-                sourceInfo = try File.System.Stat.info(at: source)
-            } catch {
-                return
-            }
-
             do throws(Kernel.File.Times.Error) {
                 try Kernel.File.Times.set(
-                    access: sourceInfo.times.access,
-                    modification: sourceInfo.times.modification,
+                    access: info.times.access,
+                    modification: info.times.modification,
                     at: destination.view
                 )
-            } catch {
-
-            }
+            } catch {}
         #endif
     }
 }
