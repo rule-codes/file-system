@@ -1,32 +1,20 @@
 import Kernel
+import Product_Macro
 
 extension File.System.Write.Atomic {
 
+    @Memberwise
     public struct Options: Sendable {
 
-        public var strategy: Strategy
+        public var strategy: Strategy = .replaceExisting
 
-        public var durability: File.System.Write.Durability
+        public var durability: File.System.Write.Durability = .full
 
-        public var preservation: Preservation
+        public var preservation: Preservation = .permissions
 
-        public var ownership: Ownership
+        public var ownership: Ownership = .ignore
 
         public var permissions: File.System.Metadata.Permissions?
-
-        public init(
-            strategy: Strategy = .replaceExisting,
-            durability: File.System.Write.Durability = .full,
-            preservation: Preservation = .permissions,
-            ownership: Ownership = .ignore,
-            permissions: File.System.Metadata.Permissions? = nil
-        ) {
-            self.strategy = strategy
-            self.durability = durability
-            self.preservation = preservation
-            self.ownership = ownership
-            self.permissions = permissions
-        }
     }
 }
 
