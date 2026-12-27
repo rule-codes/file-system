@@ -136,6 +136,13 @@ extension `File.System.Metadata.Ownership Tests`.Test.Unit {
     }
 
     @Test
+    func `Ownership is written as the user and then the group, each lowest byte first`() {
+        var buffer: [Byte] = []
+        File.System.Metadata.Ownership.serialize(.init(uid: 0x0102_0304, gid: 5), into: &buffer)
+        #expect(buffer == [4, 3, 2, 1, 5, 0, 0, 0].map(Byte.init(bitPattern:)))
+    }
+
+    @Test
     func `Ownership is equatable`() {
         let ownership1 = File.System.Metadata.Ownership(uid: 501, gid: 20)
         let ownership2 = File.System.Metadata.Ownership(uid: 501, gid: 20)
@@ -155,3 +162,33 @@ extension `File.System.Metadata.Ownership Tests`.Test.Unit {
         }.value
     }
 }
+
+#if !os(Windows)
+    extension `File.System.Metadata.Ownership Tests`.Test.Unit {
+        @Test
+        func `each cause answers only its own questions`() {
+            typealias Failure = File.System.Metadata.Ownership.Error
+            let questions: [KeyPath<Failure, Bool>] = [\.isNotFound, \.isPermissionDenied, \.isReadOnly]
+            let answers: [(Failure, [KeyPath<Failure, Bool>])] = [
+                (.stat(.platform(Error::Error(code: .ENOENT))), [\.isNotFound]),
+                (.stat(.platform(Error::Error(code: .EACCES))), [\.isPermissionDenied]),
+                (.stat(.platform(Error::Error(code: .EIO))), []),
+                (.chown(.path(.notFound)), [\.isNotFound]),
+                (.chown(.path(.loop)), []),
+                (.chown(.permission(.forbidden)), [\.isPermissionDenied]),
+                (.chown(.permission(.notPermitted)), [\.isPermissionDenied]),
+                (.chown(.permission(.readOnlyFilesystem)), [\.isReadOnly]),
+            ]
+            for (error, expected) in answers {
+                #expect(questions.filter { error[keyPath: $0] } == expected, "\(error)")
+            }
+        }
+
+        @Test
+        func `each description names the step and its cause`() {
+            let cause = Error::Error(code: .EIO)
+            #expect("\(File.System.Metadata.Ownership.Error.stat(.platform(cause)))" == "Stat failed: \(cause)")
+            #expect("\(File.System.Metadata.Ownership.Error.chown(.platform(cause)))" == "Chown failed: \(Kernel.File.Chown.Error.platform(cause))")
+        }
+    }
+#endif

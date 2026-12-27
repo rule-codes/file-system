@@ -69,7 +69,7 @@ extension File.System.Move {
         let copyOptions = File.System.Copy.Options(
             overwrite: options.overwrite,
             attributes: true,
-            followSymlinks: true
+            followSymlinks: false
         )
 
         do throws(File.System.Copy.Error) {
@@ -116,19 +116,18 @@ extension File.System.Move {
 
     @discardableResult
     public static func free(from source: File.Path, to destination: File.Path) throws(Error) -> File.Path {
-        guard let folder = destination.parent, let name = destination.lastComponent else {
-            try move(from: source, to: destination)
-            return destination
-        }
+        guard let name = destination.lastComponent else { throw .destinationExists(destination) }
+        var candidate = destination
         var number: Cardinal = .one
         while true {
-            let candidate = folder / name.numbered(number)
             guard candidate != source else { return candidate }
             do throws(Error) {
                 try move(from: source, to: candidate)
                 return candidate
             } catch  where error.isDestinationExists {
                 number = number.add.saturating(.one)
+                let numbered = name.numbered(number)
+                candidate = destination.parent.map { $0 / numbered } ?? File.Path(copying: numbered.view)
             }
         }
     }

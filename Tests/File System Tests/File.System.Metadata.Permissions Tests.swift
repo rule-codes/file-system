@@ -245,9 +245,9 @@ extension `File.System.Metadata.Permissions Tests`.Test.Unit {
     @Test
     func `Binary.Serializable - serialize produces correct bytes`() {
         var buffer: [Byte] = []
-        File.System.Metadata.Permissions.serialize(.owner.read, into: &buffer)
+        File.System.Metadata.Permissions.serialize([.setuid, .owner.all, .group.read], into: &buffer)
 
-        #expect(buffer.count == 2)
+        #expect(buffer == [0xE0, 0x09].map(Byte.init(bitPattern:)))
     }
 
     @Test(.timeLimit(.minutes(1)))
@@ -358,3 +358,33 @@ extension `File.System.Metadata.Permissions Tests`.Test.Unit {
         #expect(!perms.contains(.owner.read))
     }
 }
+
+#if !os(Windows)
+    extension `File.System.Metadata.Permissions Tests`.Test.Unit {
+        @Test
+        func `each cause answers only its own questions`() {
+            typealias Failure = File.System.Metadata.Permissions.Error
+            let questions: [KeyPath<Failure, Bool>] = [\.isNotFound, \.isPermissionDenied, \.isReadOnly]
+            let answers: [(Failure, [KeyPath<Failure, Bool>])] = [
+                (.stat(.platform(Error::Error(code: .ENOENT))), [\.isNotFound]),
+                (.stat(.platform(Error::Error(code: .EACCES))), [\.isPermissionDenied]),
+                (.stat(.platform(Error::Error(code: .EIO))), []),
+                (.chmod(.path(.notFound)), [\.isNotFound]),
+                (.chmod(.path(.loop)), []),
+                (.chmod(.permission(.forbidden)), [\.isPermissionDenied]),
+                (.chmod(.permission(.notPermitted)), [\.isPermissionDenied]),
+                (.chmod(.permission(.readOnlyFilesystem)), [\.isReadOnly]),
+            ]
+            for (error, expected) in answers {
+                #expect(questions.filter { error[keyPath: $0] } == expected, "\(error)")
+            }
+        }
+
+        @Test
+        func `each description names the step and its cause`() {
+            let cause = Error::Error(code: .EIO)
+            #expect("\(File.System.Metadata.Permissions.Error.stat(.platform(cause)))" == "Stat failed: \(cause)")
+            #expect("\(File.System.Metadata.Permissions.Error.chmod(.platform(cause)))" == "Chmod failed: \(Kernel.File.Attributes.Error.platform(cause))")
+        }
+    }
+#endif

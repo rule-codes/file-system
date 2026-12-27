@@ -236,3 +236,60 @@ extension `File.System.Create.Directory Tests`.Test.Unit {
     }
 
 #endif
+
+#if !os(Windows)
+    extension `File.System.Create.Directory Tests`.Test.Unit {
+        @Test
+        func `each cause answers only its own questions`() {
+            typealias Failure = File.System.Create.Directory.Error
+            let questions: [KeyPath<Failure, Bool>] = [\.isAlreadyExists, \.isPermissionDenied, \.isParentNotFound, \.isReadOnly, \.isNoSpace]
+            let answers: [(Failure, [KeyPath<Failure, Bool>])] = [
+                (.mkdir(.exists), [\.isAlreadyExists]),
+                (.mkdir(.permission), [\.isPermissionDenied]),
+                (.mkdir(.notFound), [\.isParentNotFound]),
+                (.mkdir(.notDirectory), [\.isParentNotFound]),
+                (.mkdir(.readOnly), [\.isReadOnly]),
+                (.mkdir(.noSpace), [\.isNoSpace]),
+                (.mkdir(.loop), []),
+            ]
+            for (error, expected) in answers {
+                #expect(questions.filter { error[keyPath: $0] } == expected, "\(error)")
+            }
+        }
+
+        @Test
+        func `each cause carries the code the kernel gave it`() {
+            let codes: [(Kernel.Directory.Create.Error, Error::Error.Code)] = [
+                (.notFound, .ENOENT), (.permission, .EACCES), (.exists, .EEXIST), (.notDirectory, .ENOTDIR), (.readOnly, .EROFS),
+                (.noSpace, .ENOSPC), (.loop, .ELOOP), (.nameTooLong, .ENAMETOOLONG), (.platform(Error::Error(code: .EIO)), .EIO),
+            ]
+            for (cause, code) in codes {
+                #expect(File.System.Create.Directory.Error.mkdir(cause).code == code)
+            }
+        }
+
+        @Test(.timeLimit(.minutes(1)))
+        func `a path through a folder it makes is made whole`() throws {
+            try File.Directory.temporary { dir in
+                let path = dir.path / "new" / ".." / "beside"
+                try File.System.Create.Directory.create(at: path, intermediates: .created)
+                #expect(File.System.Stat.isDirectory(at: dir.path / "new"))
+                #expect(File.System.Stat.isDirectory(at: dir.path / "beside"))
+            }
+        }
+
+        @Test(.timeLimit(.minutes(1)))
+        func `a link to nowhere in the place of a folder is refused`() throws {
+            try File.Directory.temporary { dir in
+                let link = dir.path / "link"
+                try File.System.Link.Symbolic.create(at: link, pointingTo: "nowhere")
+                #expect(throws: File.System.Create.Directory.Error.mkdir(.exists)) {
+                    try File.System.Create.Directory.create(at: link, intermediates: .created)
+                }
+                #expect(throws: File.System.Parent.Check.Error.creationFailed(path: link, underlying: .mkdir(.exists))) {
+                    try File.System.Parent.Check.verify(link, intermediates: .created)
+                }
+            }
+        }
+    }
+#endif

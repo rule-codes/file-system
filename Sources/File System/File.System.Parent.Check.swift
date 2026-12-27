@@ -29,13 +29,12 @@ extension File.System.Parent.Check {
                         return
                     }
                     throw .missing(path: path)
-                } else if code.isInvalidPath {
-                    throw .invalidPath(path: path)
-                } else if code.isNetworkNotFound {
-                    throw .networkPathNotFound(path: path)
-                } else {
-                    throw .statFailed(path: path, operation: .stat, code: code)
                 }
+                #if os(Windows)
+                    if code.isInvalidPath { throw .invalidPath(path: path) }
+                    if code.isNetworkNotFound { throw .networkPathNotFound(path: path) }
+                #endif
+                throw .statFailed(path: path, operation: .stat, code: code)
 
             case .handle:
                 throw .statFailed(path: path, operation: .stat, code: .posix(0))

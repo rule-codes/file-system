@@ -385,6 +385,9 @@ extension `File.Usage Tests`.Test {
         #endif
         #expect(File.System.Parent.Check.Error.missing(path: path).description.contains(named))
         #expect(File.System.Parent.Check.Error.accessDenied(path: path).description.contains(named))
+        #expect(File.System.Parent.Check.Error.notDirectory(path: path).description.contains(named))
+        #expect(File.System.Parent.Check.Error.invalidPath(path: path).description.contains(named))
+        #expect(File.System.Parent.Check.Error.networkPathNotFound(path: path).description.contains(named))
         #expect(File.System.Canonical.Error.resolution(.path(.notFound)).description.hasPrefix("Path canonicalization failed"))
         #expect(File.System.Read.Range.Error.open(.path(.notFound)).description.contains("\(Kernel.File.Open.Error.path(.notFound))"))
         #expect(File.System.Metadata.Permissions.Error.chmod(.path(.notFound)).description.hasPrefix("Chmod failed"))

@@ -1,5 +1,6 @@
 import File_System_Test_Support
 import Kernel
+import Kernel_File
 import Testing
 
 @testable import File_System
@@ -305,3 +306,33 @@ extension `File.System.Move Tests`.Test.Integration {
         }
     }
 }
+
+#if !os(Windows)
+    extension `File.System.Move Tests`.Test.Unit {
+        @Test
+        func `each cause answers only its own questions`() {
+            typealias Failure = File.System.Move.Error
+            let questions: [KeyPath<Failure, Bool>] = [\.isSourceNotFound, \.isDestinationExists, \.isPermissionDenied]
+            let answers: [(Failure, [KeyPath<Failure, Bool>])] = [
+                (.destinationExists("/file"), [\.isDestinationExists]),
+                (.rename(.notFound), [\.isSourceNotFound]),
+                (.rename(.permission), [\.isPermissionDenied]),
+                (.copy(.sourceNotFound), [\.isSourceNotFound]),
+                (.copy(.destinationExists), [\.isDestinationExists]),
+                (.copy(.permissionDenied), [\.isPermissionDenied]),
+                (.copy(.isDirectory), []),
+                (.cleanup(.permission), [\.isPermissionDenied]),
+                (.cleanup(.notFound), []),
+            ]
+            for (error, expected) in answers {
+                #expect(questions.filter { error[keyPath: $0] } == expected, "\(error)")
+            }
+        }
+
+        @Test
+        func `each description names the step and its cause`() {
+            #expect("\(File.System.Move.Error.copy(.isDirectory))" == "Copy failed (cross-device): \(File.System.Copy.Error.isDirectory)")
+            #expect("\(File.System.Move.Error.cleanup(.busy))" == "Source cleanup failed after copy: \(Kernel.File.Delete.Error.busy)")
+        }
+    }
+#endif

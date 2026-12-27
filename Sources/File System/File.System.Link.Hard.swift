@@ -8,38 +8,33 @@ extension File.System.Link {
 extension File.System.Link.Hard.Error {
 
     public var isSourceNotFound: Bool {
-        if case .link(let e) = self {
-            return e == .notFound
+        switch self {
+        case .link(let e): e == .notFound
         }
-        return false
     }
 
     public var isPermissionDenied: Bool {
-        if case .link(let e) = self {
-            return e == .permission
+        switch self {
+        case .link(let e): e == .permission
         }
-        return false
     }
 
     public var isAlreadyExists: Bool {
-        if case .link(let e) = self {
-            return e == .exists
+        switch self {
+        case .link(let e): e == .exists
         }
-        return false
     }
 
     public var isCrossDevice: Bool {
-        if case .link(let e) = self {
-            return e == .crossDevice
+        switch self {
+        case .link(let e): e == .crossDevice
         }
-        return false
     }
 
     public var isDirectory: Bool {
-        if case .link(let e) = self {
-            return e == .isDirectory
+        switch self {
+        case .link(let e): e == .isDirectory
         }
-        return false
     }
 }
 

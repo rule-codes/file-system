@@ -136,3 +136,24 @@ extension `File.System.Link.Symbolic Tests` {
         }
     }
 #endif
+
+#if !os(Windows)
+    extension `File.System.Link.Symbolic Tests`.Test.Unit {
+        @Test
+        func `each cause answers only its own questions`() {
+            typealias Failure = File.System.Link.Symbolic.Error
+            let questions: [KeyPath<Failure, Bool>] = [\.isAlreadyExists, \.isPermissionDenied, \.isParentNotFound, \.isReadOnly]
+            let answers: [(Failure, [KeyPath<Failure, Bool>])] = [
+                (.symlink(.exists), [\.isAlreadyExists]),
+                (.symlink(.permission), [\.isPermissionDenied]),
+                (.symlink(.notFound), [\.isParentNotFound]),
+                (.symlink(.notDirectory), [\.isParentNotFound]),
+                (.symlink(.readOnly), [\.isReadOnly]),
+                (.symlink(.loop), []),
+            ]
+            for (error, expected) in answers {
+                #expect(questions.filter { error[keyPath: $0] } == expected, "\(error)")
+            }
+        }
+    }
+#endif

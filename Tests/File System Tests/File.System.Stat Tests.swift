@@ -312,5 +312,58 @@ struct `File.System.Stat Creation Tests` {
                 #expect(try File.System.Stat.creation(at: path, links: .unfollowed) == made)
             }
         }
+
+        @Test(.timeLimit(.minutes(1)))
+        func `a link to nowhere has a creation time of its own`() throws {
+            try File.Directory.temporary { dir in
+                let link = dir.path / "link"
+                try File.System.Link.Symbolic.create(at: link, pointingTo: "nowhere")
+                let found = try Kernel.File.Statx.get(path: link.view, mask: .birthTime, options: .noFollow)
+                #expect((try File.System.Stat.creation(at: link, links: .unfollowed) != nil) == found.mask.contains(.birthTime))
+            }
+        }
+    }
+#endif
+
+#if !os(Windows)
+    extension `File.System.Stat Tests`.Test.Unit {
+        @Test(.timeLimit(.minutes(1)))
+        func `each kind of file the kernel names is told as it is`() throws {
+            let past = try Time.Instant(secondsSinceUnixEpoch: 0, nanosecondFraction: 0)
+            let kinds: [(Kernel.File.Stats.Kind, File.System.Metadata.Kind)] = [
+                (.regular, .regular), (.directory, .directory), (.link(.symbolic), .symbolicLink), (.device(.block), .blockDevice),
+                (.device(.character), .characterDevice), (.fifo, .fifo), (.socket, .socket), (.unknown, .regular),
+            ]
+            for (kind, expected) in kinds {
+                let stats = Kernel.File.Stats(
+                    size: 0,
+                    type: kind,
+                    permissions: .init(rawValue: 0),
+                    uid: 0,
+                    gid: 0,
+                    inode: 0,
+                    device: 0,
+                    linkCount: 1,
+                    accessTime: past,
+                    modificationTime: past,
+                    changeTime: past
+                )
+                #expect(File.System.Stat.makeInfo(from: stats).type == expected)
+            }
+        }
+
+        @Test(.timeLimit(.minutes(1)))
+        func `a path is a file, a folder or a link, and a missing one is none of them`() throws {
+            try File.Directory.temporary { dir in
+                let file = dir.path / "file"
+                let link = dir.path / "link"
+                try File.System.Write.Atomic.write([Byte](utf8: "text"), to: file)
+                try File.System.Link.Symbolic.create(at: link, pointingTo: "file")
+                for (path, expected) in [(file, [true, false, false]), (dir.path, [false, true, false]), (link, [true, false, true]), (dir.path / "gone", [false, false, false])] {
+                    let stat = File(path).stat
+                    #expect([stat.isFile, stat.isDirectory, stat.isSymlink] == expected)
+                }
+            }
+        }
     }
 #endif

@@ -8,31 +8,27 @@ extension File.System.Link {
 extension File.System.Link.Symbolic.Error {
 
     public var isAlreadyExists: Bool {
-        if case .symlink(let e) = self {
-            return e == .exists
+        switch self {
+        case .symlink(let e): e == .exists
         }
-        return false
     }
 
     public var isPermissionDenied: Bool {
-        if case .symlink(let e) = self {
-            return e == .permission
+        switch self {
+        case .symlink(let e): e == .permission
         }
-        return false
     }
 
     public var isParentNotFound: Bool {
-        if case .symlink(let e) = self {
-            return e == .notFound || e == .notDirectory
+        switch self {
+        case .symlink(let e): e == .notFound || e == .notDirectory
         }
-        return false
     }
 
     public var isReadOnly: Bool {
-        if case .symlink(let e) = self {
-            return e == .readOnly
+        switch self {
+        case .symlink(let e): e == .readOnly
         }
-        return false
     }
 }
 

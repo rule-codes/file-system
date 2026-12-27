@@ -132,3 +132,27 @@ extension `File.System.Canonical Tests`.Test.Unit {
         }
     }
 #endif
+
+#if !os(Windows)
+    extension `File.System.Canonical Tests`.Test.Unit {
+        @Test
+        func `each cause answers only its own questions`() {
+            typealias Failure = File.System.Canonical.Error
+            let questions: [KeyPath<Failure, Bool>] = [\.isNotFound, \.isLoop]
+            let answers: [(Failure, [KeyPath<Failure, Bool>])] = [
+                (.resolution(.path(.notFound)), [\.isNotFound]),
+                (.resolution(.path(.loop)), [\.isLoop]),
+                (.resolution(.platform(Error::Error(code: .EIO))), []),
+            ]
+            for (error, expected) in answers {
+                #expect(questions.filter { error[keyPath: $0] } == expected, "\(error)")
+            }
+        }
+
+        @Test
+        func `the description of another failure names its cause`() {
+            let cause = Path::Path.Canonical.Error.platform(Error::Error(code: .EIO))
+            #expect("\(File.System.Canonical.Error.resolution(cause))" == "Path canonicalization failed: \(cause)")
+        }
+    }
+#endif

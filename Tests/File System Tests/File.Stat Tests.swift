@@ -23,3 +23,17 @@ extension `File.Stat Tests`.Test {
         }
     }
 }
+
+#if !os(Windows)
+    extension `File.Stat Tests`.Test {
+        @Test(.timeLimit(.minutes(1)))
+        func `a path that loops is an error, not a missing file`() throws {
+            try File.Directory.temporary { dir in
+                let link = dir.path / "link"
+                try File.System.Link.Symbolic.create(at: link, pointingTo: "link")
+                #expect(throws: Kernel.File.Stats.Error.self) { try File(link).stat.existing() }
+                #expect(try File(link).stat.existing(links: .unfollowed)?.type == .symbolicLink)
+            }
+        }
+    }
+#endif

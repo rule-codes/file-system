@@ -127,3 +127,22 @@ extension `File.System.Read.Full Tests`.`Bytes Test`.Unit {
         }
     }
 }
+
+#if !os(Windows)
+    extension `File.System.Move Tests`.Test.Unit {
+        @Test(.timeLimit(.minutes(1)))
+        func `A free move to the root, which is always taken and has no name to number, fails`() throws {
+            try File.Directory.temporary { dir in
+                let path = dir.path / "file"
+                try File.System.Write.Atomic.write([Byte](utf8: "text"), to: path)
+                #expect(throws: File.System.Move.Error.destinationExists("/")) { try File.System.Move.free(from: path, to: "/") }
+                #expect(File.System.Stat.isFile(at: path))
+            }
+        }
+
+        @Test(.timeLimit(.minutes(1)))
+        func `A free move of a name without a folder keeps to that name`() throws {
+            #expect(try File.System.Move.free(from: "file", to: "file") == "file")
+        }
+    }
+#endif
