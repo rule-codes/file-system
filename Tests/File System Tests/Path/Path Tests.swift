@@ -96,12 +96,21 @@ extension `Path Tests` {
             #expect(path.extension == nil)
         }
 
-        @Test(arguments: [("a.txt", "txt", "a"), ("a.", nil, "a."), (".a", nil, ".a"), ("a", nil, "a")] as [(Swift.String, Swift.String?, Swift.String)])
-        func `A dot at either end of a name starts no extension`(name: Swift.String, suffix: Swift.String?, stem: Swift.String) throws {
+        @Test(arguments: [("a.txt", "txt", "a"), (".a", nil, ".a"), ("a", nil, "a")] as [(Swift.String, Swift.String?, Swift.String)])
+        func `A dot at the start of a name starts no extension`(name: Swift.String, suffix: Swift.String?, stem: Swift.String) throws {
             let component = try Path.Component(name)
             #expect(component.extension?.string == suffix)
             #expect(component.stem.string == stem)
         }
+
+        #if !os(Windows)
+            @Test
+            func `A dot at the end of a name starts no extension`() throws {
+                let component = try Path.Component("a." as Swift.String)
+                #expect(component.extension == nil)
+                #expect(component.stem.string == "a.")
+            }
+        #endif
 
         @Test
         func `Stem of file`() throws {
