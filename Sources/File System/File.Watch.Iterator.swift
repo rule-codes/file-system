@@ -30,12 +30,7 @@
                     state = try File.Watch.State(path: path, existed: existed, options: options)
                     self.state = state
                 }
-                let result = await withTaskCancellationHandler {
-                    await state.next()
-                } onCancel: {
-                    state.resume()
-                }
-                switch result {
+                switch await state.next() {
                 case .success(let change): return change
                 case .failure(let error): throw error
                 }

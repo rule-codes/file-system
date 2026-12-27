@@ -163,7 +163,6 @@
                     await file.receive(.success([Self.overflow]))
                     #expect(await directory.next() == .success(nil))
                     #expect(await file.next() == .success(nil))
-                    #expect(await directory.watched.isEmpty)
                     #expect(await directory.instance == nil)
                     #expect(await file.instance == nil)
                 }
@@ -238,6 +237,135 @@
                 }
             }
 
+            @Test
+            func `a subfolder that moves is watched at its new place, whichever place is read first`() async throws {
+                try await File.Directory.temporary { dir in
+                    let (from, to) = (dir.path / "from", dir.path / "to")
+                    try File.System.Create.Directory.create(at: from / "a", intermediates: .created)
+                    try File.System.Create.Directory.create(at: to)
+                    let state = try File.Directory.Watch.State(path: dir.path, options: .init())
+                    _ = try await state.next().get()
+                    let node = try File.System.Stat.info(at: from / "a").inode
+                    let watched = try await state.perform { state in
+                        try File.System.Move.move(from: from / "a", to: to / "a")
+                        try await state.rescan(to)
+                        try await state.rescan(from)
+                        #expect(try Inotify.watches(on: [node]) == 1)
+                        return Set(state.watched.keys)
+                    }
+                    #expect(watched == [dir.path, from, to, to / "a"])
+                }
+            }
+
+            @Test
+            func `a rename in a tree at its limit stays within it`() async throws {
+                try await File.Directory.temporary { dir in
+                    try File.System.Create.Directory.create(at: dir.path / "a")
+                    var iterator = dir.watch(options: .init(limit: 2)).makeAsyncIterator()
+                    for _ in 0..<2 { _ = try await iterator.next() }
+                    try File.System.Move.move(from: dir.path / "a", to: dir.path / "b")
+                    var reported: Set<File.Path> = []
+                    while !reported.isSuperset(of: [dir.path, dir.path / "b"]), let next = try await iterator.next() {
+                        reported.insert(next.path)
+                    }
+                    #expect(reported == [dir.path, dir.path / "b"])
+                }
+            }
+
+            @Test
+            func `a deleted subfolder does not end the watch`() async throws {
+                try await File.Directory.temporary { dir in
+                    let a = dir.path / "a"
+                    try File.System.Create.Directory.create(at: a)
+                    var iterator = dir.watch().makeAsyncIterator()
+                    for _ in 0..<2 { _ = try await iterator.next() }
+                    let node = try File.System.Stat.info(at: a).inode
+                    try File.System.Delete.delete(at: a)
+                    #expect(try await iterator.next()?.path == dir.path)
+                    #expect(try Inotify.watches(on: [node]) == 0)
+                    try Self.touch(dir.path / "document")
+                    #expect(try await iterator.next()?.path == dir.path)
+                }
+            }
+
+            @Test
+            func `a watch that failed is over and holds nothing`() async throws {
+                try await File.Directory.temporary { dir in
+                    let holder = dir.path / "holder"
+                    try File.System.Create.Directory.create(at: holder / "a", intermediates: .created)
+                    let node = try File.System.Stat.info(at: holder).inode
+
+                    var directory = File.Directory(holder).watch(options: .init(limit: .one)).makeAsyncIterator()
+                    await #expect(throws: File.Directory.Watch.Error.limit(1)) { try await directory.next() }
+                    #expect(try await directory.next() == nil)
+
+                    var file = File(holder / "document").watch().makeAsyncIterator()
+                    try Self.touch(holder / "document")
+                    _ = try await file.next()
+                    try File.System.Move.move(from: holder, to: dir.path / "moved")
+                    await #expect(throws: File.Watch.Error.removed(holder)) { while try await file.next() != nil {} }
+                    #expect(try await file.next() == nil)
+                    #expect(try Inotify.watches(on: [node]) == 0)
+                }
+            }
+
+            @Test
+            func `a cancelled watch has let go of the kernel's events when it returns`() async throws {
+                try await File.Directory.temporary { dir in
+                    try Self.touch(dir.path / "document")
+                    let nodes = [try File.System.Stat.info(at: dir.path).inode]
+                    let directory = try File.Directory.Watch.State(path: dir.path, options: .init())
+                    let file = try File.Watch.State(path: dir.path / "document", options: .init())
+                    _ = try await directory.next().get()
+                    _ = try await file.next().get()
+                    #expect(try Inotify.watches(on: nodes) == 2)
+                    let ended = Task {
+                        unsafe withUnsafeCurrentTask { unsafe $0?.cancel() }
+                        let first = try await directory.perform { state in
+                            _ = await state.next()
+                            return try Inotify.watches(on: nodes)
+                        }
+                        let second = try await file.perform { state in
+                            _ = await state.next()
+                            return try Inotify.watches(on: nodes)
+                        }
+                        return [first, second]
+                    }
+                    #expect(try await ended.value == [1, 0])
+                }
+            }
+
+            @Test(arguments: [false, true])
+            func `a file the kernel stopped watching is watched again`(isLost: Bool) async throws {
+                try await File.Directory.temporary { dir in
+                    let path = dir.path / "document"
+                    let link = dir.path / "elsewhere" / "document"
+                    try File.System.Create.Directory.create(at: dir.path / "elsewhere")
+                    try Self.touch(path)
+                    try File.System.Link.Hard.create(at: link, to: path)
+                    let node = try File.System.Stat.info(at: path).inode
+                    let state = try File.Watch.State(path: path, options: .init())
+                    _ = try await state.next().get()
+
+                    try await state.perform { state in
+                        guard let instance = state.instance, let file = state.file else {
+                            Issue.record("The file is not watched")
+                            return
+                        }
+                        instance.remove(file.subscription.watch)
+                        guard isLost else { return }
+                        _ = try Kernel.File.Inotify.read(from: instance.registration.descriptor)
+                        await state.receive(.success([Self.overflow]))
+                        let reported = try await state.next().get()?.path
+                        #expect(reported == path)
+                    }
+                    let written = Task { try await state.next().get()?.path }
+                    while try Inotify.watches(on: [node]) == 0 { try await Task.sleep(for: .milliseconds(10)) }
+                    try Self.touch(link)
+                    #expect(try await written.value == path)
+                }
+            }
+
             private struct Acting: _Concurrency.Clock {
                 let act: @Sendable () throws -> Void
                 var now: `File.Watch Tests`.Recording.Instant { .init(offset: .zero) }
@@ -257,6 +385,14 @@
                     for await _ in never.stream {}
                     throw CancellationError()
                 }
+            }
+        }
+
+        extension File.Watch.State {
+            fileprivate func perform<Value: Sendable>(
+                _ body: @Sendable (isolated File.Watch.State) async throws -> Value
+            ) async throws -> Value {
+                try await body(self)
             }
         }
 

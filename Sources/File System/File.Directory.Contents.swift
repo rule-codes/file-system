@@ -39,7 +39,6 @@ extension File.Directory.Contents {
         } catch {
             throw .left(mapKernelError(error, path: path))
         }
-        defer { stream.close() }
 
         while true {
             let kernelEntry: Kernel.Directory.Entry?

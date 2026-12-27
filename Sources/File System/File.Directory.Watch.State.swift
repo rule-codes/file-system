@@ -90,10 +90,6 @@
                 }
             }
 
-            nonisolated internal func resume() {
-                signal.resume()
-            }
-
             private func advance() async throws(File.Directory.Watch.Error) -> File.Directory? {
                 if !started {
                     started = true
@@ -128,16 +124,12 @@
                     return
                 }
 
-                var present: Set<File.Path> = []
-                for entry in entries where entry.type == .directory && admits(entry) {
-                    guard let child = entry.validPath else { continue }
-                    present.insert(child)
-                    if watched[child] == nil {
-                        try await watch(subtree: child)
-                    }
-                }
+                let present = Set(entries.filter { $0.type == .directory && admits($0) }.compactMap(\.validPath))
                 for child in watched.keys where child.parent == path && !present.contains(child) {
                     await drop(child)
+                }
+                for child in present where watched[child] == nil {
+                    try await watch(subtree: child)
                 }
                 queue(path)
             }

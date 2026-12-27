@@ -22,6 +22,14 @@
             }
         }
 
+        extension File.Directory.Watch.State {
+            func perform<Value: Sendable>(
+                _ body: @Sendable (isolated File.Directory.Watch.State) async throws -> Value
+            ) async throws -> Value {
+                try await body(self)
+            }
+        }
+
         extension File.Directory.Watch.Test {
 
             static func touch(_ path: File.Path) throws(Either<Kernel.File.Open.Error, Kernel.Close.Error>) {
@@ -406,11 +414,14 @@
                     let state = try File.Directory.Watch.State(path: dir.path, options: .init())
                     #expect(try await state.next().get()?.path == dir.path)
 
-                    try File.System.Delete.delete(at: a, contents: .deleted)
-                    try await state.rescan(dir.path)
+                    let (pending, watched) = try await state.perform { state in
+                        try File.System.Delete.delete(at: a, contents: .deleted)
+                        try await state.rescan(dir.path)
+                        return (state.pending, Array(state.watched.keys))
+                    }
 
-                    #expect(await state.pending == [dir.path])
-                    #expect(await Array(state.watched.keys) == [dir.path])
+                    #expect(pending == [dir.path])
+                    #expect(watched == [dir.path])
                 }
             }
 

@@ -27,10 +27,7 @@
                     throw .open(path, failure)
                 }
 
-                let former = paths.updateValue(path, forKey: watch)
-                if let former, former != path {
-                    await drop(former)
-                }
+                paths[watch] = path
                 watched[path] = File.Watch.Subscription(watch: watch)
                 queue(path)
                 return true
@@ -83,7 +80,7 @@
                     await scan()
                     return
                 }
-                for path in changed where path == root || watched[path] != nil {
+                for path in changed where watched[path] != nil {
                     do throws(File.Directory.Watch.Error) {
                         try await rescan(path)
                     } catch {
@@ -115,9 +112,6 @@
 
             internal func finish() async {
                 finished = true
-                watched.removeAll()
-                paths.removeAll()
-                pending.removeAll()
                 if let removed = instance.take() {
                     await removed.close()
                 }

@@ -10,10 +10,6 @@ extension File.Directory {
             self._stream = stream
             self._basePath = basePath
         }
-
-        deinit {
-            _stream.close()
-        }
     }
 }
 

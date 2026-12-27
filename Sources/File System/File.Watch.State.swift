@@ -97,10 +97,6 @@
                 }
             }
 
-            nonisolated internal func resume() {
-                signal.resume()
-            }
-
             private func advance() async throws(File.Watch.Error) -> File? {
                 if !started {
                     started = true
@@ -173,16 +169,15 @@
 
             private func finish() async {
                 finished = true
-                await release([parent.take(), file.take()].compactMap { $0 })
-                #if os(Linux)
+                #if os(Linux) || os(Windows)
+                    #if os(Windows)
+                        requests.removeAll()
+                    #endif
                     if let removed = instance.take() {
                         await removed.close()
                     }
-                #elseif os(Windows)
-                    requests.removeAll()
-                    if let removed = instance.take() {
-                        await removed.close()
-                    }
+                #else
+                    await release([parent.take(), file.take()].compactMap { $0 })
                 #endif
             }
         }
