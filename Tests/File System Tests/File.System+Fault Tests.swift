@@ -101,6 +101,15 @@
         }
 
         @Test(.timeLimit(.minutes(1)))
+        func `a free move numbers a taken name that has no folder`() throws {
+            let error = try Kernel.Fault.rename.error(.EEXIST) {
+                let path = try File.System.Move.free(from: "file 2", to: "file")
+                #expect(path == "file 2")
+            }
+            #expect(error == nil)
+        }
+
+        @Test(.timeLimit(.minutes(1)))
         func `a folder that cannot be listed is neither deleted nor copied`() throws {
             try File.Directory.temporary { dir in
                 let folder = dir.path / "folder"

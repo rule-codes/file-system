@@ -117,17 +117,17 @@ extension File.System.Move {
     @discardableResult
     public static func free(from source: File.Path, to destination: File.Path) throws(Error) -> File.Path {
         guard let name = destination.lastComponent else { throw .destinationExists(destination) }
-        let folder = destination.parent
+        var candidate = destination
         var number: Cardinal = .one
         while true {
-            let numbered = name.numbered(number)
-            let candidate = folder.map { $0 / numbered } ?? File.Path(copying: numbered.view)
             guard candidate != source else { return candidate }
             do throws(Error) {
                 try move(from: source, to: candidate)
                 return candidate
             } catch  where error.isDestinationExists {
                 number = number.add.saturating(.one)
+                let numbered = name.numbered(number)
+                candidate = destination.parent.map { $0 / numbered } ?? File.Path(copying: numbered.view)
             }
         }
     }
