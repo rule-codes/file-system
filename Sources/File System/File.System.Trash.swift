@@ -32,7 +32,7 @@ extension File.System {
                 do throws(File.System.Write.Atomic.Error) {
                     try File.System.Write.Atomic.write(entry.span, to: recorded, options: .init(strategy: .noClobber))
                 } catch  where error.isDestinationExists {
-                    number += .one
+                    number = number.add.saturating(.one)
                     continue
                 } catch {
                     throw .forbidden
@@ -46,7 +46,7 @@ extension File.System {
                         try File.System.Delete.delete(at: recorded)
                     } catch {}
                     if error.isDestinationExists {
-                        number += .one
+                        number = number.add.saturating(.one)
                         continue
                     }
                     if error.isSourceNotFound { throw .missing }
