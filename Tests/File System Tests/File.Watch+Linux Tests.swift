@@ -192,22 +192,36 @@
                     try Self.touch(path)
                     let (sleeps, slept) = AsyncStream<Void>.makeStream()
                     var pauses = sleeps.makeAsyncIterator()
+                    let (starts, started) = AsyncStream<Void>.makeStream()
+                    var waits = starts.makeAsyncIterator()
 
                     let file = try File.Watch.State(path: path, options: .init(latency: .seconds(1), clock: Endless(slept: slept)))
                     _ = try await file.next().get()
-                    let changed = Task { await file.next() }
+                    let changed = Task {
+                        try await file.perform { state in
+                            started.yield()
+                            return await state.next()
+                        }
+                    }
+                    await waits.next()
                     try Self.touch(path)
                     await pauses.next()
                     changed.cancel()
-                    #expect(await changed.value == .success(nil))
+                    #expect(try await changed.value == .success(nil))
 
                     let directory = try File.Directory.Watch.State(path: dir.path, options: .init(latency: .seconds(1), clock: Endless(slept: slept)))
                     _ = try await directory.next().get()
-                    let added = Task { await directory.next() }
+                    let added = Task {
+                        try await directory.perform { state in
+                            started.yield()
+                            return await state.next()
+                        }
+                    }
+                    await waits.next()
                     try Self.touch(dir.path / "other")
                     await pauses.next()
                     added.cancel()
-                    #expect(await added.value == .success(nil))
+                    #expect(try await added.value == .success(nil))
                 }
             }
 
@@ -352,7 +366,11 @@
                         }
                         events.remove(file.subscription.watch)
                         guard isLost else { return }
-                        _ = try Kernel.File.Inotify.read(from: events.registration.descriptor)
+                        do throws(Kernel.File.Inotify.Error) {
+                            _ = try Kernel.File.Inotify.read(from: events.registration.descriptor)
+                        } catch {
+                            #expect(error == .wouldBlock)
+                        }
                         await state.receive(.success([Self.overflow]))
                         let reported = try await state.next().get()?.path
                         #expect(reported == path)
