@@ -1,5 +1,6 @@
 import File_System_Test_Support
 import Kernel
+import Standard_Library_Extensions_Test_Support
 import Testing
 
 @testable import File_System
@@ -111,7 +112,7 @@ extension `File.System.Delete Tests`.Test.Unit {
         }
     }
 
-    @Test
+    @Test(.hang)
     func `Deleting a tree succeeds though its entries are deleted elsewhere meanwhile`() async throws {
         try await File.Directory.temporary { dir in
             for round in 0..<20 {

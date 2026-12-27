@@ -75,6 +75,7 @@ let package = Package(
             traits: ["Kernel", "Directory", "IO"]
         ),
         .package(url: "https://github.com/rule-codes/product", branch: "main", traits: ["Macro"]),
+        .package(url: "https://github.com/rule-codes/standard-library-extensions", branch: "main"),
     ],
     targets: [
         .target(
@@ -170,6 +171,7 @@ let package = Package(
                 .target(name: "File System"),
                 .target(name: "File System Interface"),
                 .target(name: "File System Test Support"),
+                .product(name: "Standard Library Extensions Test Support", package: "standard-library-extensions"),
                 .product(name: "Clock Concurrency", package: "clock", condition: .when(traits: ["Watch"])),
                 .product(name: "Either", package: "either"),
                 .product(name: "Glob", package: "glob", condition: .when(traits: ["Glob"])),

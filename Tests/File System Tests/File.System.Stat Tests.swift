@@ -1,5 +1,6 @@
 import File_System_Test_Support
 import Kernel
+import Standard_Library_Extensions_Test_Support
 import Tagged
 import Testing
 
@@ -283,7 +284,7 @@ extension `File.System.Stat Tests`.Test.Unit {
 }
 
 struct `File.System.Stat Creation Tests` {
-    @Test
+    @Test(.hang)
     func `A file is made no later than it is changed, and a missing one gives an error`() throws {
         try File.Directory.temporary { dir in
             let path = dir.path / "made.txt"

@@ -1,5 +1,6 @@
 import File_System_Test_Support
 import Kernel
+import Standard_Library_Extensions_Test_Support
 import Tagged
 import Testing
 
@@ -135,7 +136,7 @@ extension `File.System.Metadata.Ownership Tests`.Test.Unit {
         #expect(!error.isPermissionDenied)
     }
 
-    @Test
+    @Test(.hang)
     func `Ownership is written as the user and then the group, each lowest byte first`() {
         var buffer: [Byte] = []
         File.System.Metadata.Ownership.serialize(.init(uid: 0x0102_0304, gid: 5), into: &buffer)
