@@ -105,12 +105,12 @@
             try File.Directory.temporary { dir in
                 let folder = dir.path / "folder"
                 try File.System.Create.Directory.create(at: folder)
-                let deleteError = try Kernel.Fault.entries.error(.EIO) {
+                let deleteError = try Kernel.Fault.list.error(.EIO) {
                     try File.System.Delete.delete(at: folder, contents: .deleted)
                 }
                 if case .directory = deleteError as? File.System.Delete.Error {} else { Issue.record("\(String(describing: deleteError))") }
                 #expect(File.System.Stat.isDirectory(at: folder))
-                let copyError = try Kernel.Fault.entries.error(.EIO) {
+                let copyError = try Kernel.Fault.list.error(.EIO) {
                     try File.System.Copy.recursive(from: folder, to: dir.path / "copy")
                 }
                 #expect(Self.operation(copyError)?.hasPrefix("Directory read failed") == true)

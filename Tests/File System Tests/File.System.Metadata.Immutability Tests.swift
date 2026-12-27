@@ -6,6 +6,12 @@
 
     import File_System
 
+    #if canImport(Glibc)
+        import Glibc
+    #elseif canImport(Musl)
+        import Musl
+    #endif
+
     @Suite struct `File.System.Metadata.Immutability Tests` {}
 
     extension `File.System.Metadata.Immutability Tests` {
@@ -29,6 +35,38 @@
                 _ = try File.System.Metadata.Immutability.isSet(at: filePath)
             }
         }
+
+        #if !canImport(Darwin)
+            private static func mark(_ path: File.Path, isImmutable: Bool) -> Bool {
+                let get: UInt = 0x8008_6601
+                let set: UInt = 0x4008_6602
+                let immutable: CInt = 0x10
+                let descriptor = unsafe open(Swift.String(path), O_RDONLY)
+                guard descriptor >= 0 else { return false }
+                defer { close(descriptor) }
+                var flags: CInt = 0
+                guard unsafe ioctl(descriptor, .init(truncatingIfNeeded: get), &flags) == 0 else { return false }
+                flags = isImmutable ? flags | immutable : flags & ~immutable
+                return unsafe ioctl(descriptor, .init(truncatingIfNeeded: set), &flags) == 0
+            }
+
+            @Test(.timeLimit(.minutes(1)))
+            func `a file marked immutable is told as such, and a link to it only when followed`() throws {
+                try File.Directory.temporary { dir in
+                    let file = dir.path / "file"
+                    let link = dir.path / "link"
+                    try File.System.Write.Atomic.write([Byte](utf8: "text"), to: file)
+                    try File.System.Link.Symbolic.create(at: link, pointingTo: "file")
+                    guard Self.mark(file, isImmutable: true) else {
+                        try Test.cancel("this user or this file system cannot mark a file immutable")
+                    }
+                    defer { #expect(Self.mark(file, isImmutable: false)) }
+                    #expect(try File.System.Metadata.Immutability.isSet(at: file))
+                    #expect(try File.System.Metadata.Immutability.isSet(at: link))
+                    #expect(try !File.System.Metadata.Immutability.isSet(at: link, links: .unfollowed))
+                }
+            }
+        #endif
 
         #if canImport(Darwin)
             @Test

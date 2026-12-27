@@ -210,6 +210,13 @@ extension `File.Directory.Contents Tests`.Test.Unit {
 }
 
 extension `File.Directory.Contents Tests`.Test.`Edge Case` {
+    @Test func `a stream that was closed is told apart from one that failed`() {
+        #expect(
+            File.Directory.Contents.mapKernelError(.closed, path: "/directory")
+                == .readFailed(errno: 0, message: "Directory stream used after close")
+        )
+    }
+
     @Test func `a Windows code above the largest signed number keeps its bits`() {
         let error = Kernel.Directory.Error.platform(Error::Error(code: .win32(0x8007_0005)))
         guard case .readFailed(let errno, _) = File.Directory.Contents.mapKernelError(error, path: "/a") else {

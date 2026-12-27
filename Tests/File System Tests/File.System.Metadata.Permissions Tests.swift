@@ -245,9 +245,9 @@ extension `File.System.Metadata.Permissions Tests`.Test.Unit {
     @Test
     func `Binary.Serializable - serialize produces correct bytes`() {
         var buffer: [Byte] = []
-        File.System.Metadata.Permissions.serialize(.owner.read, into: &buffer)
+        File.System.Metadata.Permissions.serialize([.setuid, .owner.all, .group.read], into: &buffer)
 
-        #expect(buffer.count == 2)
+        #expect(buffer == [0xE0, 0x09].map(Byte.init(bitPattern:)))
     }
 
     @Test(.timeLimit(.minutes(1)))

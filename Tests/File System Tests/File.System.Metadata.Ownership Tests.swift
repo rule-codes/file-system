@@ -136,6 +136,13 @@ extension `File.System.Metadata.Ownership Tests`.Test.Unit {
     }
 
     @Test
+    func `Ownership is written as the user and then the group, each lowest byte first`() {
+        var buffer: [Byte] = []
+        File.System.Metadata.Ownership.serialize(.init(uid: 0x0102_0304, gid: 5), into: &buffer)
+        #expect(buffer == [4, 3, 2, 1, 5, 0, 0, 0].map(Byte.init(bitPattern:)))
+    }
+
+    @Test
     func `Ownership is equatable`() {
         let ownership1 = File.System.Metadata.Ownership(uid: 501, gid: 20)
         let ownership2 = File.System.Metadata.Ownership(uid: 501, gid: 20)

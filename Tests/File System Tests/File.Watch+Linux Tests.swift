@@ -1,0 +1,357 @@
+#if Watch
+    #if os(Linux) && (arch(x86_64) || arch(arm64))
+        #if canImport(Glibc)
+            import Glibc
+        #elseif canImport(Musl)
+            import Musl
+        #endif
+        import File_System_Test_Support
+        import Kernel
+        import Kernel_Event
+        import Kernel_File
+        import Synchronization
+        import Testing
+        import Thread_Event
+
+        @testable import File_System
+
+        @Suite(.timeLimit(.minutes(1))) struct `File.Watch+Linux Tests` {
+            private static let overflow = Kernel.File.Inotify.Event(watch: nil, mask: .overflow, cookie: .init(rawValue: 0), name: [])
+
+            private static func touch(_ path: File.Path) throws {
+                try File.System.Write.Append.append([Byte](utf8: "text"), to: path)
+            }
+
+            private static func first(_ directory: File.Directory) async -> File.Directory.Watch.Error? {
+                await #expect(throws: File.Directory.Watch.Error.self) {
+                    var iterator = directory.watch().makeAsyncIterator()
+                    while try await iterator.next() != nil {}
+                }
+            }
+
+            private static func first(_ file: File) async -> File.Watch.Error? {
+                await #expect(throws: File.Watch.Error.self) {
+                    var iterator = file.watch().makeAsyncIterator()
+                    while try await iterator.next() != nil {}
+                }
+            }
+
+            @Test
+            func `a watch in a missing directory throws`() async throws {
+                try await File.Directory.temporary { dir in
+                    let missing = dir.path / "missing"
+                    #expect(await Self.first(File.Directory(missing)) == .open(missing, .path(.notFound)))
+                    #expect(await Self.first(File(missing / "document")) == .removed(missing))
+                }
+            }
+
+            @Test
+            func `a file named without a directory is watched in the working directory`() async throws {
+                #expect(try await File.Watch.State(path: "document", options: .init()).directory == ".")
+            }
+
+            @Test
+            func `a directory that moves with its parent is removed`() async throws {
+                try await File.Directory.temporary { dir in
+                    let root = dir.path / "holder" / "root"
+                    try File.System.Create.Directory.create(at: root, intermediates: .created)
+                    var directory = File.Directory(root).watch().makeAsyncIterator()
+                    _ = try await directory.next()
+                    try File.System.Move.move(from: dir.path / "holder", to: dir.path / "moved")
+                    try Self.touch(dir.path / "moved" / "root" / "document")
+                    await #expect(throws: File.Directory.Watch.Error.removed(root)) { try await directory.next() }
+                }
+            }
+
+            @Test
+            func `a file whose directory is renamed is removed`() async throws {
+                try await File.Directory.temporary { dir in
+                    let holder = dir.path / "holder"
+                    try File.System.Create.Directory.create(at: holder)
+                    try Self.touch(holder / "document")
+                    var file = File(holder / "document").watch().makeAsyncIterator()
+                    _ = try await file.next()
+                    try File.System.Move.move(from: holder, to: dir.path / "moved")
+                    await #expect(throws: File.Watch.Error.removed(holder)) { try await file.next() }
+                }
+            }
+
+            @Test
+            func `a new subfolder past the limit throws`() async throws {
+                try await File.Directory.temporary { dir in
+                    var iterator = dir.watch(options: .init(limit: .one)).makeAsyncIterator()
+                    _ = try await iterator.next()
+                    try File.System.Create.Directory.create(at: dir.path / "a")
+                    await #expect(throws: File.Directory.Watch.Error.limit(1)) { try await iterator.next() }
+                }
+            }
+
+            @Test
+            func `after an overflow the tree is read again, and what fails there is thrown`() async throws {
+                try await File.Directory.temporary { dir in
+                    let root = dir.path / "holder" / "root"
+                    try File.System.Create.Directory.create(at: root / "child", intermediates: .created)
+
+                    let admits = Admits()
+                    let options = File.Directory.Watch.Options(limit: .one, descend: { _ in admits.value.load(ordering: .relaxed) })
+                    let limited = try File.Directory.Watch.State(path: root, options: options)
+                    #expect(try await limited.next().get()?.path == root)
+                    admits.value.store(true, ordering: .relaxed)
+                    await limited.receive(.success([Self.overflow]))
+                    #expect(await limited.next() == .failure(.limit(1)))
+
+                    let moved = try File.Directory.Watch.State(path: root, options: .init(descend: { _ in false }))
+                    #expect(try await moved.next().get()?.path == root)
+                    try File.System.Move.move(from: dir.path / "holder", to: dir.path / "moved")
+                    await moved.receive(.success([Self.overflow]))
+                    #expect(await moved.next() == .failure(.removed(root)))
+                }
+            }
+
+            private final class Admits: Sendable {
+                let value = Atomic(false)
+            }
+
+            @Test
+            func `a subfolder whose name is no text is left out`() async throws {
+                try await File.Directory.temporary { dir in
+                    let name = Swift.String(dir.path).utf8.map { CChar(bitPattern: $0) } + [0x2F, -1, 0]
+                    #expect(unsafe mkdir(name, 0o700) == 0)
+                    var iterator = dir.watch().makeAsyncIterator()
+                    #expect(try await iterator.next()?.path == dir.path)
+                    try Self.touch(dir.path / "document")
+                    #expect(try await iterator.next()?.path == dir.path)
+                }
+            }
+
+            @Test
+            func `a subfolder that is gone before it is read is left out`() async throws {
+                try await File.Directory.temporary { dir in
+                    let a = dir.path / "a"
+                    try File.System.Create.Directory.create(at: a)
+                    let state = try File.Directory.Watch.State(path: dir.path, options: .init())
+                    _ = try await state.next().get()
+                    try await state.watch(subtree: dir.path / "missing")
+                    #expect(await Set(state.watched.keys) == [dir.path, a])
+                    try File.System.Move.move(from: a, to: dir.path / "b")
+                    try await state.rescan(a)
+                    #expect(await state.watched[a] == nil)
+                    #expect(await state.pending.contains(a) == false)
+                    try File.System.Delete.delete(at: dir.path, contents: .deleted)
+                    await #expect(throws: File.Directory.Watch.Error.list(dir.path, .pathNotFound(dir.path))) {
+                        try await state.rescan(dir.path)
+                    }
+                }
+            }
+
+            @Test
+            func `events that arrive after the end watch nothing again`() async throws {
+                try await File.Directory.temporary { dir in
+                    try Self.touch(dir.path / "document")
+                    let directory = try File.Directory.Watch.State(path: dir.path, options: .init())
+                    let file = try File.Watch.State(path: dir.path / "document", options: .init())
+                    _ = try await directory.next().get()
+                    _ = try await file.next().get()
+                    let ended = Task {
+                        unsafe withUnsafeCurrentTask { unsafe $0?.cancel() }
+                        return (await directory.next(), await file.next())
+                    }
+                    #expect(await ended.value.0 == .success(nil))
+                    #expect(await ended.value.1 == .success(nil))
+
+                    await directory.receive(.success([Self.overflow]))
+                    await file.receive(.success([Self.overflow]))
+                    #expect(await directory.next() == .success(nil))
+                    #expect(await file.next() == .success(nil))
+                    #expect(await directory.watched.isEmpty)
+                    #expect(await directory.instance == nil)
+                    #expect(await file.instance == nil)
+                }
+            }
+
+            @Test
+            func `a link to its own directory gives way to a file that is watched`() async throws {
+                try await File.Directory.temporary { dir in
+                    let path = dir.path / "document"
+                    try File.System.Link.Symbolic.create(at: path, pointingTo: dir.path)
+                    let state = try File.Watch.State(path: path, options: .init())
+                    _ = try await state.next().get()
+                    try Self.touch(dir.path / "new")
+                    #expect(unsafe rename(Swift.String(dir.path / "new"), Swift.String(path)) == 0)
+                    while await state.file?.node == state.parent?.node { _ = try await state.next().get() }
+                    try File.System.Delete.delete(at: path)
+                    while await state.file != nil { _ = try await state.next().get() }
+                    try Self.touch(path)
+                    #expect(try await state.next().get()?.path == path)
+                }
+            }
+
+            @Test
+            func `a cancellation during the latency ends the watch`() async throws {
+                try await File.Directory.temporary { dir in
+                    let path = dir.path / "document"
+                    try Self.touch(path)
+                    let (sleeps, slept) = AsyncStream<Void>.makeStream()
+                    var pauses = sleeps.makeAsyncIterator()
+
+                    let file = try File.Watch.State(path: path, options: .init(latency: .seconds(1), clock: Endless(slept: slept)))
+                    _ = try await file.next().get()
+                    let changed = Task { await file.next() }
+                    try Self.touch(path)
+                    await pauses.next()
+                    changed.cancel()
+                    #expect(await changed.value == .success(nil))
+
+                    let directory = try File.Directory.Watch.State(path: dir.path, options: .init(latency: .seconds(1), clock: Endless(slept: slept)))
+                    _ = try await directory.next().get()
+                    let added = Task { await directory.next() }
+                    try Self.touch(dir.path / "other")
+                    await pauses.next()
+                    added.cancel()
+                    #expect(await added.value == .success(nil))
+                }
+            }
+
+            @Test
+            func `a change that is undone within the latency is not reported`() async throws {
+                try await File.Directory.temporary { dir in
+                    let path = dir.path / "document"
+                    let away = dir.path / "away"
+                    try Self.touch(path)
+                    let (sleeps, slept) = AsyncStream<Void>.makeStream()
+                    let clock = Acting {
+                        if File.System.Stat.exists(at: away) { try File.System.Move.move(from: away, to: path) }
+                        slept.yield()
+                    }
+                    let state = try File.Watch.State(path: path, options: .init(latency: .seconds(1), clock: clock))
+                    _ = try await state.next().get()
+                    let size = try File.System.Stat.info(at: path).size
+                    let changed = Task {
+                        _ = await state.next()
+                        return try File.System.Stat.info(at: path).size
+                    }
+                    try File.System.Move.move(from: path, to: away)
+                    var pauses = sleeps.makeAsyncIterator()
+                    await pauses.next()
+                    try Self.touch(path)
+                    #expect(try await changed.value > size)
+                }
+            }
+
+            private struct Acting: _Concurrency.Clock {
+                let act: @Sendable () throws -> Void
+                var now: `File.Watch Tests`.Recording.Instant { .init(offset: .zero) }
+                var minimumResolution: Swift.Duration { .zero }
+
+                func sleep(until deadline: `File.Watch Tests`.Recording.Instant, tolerance: Swift.Duration?) async throws { try act() }
+            }
+
+            private struct Endless: _Concurrency.Clock {
+                let slept: AsyncStream<Void>.Continuation
+                let never = AsyncStream<Never>.makeStream()
+                var now: `File.Watch Tests`.Recording.Instant { .init(offset: .zero) }
+                var minimumResolution: Swift.Duration { .zero }
+
+                func sleep(until deadline: `File.Watch Tests`.Recording.Instant, tolerance: Swift.Duration?) async throws {
+                    slept.yield()
+                    for await _ in never.stream {}
+                    throw CancellationError()
+                }
+            }
+        }
+
+        extension `File.Watch+Linux Tests` {
+            @Test
+            func `the kernel's limit on watches is thrown`() async {
+                await #expect(processExitsWith: .success) {
+                    #expect(try Kernel.Fault.watch.error(.ENOSPC) { _ = try Kernel.Event.Actor.shared() } == nil)
+                    try await File.Directory.temporary { dir in
+                        #expect(await Self.first(dir) == .open(dir.path, .handle(.limit(.system))))
+                        #expect(await Self.first(File(dir.path / "document")) == .open(dir.path, .handle(.limit(.system))))
+                    }
+                }
+            }
+
+            @Test
+            func `a directory that goes just before the kernel watches it is removed`() async {
+                await #expect(processExitsWith: .success) {
+                    #expect(try Kernel.Fault.watch.error(.ENOENT) { _ = try Kernel.Event.Actor.shared() } == nil)
+                    try await File.Directory.temporary { dir in
+                        #expect(await Self.first(File(dir.path / "document")) == .removed(dir.path))
+                    }
+                }
+            }
+
+            @Test
+            func `a directory that cannot be listed throws, and a subfolder that cannot be listed stays watched`() async {
+                await #expect(processExitsWith: .success) {
+                    #expect(try Kernel.Fault.open.error(.EACCES) { _ = try Kernel.Event.Actor.shared() } == nil)
+                    try await File.Directory.temporary { dir in
+                        #expect(await Self.first(dir) == .list(dir.path, .permissionDenied(dir.path)))
+
+                        let a = dir.path / "a"
+                        try File.System.Create.Directory.create(at: a)
+                        let state = try File.Directory.Watch.State(path: dir.path, options: .init())
+                        try await state.watch(subtree: a)
+                        #expect(await Array(state.watched.keys) == [a])
+                    }
+                }
+            }
+
+            @Test
+            func `events that cannot be read end the watch`() async {
+                await #expect(processExitsWith: .success) {
+                    #expect(try Kernel.Fault.events.error(.EIO, onEveryThread: true) {} == nil)
+                    try await File.Directory.temporary { dir in
+                        #expect(await Self.first(dir) == .open(dir.path, .platform(.init(code: .EIO))))
+                        #expect(await Self.first(File(dir.path / "document")) == .removed(dir.path))
+                    }
+                }
+            }
+
+            @Test
+            func `a process without a free descriptor cannot watch`() async {
+                await #expect(processExitsWith: .success) {
+                    try await File.Directory.temporary { dir in
+                        _ = try Kernel.Event.Actor.shared()
+                        var limit = rlimit()
+                        #expect(unsafe getrlimit(__rlimit_resource_t(RLIMIT_NOFILE.rawValue), &limit) == 0)
+                        let former = limit.rlim_cur
+                        limit.rlim_cur = 0
+                        #expect(unsafe setrlimit(__rlimit_resource_t(RLIMIT_NOFILE.rawValue), &limit) == 0)
+                        let directory = await Self.first(dir)
+                        let file = await Self.first(File(dir.path / "document"))
+                        limit.rlim_cur = former
+                        #expect(unsafe setrlimit(__rlimit_resource_t(RLIMIT_NOFILE.rawValue), &limit) == 0)
+                        #expect(directory == .open(dir.path, .handle(.limit(.process))))
+                        #expect(file == .open(dir.path, .handle(.limit(.process))))
+                    }
+                }
+            }
+
+            @Test
+            func `a process whose event source cannot start cannot watch`() async {
+                await #expect(processExitsWith: .success) {
+                    #expect(try Kernel.Fault.poll.error(.EMFILE) { _ = try Kernel.Event.Actor.shared() } != nil)
+                    try await File.Directory.temporary { dir in
+                        guard case .events = await Self.first(dir), case .events = await Self.first(File(dir.path / "document")) else {
+                            Issue.record("The watch started")
+                            return
+                        }
+                    }
+                }
+            }
+
+            @Test
+            func `a watch after the event source ended throws`() async {
+                await #expect(processExitsWith: .success) {
+                    try await Kernel.Event.Actor.shared().shutdown()
+                    try await File.Directory.temporary { dir in
+                        #expect(await Self.first(dir) == .events(.left(.shutdown)))
+                        #expect(await Self.first(File(dir.path / "document")) == .events(.left(.shutdown)))
+                    }
+                }
+            }
+        }
+    #endif
+#endif

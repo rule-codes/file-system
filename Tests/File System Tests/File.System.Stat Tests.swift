@@ -312,6 +312,16 @@ struct `File.System.Stat Creation Tests` {
                 #expect(try File.System.Stat.creation(at: path, links: .unfollowed) == made)
             }
         }
+
+        @Test(.timeLimit(.minutes(1)))
+        func `a link to nowhere has a creation time of its own`() throws {
+            try File.Directory.temporary { dir in
+                let link = dir.path / "link"
+                try File.System.Link.Symbolic.create(at: link, pointingTo: "nowhere")
+                let found = try Kernel.File.Statx.get(path: link.view, mask: .birthTime, options: .noFollow)
+                #expect((try File.System.Stat.creation(at: link, links: .unfollowed) != nil) == found.mask.contains(.birthTime))
+            }
+        }
     }
 #endif
 

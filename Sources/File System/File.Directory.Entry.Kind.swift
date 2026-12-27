@@ -48,22 +48,25 @@ extension File.Directory.Entry.Kind: Binary.Serializable {
 
 extension File.Directory.Entry.Kind {
 
+    internal init(_ kind: Kernel.File.Stats.Kind) {
+        switch kind {
+        case .regular:
+            self = .file
+
+        case .directory:
+            self = .directory
+
+        case .link:
+            self = .symbolicLink
+
+        case .device, .fifo, .socket, .unknown:
+            self = .other
+        }
+    }
+
     internal init(lstat path: File.Path) {
         do throws(Kernel.File.Stats.Error) {
-            let stats = try Kernel.File.Stats.lget(path: path.view)
-            switch stats.type {
-            case .regular:
-                self = .file
-
-            case .directory:
-                self = .directory
-
-            case .link(.symbolic), .link:
-                self = .symbolicLink
-
-            default:
-                self = .other
-            }
+            self.init(try Kernel.File.Stats.lget(path: path.view).type)
         } catch {
             self = .other
         }

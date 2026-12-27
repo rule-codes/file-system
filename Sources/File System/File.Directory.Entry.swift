@@ -1,3 +1,5 @@
+import Kernel
+
 extension File.Directory {
 
     public struct Entry: Sendable {
@@ -30,6 +32,14 @@ extension File.Directory.Entry {
         } catch {
             return nil
         }
+    }
+}
+
+extension File.Directory.Entry {
+
+    internal init(_ entry: Kernel.Directory.Entry, parent: File.Path) {
+        let name = File.Name(from: entry)
+        self.init(name: name, parent: parent, type: entry.type.map(Kind.init) ?? Kind(lstat: parent / name.entryComponent))
     }
 }
 
