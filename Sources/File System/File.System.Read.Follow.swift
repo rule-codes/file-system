@@ -41,10 +41,10 @@ extension File.System.Read.Follow {
         let limit = Swift.max(tail.underlying, 0)
 
         if let position, position.inode == info.inode, position.device == info.device, size >= position.offset,
-            size - position.offset <= limit
+            case let added = size.subtractingReportingOverflow(position.offset).partialValue, added <= limit
         {
             var lines: [[Byte]] = []
-            let skipped = try read(from: position.offset, count: size - position.offset, into: &lines, info: info)
+            let skipped = try read(from: position.offset, count: added, into: &lines, info: info)
             return Batch(lines: lines, continuity: skipped ? .broken : .continuous)
         }
 
@@ -53,20 +53,15 @@ extension File.System.Read.Follow {
         isDiscarding = false
         var lines: [[Byte]] = []
         let first = Swift.max(head.underlying, 0)
-        if isFirst, size <= first.addingReportingOverflow(limit).partialValue {
+        if isFirst, size.subtractingReportingOverflow(first).partialValue <= limit {
             let skipped = try read(from: 0, count: size, into: &lines, info: info)
             return Batch(lines: lines, continuity: skipped ? .broken : .continuous)
         }
-        var isBroken = !isFirst
-        if isFirst {
-            _ = try read(from: 0, count: Swift.min(first, size), into: &lines, info: info)
-            carried = []
-            isBroken = true
-        }
+        if isFirst { _ = try read(from: 0, count: first, into: &lines, info: info) }
         isDiscarding = size > limit
         let start = size > limit ? size - limit - 1 : 0
-        let skipped = try read(from: start, count: size - start, into: &lines, info: info)
-        return Batch(lines: lines, continuity: isBroken || skipped ? .broken : .continuous)
+        _ = try read(from: start, count: size.subtractingReportingOverflow(start).partialValue, into: &lines, info: info)
+        return Batch(lines: lines, continuity: .broken)
     }
 }
 
@@ -84,7 +79,8 @@ extension File.System.Read.Follow {
         } catch {
             throw .read(error)
         }
-        position = Position(offset: offset + Int64(bytes.count), inode: info.inode, device: info.device)
+        let end = offset.addingReportingOverflow(Int64(bytes.count)).partialValue
+        position = Position(offset: end, inode: info.inode, device: info.device)
         return split(bytes, into: &lines)
     }
 
@@ -92,21 +88,22 @@ extension File.System.Read.Follow {
         let newline = Byte(bitPattern: 10)
         let limit = Int(clamping: Swift.max(tail.underlying, 0))
         var skipped = false
-        var start = bytes.startIndex
-        while let end = bytes[start...].firstIndex(of: newline) {
+        var rest = bytes[...]
+        while let end = rest.firstIndex(of: newline) {
+            let line = rest[..<end]
             if isDiscarding {
                 isDiscarding = false
-            } else if carried.count + (end - start) <= limit {
-                lines.append(carried + bytes[start..<end])
+            } else if line.count <= limit.subtractingReportingOverflow(carried.count).partialValue {
+                lines.append(carried + line)
             } else {
                 skipped = true
             }
             carried = []
-            start = end + 1
+            rest = rest[end...].dropFirst()
         }
         guard !isDiscarding else { return skipped }
-        if carried.count + (bytes.endIndex - start) <= limit {
-            carried.append(contentsOf: bytes[start...])
+        if rest.count <= limit.subtractingReportingOverflow(carried.count).partialValue {
+            carried.append(contentsOf: rest)
         } else {
             carried = []
             isDiscarding = true
