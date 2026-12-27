@@ -8,10 +8,10 @@
   },
   {
     "place": "Sources/File System/File.System.Write.swift component unseen",
-    "digest": "bc996bbad2a5d256-1d2b05bd40542521",
+    "digest": "bc996bbad2a5d256-244a17fdcbb50cd9",
     "claim": "safe",
     "reason": "The capacity is total, a sum of counts of the texts and of 2 * count and taken, none of them negative; the call takes every capacity from 0 up.",
-    "writer": 9608
+    "writer": 9766
   },
   {
     "place": "Sources/File System/File.Watch.Options.swift pause unseen",
@@ -22,10 +22,10 @@
   },
   {
     "place": "Sources/File System/File.Watch.Signal.swift resume unseen",
-    "digest": "6cea1033c7ab9be4-29f1d2360278f4ce",
+    "digest": "6cea1033c7ab9be4-7a4e08f4357dec41",
     "claim": "safe",
     "reason": "A continuation stands in state.waiter only when wait() put it there without resuming it, and state.waiter.take() empties it under the lock, so each continuation is resumed once.",
-    "writer": 9608
+    "writer": 9766
   },
   {
     "place": "Sources/File System/IO where Capabilities is File.System.IO.Capabilities.swift completions precondition",

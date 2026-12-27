@@ -348,13 +348,13 @@
                     _ = try await state.next().get()
 
                     try await state.perform { state in
-                        guard let instance = state.instance, let file = state.file else {
+                        guard let events = state.instance, let file = state.file else {
                             Issue.record("The file is not watched")
                             return
                         }
-                        instance.remove(file.subscription.watch)
+                        events.remove(file.subscription.watch)
                         guard isLost else { return }
-                        _ = try Kernel.File.Inotify.read(from: instance.registration.descriptor)
+                        _ = try Kernel.File.Inotify.read(from: events.registration.descriptor)
                         await state.receive(.success([Self.overflow]))
                         let reported = try await state.next().get()?.path
                         #expect(reported == path)
