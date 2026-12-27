@@ -6,11 +6,12 @@
     #endif
 
     import Kernel
+    import Synchronization
 
     extension Kernel {
         enum Fault: Sendable {
             case write, close, stat, pread, flush, flushData, permissions, owner, times, attributes, attribute, random, open, list, events, watch, poll
-            case status, creation, target, link, unlink, folder, removal, mode, rename
+            case status, creation, target, link, unlink, folder, removal, mode, rename, setup
         }
     }
 
@@ -44,6 +45,7 @@
                 case .removal: 84
                 case .mode: 90
                 case .rename: 316
+                case .setup: 425
                 }
             #else
                 switch self {
@@ -73,13 +75,14 @@
                 case .removal: 35
                 case .mode: 53
                 case .rename: 276
+                case .setup: 425
                 }
             #endif
         }
 
-        private func filter(_ code: Int32) -> [UInt64] {
+        private func filter(refusing action: UInt64) -> [UInt64] {
             let allow: UInt64 = 0x06 | 0x7FFF_0000 << 32
-            let refuse: UInt64 = 0x06 | (0x5_0000 | UInt64(code)) << 32
+            let refuse: UInt64 = 0x06 | action << 32
             let load: UInt64 = 0x20
             let argument: UInt64 = 0x20 | 32 << 32
             let spares: UInt64
@@ -99,13 +102,14 @@
         private final class Run {
             let body: () throws -> Void
             let filter: [UInt64]
-            let isShared: Bool
+            let flags: UInt
+            let listener = Atomic<CLong>(0)
             var isInstalled = false
             var error: (any Swift.Error)?
 
-            init(_ filter: [UInt64], isShared: Bool, _ body: @escaping () throws -> Void) {
+            init(_ filter: [UInt64], flags: UInt, _ body: @escaping () throws -> Void) {
                 self.filter = filter
-                self.isShared = isShared
+                self.flags = flags
                 self.body = body
             }
 
@@ -120,12 +124,14 @@
                 #else
                     let seccomp = 277
                 #endif
-                isInstalled = filter.withUnsafeBufferPointer { filter in
-                    guard let start = filter.baseAddress, control(38, 1, 0, 0, 0) == 0 else { return false }
+                let result = filter.withUnsafeBufferPointer { filter -> CLong in
+                    guard let start = filter.baseAddress, control(38, 1, 0, 0, 0) == 0 else { return -1 }
                     return unsafe withUnsafePointer(to: Program(count: UInt16(filter.count), filter: start)) {
-                        isShared ? call(seccomp, 1, 1, UInt(bitPattern: $0)) == 0 : control(22, 2, UInt(bitPattern: $0), 0, 0) == 0
+                        call(seccomp, 1, flags, UInt(bitPattern: $0))
                     }
                 }
+                isInstalled = result >= 0
+                listener.store(isInstalled ? result : -1, ordering: .releasing)
                 guard isInstalled else { return }
                 if case .failure(let error) = Result(catching: body) { self.error = error }
             }
@@ -134,7 +140,22 @@
         struct Unavailable: Swift.Error {}
 
         func error(_ code: Error::Error.Code, onEveryThread isShared: Bool = false, in body: @escaping () throws -> Void) throws -> (any Swift.Error)? {
-            let run = Run(filter(code.posix ?? 0), isShared: isShared, body)
+            try Self.start(Run(filter(refusing: 0x5_0000 | UInt64(code.posix ?? 0)), flags: isShared ? 1 : 0, body)) { _ in }
+        }
+
+        func error(_ code: Error::Error.Code, onCall index: Int, in body: @escaping () throws -> Void) throws -> (any Swift.Error)? {
+            try Self.start(Run(filter(refusing: 0x7FC0_0000), flags: 8, body)) { run in
+                var listener: CLong = 0
+                while listener == 0 {
+                    listener = run.listener.load(ordering: .acquiring)
+                    sched_yield()
+                }
+                guard listener > 0 else { return }
+                Calls(listener: CInt(listener)).answer { $0 == index ? code.posix ?? 0 : nil }
+            }
+        }
+
+        private static func start(_ run: Run, watching: (Run) -> Void) throws -> (any Swift.Error)? {
             var thread = pthread_t()
             let started = unsafe pthread_create(
                 &thread,
@@ -145,8 +166,27 @@
                 },
                 Unmanaged.passUnretained(run).toOpaque()
             )
+            if started == 0 { watching(run) }
             guard started == 0, pthread_join(thread, nil) == 0, run.isInstalled else { throw Unavailable() }
             return run.error
+        }
+    }
+
+    private struct Calls {
+        let listener: CInt
+
+        func answer(with refusal: (Int) -> Int32?) {
+            var count = 0
+            var state = pollfd(fd: listener, events: Int16(POLLIN), revents: 0)
+            while unsafe poll(&state, 1, -1) >= 0, Int32(state.revents) & POLLIN != 0 {
+                var request = [UInt64](repeating: 0, count: 10)
+                guard unsafe ioctl(listener, 0xC050_2100, &request) == 0 else { continue }
+                let refused = refusal(count).map { UInt64(UInt32(bitPattern: -$0)) }
+                var reply: [UInt64] = [request[0], 0, refused ?? 1 << 32]
+                _ = unsafe ioctl(listener, 0xC018_2101, &reply)
+                count += 1
+            }
+            close(listener)
         }
     }
 #endif

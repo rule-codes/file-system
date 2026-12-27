@@ -351,6 +351,7 @@ extension `File.System.Delete Tests`.Test.`Edge Case` {
                 (.stat(.platform(Error::Error(code: .EACCES))), [\.isPermissionDenied]),
                 (.stat(.platform(Error::Error(code: .EIO))), []),
                 (.unlink(.notFound), [\.isNotFound]),
+                (.unlink(.platform(Error::Error(code: .EIO))), []),
                 (.unlink(.permission), [\.isPermissionDenied]),
                 (.unlink(.isDirectory), [\.isDirectory]),
                 (.rmdir(.notFound), [\.isNotFound]),

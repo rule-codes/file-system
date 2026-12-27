@@ -227,6 +227,44 @@
                 let blocking: IO<File.System.IO.Capabilities> = .blocking(on: executor)
                 await #expect(throws: File.System.IO.Error.lease(.absent)) { try await blocking.register(slots: 1, size: 4096) }
             }
+
+            @Test(.timeLimit(.minutes(1)), .enabled(if: Kernel.IO.Uring.isSupported))
+            func `slots are registered once`() async throws {
+                try await Self.withIO(.completions) { io, _ in
+                    try await io.register(slots: 1, size: 4096)
+                    await #expect(throws: File.System.IO.Error.lease(.kernel(.platform(.EBUSY)))) {
+                        try await io.register(slots: 1, size: 4096)
+                    }
+                }
+            }
+
+            #if arch(x86_64) || arch(arm64)
+                @Test(.timeLimit(.minutes(1)))
+                func `the default blocks where the kernel has no completions`() async {
+                    await #expect(processExitsWith: .success) {
+                        let executor = Thread.Executor()
+                        defer { executor.shutdown() }
+                        let error = try Kernel.Fault.setup.error(.ENOSYS) {
+                            let io: IO<File.System.IO.Capabilities> = .default(on: executor)
+                            #expect(io.capabilities.completion == nil)
+                        }
+                        #expect(error == nil)
+                    }
+                }
+
+                @Test(.timeLimit(.minutes(1)))
+                func `the default blocks where the shared queue cannot be made`() async {
+                    await #expect(processExitsWith: .success) {
+                        let executor = Thread.Executor()
+                        defer { executor.shutdown() }
+                        let error = try Kernel.Fault.setup.error(.EMFILE, onCall: 1) {
+                            let io: IO<File.System.IO.Capabilities> = .default(on: executor)
+                            #expect(io.capabilities.completion == nil)
+                        }
+                        #expect(error == nil)
+                    }
+                }
+            #endif
         #endif
     }
 #endif

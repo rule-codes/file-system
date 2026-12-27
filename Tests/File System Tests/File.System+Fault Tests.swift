@@ -4,6 +4,12 @@
     import Kernel_File
     import Testing
 
+    #if canImport(Glibc)
+        import Glibc
+    #elseif canImport(Musl)
+        import Musl
+    #endif
+
     @testable import File_System
 
     @Suite struct `File.System+Fault Tests` {
@@ -207,6 +213,133 @@
                 }
                 #expect(error == nil)
                 #expect(try File.System.Stat.creation(at: "/proc/self/status") == nil)
+            }
+        }
+
+        @Test(.timeLimit(.minutes(1)))
+        func `a call that a signal interrupts is made again`() throws {
+            try File.Directory.temporary { dir in
+                let path = dir.path / "file"
+                let append = try Kernel.Fault.write.error(.EINTR, onCall: 0) {
+                    try File.System.Write.Append.append(Self.text.span, to: path)
+                }
+                #expect(append == nil)
+                #expect(try File(path).read.bytes() == Self.text)
+                let read = try Kernel.Fault.pread.error(.EINTR, onCall: 0) {
+                    let bytes = try File(path).read.bytes()
+                    #expect(bytes == Self.text)
+                }
+                #expect(read == nil)
+            }
+        }
+
+        @Test(.timeLimit(.minutes(1)))
+        func `a write that would have to wait is made again`() throws {
+            try File.Directory.temporary { dir in
+                let path = dir.path / "file"
+                let error = try Kernel.Fault.write.error(.EAGAIN, onCall: 0) {
+                    try File.System.Write.Atomic.write(Self.text, to: path)
+                }
+                #expect(error == nil)
+                #expect(try File(path).read.bytes() == Self.text)
+            }
+        }
+
+        @Test(.timeLimit(.minutes(1)))
+        func `a read tells a folder from another path that does not open`() throws {
+            try File.Directory.temporary { dir in
+                let folder = try Kernel.Fault.open.error(.EIO) { _ = try File(dir.path).read.bytes() }
+                #expect(folder as? File.System.Read.Full.Error == .isDirectory(dir.path))
+                let missing = try Kernel.Fault.open.error(.EIO) { _ = try File(dir.path / "missing").read.bytes() }
+                #expect(missing as? File.System.Read.Full.Error == .open(.platform(Error::Error(code: .EIO))))
+            }
+        }
+
+        @Test(.timeLimit(.minutes(1)))
+        func `a range is read though the size of its file is not known`() throws {
+            try File.Directory.temporary { dir in
+                let path = dir.path / "file"
+                let bytes = [Byte](repeating: Byte(bitPattern: 7), count: 100_000)
+                try File.System.Write.Atomic.write(bytes, to: path)
+                let error = try Kernel.Fault.stat.error(.EIO) {
+                    let range = try File(path).read.bytes(from: .init(0), count: .init(200_000))
+                    #expect(range == bytes)
+                }
+                #expect(error == nil)
+            }
+        }
+
+        @Test(.timeLimit(.minutes(1)), arguments: [Error::Error.Code.EIO, .EAGAIN])
+        func `a temporary name without a random part is refused`(code: Error::Error.Code) throws {
+            let error = try Kernel.Fault.random.error(code) { _ = try File.Path.Temporary.unique(prefix: "a") }
+            #expect(error as? File.Path.Temporary.Error == .random)
+        }
+
+        @Test(.timeLimit(.minutes(1)))
+        func `a random source that is not ready is an input error of the write`() throws {
+            try File.Directory.temporary { dir in
+                let error = try Kernel.Fault.random.error(.EAGAIN) { try File.System.Write.Atomic.write(Self.text, to: dir.path / "file") }
+                guard case .randomGenerationFailed(.io, _, _) = error as? File.System.Write.Atomic.Error else {
+                    Issue.record("\(String(describing: error))")
+                    return
+                }
+            }
+        }
+
+        @Test(.timeLimit(.minutes(1)))
+        func `an account without a home has no support folder and no trash`() async {
+            await #expect(processExitsWith: .success) {
+                for name in ["HOME", "XDG_DATA_HOME"] { unsafe unsetenv(name) }
+                let support = try Kernel.Fault.open.error(.EACCES) { _ = try File.Path.Application.support }
+                #expect(support as? File.Path.Error == .empty)
+                let trash = try Kernel.Fault.open.error(.EACCES) { _ = try File.System.Trash.move("/") }
+                #expect(trash as? File.System.Trash.Error == .unavailable)
+                try File.Directory.temporary { dir in
+                    let error = try Kernel.Fault.open.error(.EACCES) { _ = try File.System.Trash.move(dir.path) }
+                    #expect(error as? File.System.Trash.Error == .unavailable)
+                    #expect(File.System.Stat.isDirectory(at: dir.path))
+                }
+            }
+        }
+
+        @Test(.timeLimit(.minutes(1)))
+        func `a file that cannot be moved to the trash says why, and leaves no record`() async {
+            await #expect(processExitsWith: .success) {
+                try File.Directory.temporary { dir in
+                    let path = dir.path / "Report.txt"
+                    let trash = dir.path / "data" / "Trash"
+                    unsafe setenv("XDG_DATA_HOME", (dir.path / "data").string, 1)
+                    try File(path).write.atomic("kept")
+                    for (code, expected) in [(.ENOENT, .missing), (.EACCES, .forbidden), (.EIO, .unavailable)]
+                        as [(Error::Error.Code, File.System.Trash.Error)]
+                    {
+                        let error = try Kernel.Fault.rename.error(code, onCall: 1) { _ = try File.System.Trash.move(path) }
+                        #expect(error as? File.System.Trash.Error == expected)
+                        #expect(File.System.Stat.exists(at: path))
+                        #expect(try Self.names(in: trash / "info").isEmpty)
+                        #expect(try Self.names(in: trash / "files").isEmpty)
+                    }
+                }
+            }
+        }
+
+        @Test(.timeLimit(.minutes(1)))
+        func `a record that cannot be taken back does not stop the next name`() async {
+            await #expect(processExitsWith: .success) {
+                try File.Directory.temporary { dir in
+                    let path = dir.path / "Report.txt"
+                    let trash = dir.path / "data" / "Trash"
+                    unsafe setenv("XDG_DATA_HOME", (dir.path / "data").string, 1)
+                    try File.System.Create.Directory.create(at: trash / "files", intermediates: .created)
+                    try File(trash / "files" / "Report.txt").write.atomic("taken")
+                    try File(path).write.atomic("moved")
+                    let error = try Kernel.Fault.unlink.error(.EIO) {
+                        let moved = try File.System.Trash.move(path)
+                        #expect(moved == trash / "files" / "Report 2.txt")
+                    }
+                    #expect(error == nil)
+                    #expect(try Self.names(in: trash / "info") == ["Report.txt.trashinfo", "Report 2.txt.trashinfo"])
+                }
             }
         }
     }

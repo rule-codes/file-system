@@ -28,7 +28,7 @@ extension File.System {
             var number: Cardinal = .one
             while true {
                 let numbered = name.numbered(number)
-                let recorded = info / (try component(numbered.string + ".trashinfo"))
+                let recorded = info / File.Path.Component(unchecked: numbered.string + ".trashinfo")
                 do throws(File.System.Write.Atomic.Error) {
                     try File.System.Write.Atomic.write(entry.span, to: recorded, options: .init(strategy: .noClobber))
                 } catch  where error.isDestinationExists {
@@ -58,14 +58,6 @@ extension File.System {
         private static func home() throws(Error) -> File.Path {
             guard let data = Kernel.Folder.data.path else { throw .unavailable }
             return data / "Trash"
-        }
-
-        private static func component(_ name: Swift.String) throws(Error) -> File.Path.Component {
-            do throws(File.Path.Component.Error) {
-                return try File.Path.Component(name)
-            } catch {
-                throw .unavailable
-            }
         }
 
         static func record(_ path: File.Path, at instant: Time.Instant = Time.Instant.realtime()) -> [Byte] {

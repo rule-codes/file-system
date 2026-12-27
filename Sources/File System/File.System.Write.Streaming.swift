@@ -247,10 +247,9 @@ extension File.System.Write.Streaming {
         path: borrowing Path::Path.Borrowed,
         options: Options
     ) throws(Error) -> Context {
-        let pathString = Swift.String(path)
         let resolvedPath: File.Path
         do throws(File.Path.Error) {
-            resolvedPath = try File.Path(pathString)
+            resolvedPath = try File.System.Write.copy(of: path)
         } catch {
             throw .invalidPath(error)
         }

@@ -46,10 +46,9 @@ extension File.System.Write.Atomic {
         to path: borrowing Path::Path.Borrowed,
         options: borrowing Options = Options()
     ) throws(Error) {
-        let pathString = Swift.String(path)
         let resolved: File.Path
         do throws(File.Path.Error) {
-            resolved = try File.Path(pathString)
+            resolved = try File.System.Write.copy(of: path)
         } catch {
             throw .invalidPath(error)
         }
@@ -319,10 +318,7 @@ extension File.System.Write.Atomic {
                 #else
                     let wanted = wantsAttributes
                 #endif
-                guard wanted else { continue }
-                guard let value = try File.System.Metadata.Attributes.get(name, at: source) else {
-                    continue
-                }
+                guard wanted, let value = try File.System.Metadata.Attributes.get(name, at: source) else { continue }
                 try File.System.Metadata.Attributes.set(name, to: value.span, at: destination)
             }
         } catch {

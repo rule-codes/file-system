@@ -14,6 +14,11 @@ extension File.System.Write {
     ) -> (resolved: File.Path, parent: File.Path) {
         (path, path.parent ?? Self.currentDirectory)
     }
+
+    internal static func copy(of path: borrowing Path::Path.Borrowed) throws(File.Path.Error) -> File.Path {
+        _ = try File.Path.Small<256>(Swift.String(path))
+        return File.Path(copying: path)
+    }
 }
 
 extension File.System.Write {
@@ -105,16 +110,13 @@ extension File.System.Write {
 extension File.System.Write {
 
     private static func prefix(of name: File.Path.Component, fitting room: Int) -> Int {
-        guard name.count > room else { return name.count }
-
-        var end = max(room, 0)
-        unsafe name.view.withUnsafePointer { start in
-            #if os(Windows)
-                while end > 0, unsafe start[end] & 0xFC00 == 0xDC00 { end -= 1 }
-            #else
-                while end > 0, unsafe start[end] & 0xC0 == 0x80 { end -= 1 }
-            #endif
-        }
+        let units = name.view.span
+        var end = max(min(units.count, room), 0)
+        #if os(Windows)
+            while end > 0, end < units.count, units[end] & 0xFC00 == 0xDC00 { end -= 1 }
+        #else
+            while end > 0, end < units.count, units[end] & 0xC0 == 0x80 { end -= 1 }
+        #endif
         return end
     }
 
