@@ -56,7 +56,7 @@
                             let count = try await io.read(from: fd, into: &lease, offset: .init(0))
                             let after = Linux.Memory.Allocation.Count.capture()
                             precondition(count == Cardinal(UInt(File.System.IO.Test.payload.count)), "a read into the lease reads the whole file")
-                            calls += after.calls.subtract.saturating(before.calls)
+                            calls = calls.add.saturating(after.calls.subtract.saturating(before.calls))
                         }
                         lease.release()
                         await io.close(consume fd)
