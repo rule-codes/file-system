@@ -107,6 +107,63 @@
         }
 
         @Test(.timeLimit(.minutes(1)))
+        func `a move to another volume of a folder with a pipe fails and leaves the folder whole`() throws {
+            try File.Directory.temporary { dir in
+                let folder = dir.path / "folder"
+                try File.System.Create.Directory.create(at: folder)
+                try File.System.Write.Atomic.write(Self.text, to: folder / "file")
+                try #require(unsafe mkfifo(Swift.String(folder / "pipe"), 0o600) == 0)
+                let error = try Kernel.Fault.rename.error(.EXDEV) {
+                    try File.System.Move.move(from: folder, to: dir.path / "moved")
+                }
+                #expect(error is File.System.Move.Error)
+                #expect(try Self.names(in: folder) == ["file", "pipe"])
+                #expect(try Self.names(in: dir.path) == ["folder"])
+            }
+        }
+
+        @Test(.timeLimit(.minutes(1)))
+        func `a move to another volume keeps its source when the copy cannot be forced to disk`() throws {
+            try File.Directory.temporary { dir in
+                let folder = dir.path / "folder"
+                try File.System.Create.Directory.create(at: folder)
+                try File.System.Write.Atomic.write(Self.text, to: folder / "file")
+                let error = try Kernel.Fault.flush.error(.EIO) {
+                    try File.System.Move.copyAndDelete(from: folder, to: dir.path / "moved", options: .init())
+                }
+                #expect(error is File.System.Move.Error)
+                #expect(try Self.names(in: folder) == ["file"])
+            }
+        }
+
+        @Test(.timeLimit(.minutes(1)))
+        func `every file the package opens for itself is closed in a child process`() throws {
+            try File.Directory.temporary { dir in
+                let file = dir.path / "file"
+                try File.System.Create.Directory.create(at: dir.path / "folder" / "inside", intermediates: .created)
+                let error = try Kernel.Fault.inheritable.error(.EACCES) {
+                    try File.System.Write.Atomic.write(Self.text, to: file)
+                    try File.System.Write.Append.append(Self.text.span, to: file)
+                    _ = try File.System.Read.Full.read(from: file) { $0.count }
+                    _ = try File.System.Read.Range.bytes(at: file, from: 0, count: 4)
+                    try File.System.Copy.copy(from: file, to: dir.path / "copy")
+                    try File.System.Delete.delete(at: dir.path / "folder", contents: .deleted)
+                }
+                #expect(error == nil, "\(String(describing: error))")
+            }
+        }
+
+        @Test(.timeLimit(.minutes(1)), arguments: [Kernel.Fault.flush, .flushData])
+        func `a write without durability asks for no flush`(fault: Kernel.Fault) throws {
+            try File.Directory.temporary { dir in
+                let error = try fault.error(.EIO) {
+                    try File.System.Write.Atomic.write(Self.text, to: dir.path / "file", options: .init(durability: .none))
+                }
+                #expect(error == nil)
+            }
+        }
+
+        @Test(.timeLimit(.minutes(1)))
         func `a free move numbers a taken name that has no folder`() throws {
             let error = try Kernel.Fault.rename.error(.EEXIST) {
                 let path = try File.System.Move.free(from: "file 2", to: "file")

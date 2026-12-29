@@ -148,22 +148,22 @@ extension File.System.Write {
         _ fd: borrowing Kernel.Descriptor,
         durability: File.System.Write.Durability
     ) throws(Self.Error) {
-        switch durability {
-        case .full:
+        switch durability.call {
+        case .fullFlush:
             do throws(Kernel.File.Flush.Error) {
-                try Kernel.File.Flush.flush(fd)
+                try Kernel.File.Flush.full(fd)
             } catch {
                 throw .sync(code: .captured(), "fsync failed: \(error)")
             }
 
-        case .dataOnly:
+        case .dataSync:
             do throws(Kernel.File.Flush.Error) {
                 try Kernel.File.Flush.data(fd)
             } catch {
                 throw .sync(code: .captured(), "data sync failed: \(error)")
             }
 
-        case .none:
+        case nil:
             break
         }
     }
@@ -224,7 +224,7 @@ extension File.System.Write {
                 )
             }
             do throws(Kernel.File.Flush.Error) {
-                try Kernel.File.Flush.flush(fd)
+                try Kernel.File.Flush.full(fd)
             } catch {
                 throw .directory(
                     path: path,

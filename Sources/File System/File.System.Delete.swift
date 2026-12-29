@@ -120,28 +120,87 @@ extension File.System.Delete {
         }
     }
 
-    @usableFromInline
-    internal static func deleteRecursive(
-        at path: File.Path
-    ) throws(Error) {
+    #if os(Windows)
+        @usableFromInline
+        internal static func deleteRecursive(
+            at path: File.Path
+        ) throws(Error) {
 
-        let stream: Kernel.Directory.Stream
-        do throws(Kernel.Directory.Error) {
-            #if os(Windows)
+            let stream: Kernel.Directory.Stream
+            do throws(Kernel.Directory.Error) {
                 stream = try settled { (error: Kernel.Directory.Error) in
                     error == .permission
                 } step: { () throws(Kernel.Directory.Error) in
                     try Kernel.Directory.open(at: path.view)
                 }
-            #else
-                stream = try Kernel.Directory.open(at: path.view)
-            #endif
-        } catch {
-            throw .directory(error)
-        }
-        do {
-            defer { stream.close() }
+            } catch {
+                throw .directory(error)
+            }
+            do {
+                defer { stream.close() }
 
+                while true {
+                    let entry: Kernel.Directory.Entry?
+                    do throws(Kernel.Directory.Error) {
+                        entry = try stream.next()
+                    } catch {
+                        throw .directory(error)
+                    }
+
+                    guard let entry else {
+                        break
+                    }
+
+                    if entry.isDotOrDotDot {
+                        continue
+                    }
+
+                    let childPath = path / File.Name(from: entry).entryComponent
+
+                    do throws(Error) {
+                        if case .directory = entry.type {
+                            try deleteRecursive(at: childPath)
+                        } else {
+                            try unlink(at: childPath)
+                        }
+                    } catch  where error.isNotFound {
+                        continue
+                    }
+                }
+            }
+
+            try rmdir(at: path)
+        }
+    #else
+        @usableFromInline
+        internal static func deleteRecursive(
+            at path: File.Path
+        ) throws(Error) {
+            try deleteRecursive(at: path) { entry in entry.type }
+        }
+
+        internal static func deleteRecursive(
+            at path: File.Path,
+            listed: (Kernel.Directory.Entry) -> Kernel.File.Stats.Kind?
+        ) throws(Error) {
+            let stream: Kernel.Directory.Stream
+            do throws(Kernel.Directory.Error) {
+                stream = try Kernel.Directory.Stream.unfollowed(at: path.view)
+            } catch {
+                throw .directory(error)
+            }
+            do {
+                defer { stream.close() }
+                try empty(stream, listed: listed)
+            }
+
+            try rmdir(at: path)
+        }
+
+        private static func empty(
+            _ stream: Kernel.Directory.Stream,
+            listed: (Kernel.Directory.Entry) -> Kernel.File.Stats.Kind?
+        ) throws(Error) {
             while true {
                 let entry: Kernel.Directory.Entry?
                 do throws(Kernel.Directory.Error) {
@@ -150,28 +209,74 @@ extension File.System.Delete {
                     throw .directory(error)
                 }
 
-                guard let entry else {
-                    break
-                }
+                guard let entry else { return }
 
                 if entry.isDotOrDotDot {
                     continue
                 }
 
-                let childPath = path / File.Name(from: entry).entryComponent
-
                 do throws(Error) {
-                    if case .directory = entry.type {
-                        try deleteRecursive(at: childPath)
-                    } else {
-                        try unlink(at: childPath)
-                    }
+                    try remove(entry, in: stream, listed: listed)
                 } catch  where error.isNotFound {
                     continue
                 }
             }
         }
 
-        try rmdir(at: path)
-    }
+        private static func remove(
+            _ entry: Kernel.Directory.Entry,
+            in stream: Kernel.Directory.Stream,
+            listed: (Kernel.Directory.Entry) -> Kernel.File.Stats.Kind?
+        ) throws(Error) {
+            var isDirectory: Bool
+            if let type = listed(entry) {
+                isDirectory = type == .directory
+            } else {
+                do throws(Kernel.Directory.Remove.Error) {
+                    isDirectory = try stream.isDirectory(entry)
+                } catch {
+                    throw failure(error, directory: false)
+                }
+            }
+
+            if isDirectory {
+                var child: Kernel.Directory.Stream?
+                do throws(Kernel.Directory.Error) {
+                    child = try stream.open(entry)
+                } catch {
+                    guard error == .notDirectory else { throw .directory(error) }
+                }
+                if let child {
+                    defer { child.close() }
+                    try empty(child, listed: listed)
+                }
+                isDirectory = child != nil
+            }
+
+            do throws(Kernel.Directory.Remove.Error) {
+                if isDirectory {
+                    try stream.removeDirectory(entry)
+                } else {
+                    try stream.remove(entry)
+                }
+            } catch {
+                throw failure(error, directory: isDirectory)
+            }
+        }
+
+        private static func failure(_ error: Kernel.Directory.Remove.Error, directory: Bool) -> File.System.Delete.Error {
+            if directory { return .rmdir(error) }
+            switch error {
+            case .notFound: return .unlink(.notFound)
+            case .permission: return .unlink(.permission)
+            case .notDirectory: return .unlink(.notDirectory)
+            case .busy: return .unlink(.busy)
+            case .readOnly: return .unlink(.readOnly)
+            case .loop: return .unlink(.loop)
+            case .nameTooLong: return .unlink(.nameTooLong)
+            case .notEmpty: return .rmdir(error)
+            case .platform(let cause): return .unlink(.platform(cause))
+            }
+        }
+    #endif
 }

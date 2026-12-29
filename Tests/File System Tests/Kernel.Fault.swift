@@ -11,7 +11,7 @@
     extension Kernel {
         enum Fault: Sendable {
             case write, close, stat, pread, flush, flushData, permissions, owner, times, attributes, attribute, open, list, events, watch, poll
-            case status, creation, target, link, unlink, folder, removal, mode, rename, setup, notify
+            case status, creation, target, link, unlink, folder, removal, mode, rename, setup, notify, inheritable
         }
     }
 
@@ -46,6 +46,7 @@
                 case .rename: 316
                 case .notify: 294
                 case .setup: 425
+                case .inheritable: 257
                 }
             #else
                 switch self {
@@ -76,6 +77,7 @@
                 case .rename: 276
                 case .notify: 26
                 case .setup: 425
+                case .inheritable: 56
                 }
             #endif
         }
@@ -88,6 +90,7 @@
             let spares: UInt64
             switch self {
             case .open: spares = 0x45 | 1 << 16 | UInt64(O_CREAT) << 32
+            case .inheritable: spares = 0x45 | 1 << 16 | UInt64(O_CLOEXEC) << 32
             case .events: spares = 0x15 | 1 << 24 | 16384 << 32
             default: return [load, 0x15 | 1 << 24 | number << 32, refuse, allow]
             }

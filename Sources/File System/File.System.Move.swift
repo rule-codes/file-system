@@ -40,24 +40,38 @@ extension File.System.Move {
         options: Options
     ) throws(Self.Error) {
 
-        let isDirectory: Bool
+        let type: Kernel.File.Stats.Kind?
         do throws(Kernel.File.Stats.Error) {
-            isDirectory = try Kernel.File.Stats.lget(path: source.view).type == .directory
+            type = try Kernel.File.Stats.lget(path: source.view).type
         } catch {
-            isDirectory = false
+            type = nil
         }
 
-        if isDirectory {
+        #if !os(Windows)
+            switch type {
+            case .fifo, .socket, .device: throw .copy(.specialFile)
+            default: break
+            }
+        #endif
+
+        if type == .directory {
+            #if !os(Windows)
+                try refuseSpecialEntries(in: source)
+            #endif
+
             let directoryOptions = File.System.Copy.Options(
                 overwrite: options.overwrite,
                 attributes: true,
                 followSymlinks: false
             )
             do throws(File.System.Copy.Error) {
-                try File.System.Copy.recursive(from: source, to: destination, options: directoryOptions)
+                try File.System.Copy.recursive(from: source, to: destination, special: .refused, options: directoryOptions)
             } catch {
                 throw .copy(error)
             }
+            #if !os(Windows)
+                try persist(destination)
+            #endif
             do throws(File.System.Delete.Error) {
                 try File.System.Delete.delete(at: source, contents: .deleted)
             } catch {
@@ -78,12 +92,74 @@ extension File.System.Move {
             throw .copy(error)
         }
 
+        #if !os(Windows)
+            try persist(destination)
+        #endif
+
         do throws(Kernel.File.Delete.Error) {
             try Kernel.File.Delete.delete(source.view)
         } catch {
             throw .cleanup(error)
         }
     }
+
+    #if !os(Windows)
+        private static func refuseSpecialEntries(in folder: File.Path) throws(Self.Error) {
+            for entry in try listing(folder) {
+                switch entry.type {
+                case .directory: try refuseSpecialEntries(in: entry.parent / entry.name.entryComponent)
+                case .other: throw .copy(.specialFile)
+                case .file, .symbolicLink: break
+                }
+            }
+        }
+
+        private static func listing(_ folder: File.Path) throws(Self.Error) -> [File.Directory.Entry] {
+            do throws(File.Directory.Contents.Error) {
+                return try File.Directory.Contents.list(at: File.Directory(folder))
+            } catch {
+                throw .copy(File.System.Copy.mapContentsError(error, source: folder))
+            }
+        }
+
+        private static func persist(_ copy: File.Path) throws(Self.Error) {
+            try persistContents(copy)
+            do throws(File.System.Write.Error) {
+                try File.System.Write.syncDirectory(copy.parent ?? ".")
+            } catch {
+                throw .copy(.operation("Failed to force the copy to disk: \(error)"))
+            }
+        }
+
+        private static func persistContents(_ path: File.Path) throws(Self.Error) {
+            let type: Kernel.File.Stats.Kind
+            do throws(Kernel.File.Stats.Error) {
+                type = try Kernel.File.Stats.lget(path: path.view).type
+            } catch {
+                throw .copy(.operation("Failed to force the copy to disk: \(error)"))
+            }
+
+            guard type == .directory || type == .regular else { return }
+
+            if type == .directory {
+                for entry in try listing(path) {
+                    try persistContents(entry.parent / entry.name.entryComponent)
+                }
+            }
+
+            let descriptor: Kernel.Descriptor
+            do throws(Kernel.File.Open.Error) {
+                descriptor = try Kernel.File.Open.open(path: path.view, mode: .read, permissions: .none, options: [.execClose])
+            } catch {
+                throw .copy(.operation("Failed to force the copy to disk: \(error)"))
+            }
+            do throws(Kernel.File.Flush.Error) {
+                try Kernel.File.Flush.full(descriptor)
+            } catch {
+                throw .copy(.operation("Failed to force the copy to disk: \(error)"))
+            }
+        }
+    #endif
 
     internal static func cleanupError(_ error: File.System.Delete.Error) -> Kernel.File.Delete.Error {
         if case .unlink(let unlink) = error { return unlink }

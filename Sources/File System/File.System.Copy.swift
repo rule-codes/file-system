@@ -40,16 +40,37 @@ extension File.System.Copy {
         to destination: File.Path,
         options: Options = .init()
     ) throws(Error) {
-        try copyRecursive(from: source, to: destination, options: options)
+        try recursive(from: source, to: destination, special: .omitted, options: options)
+    }
+
+    internal static func recursive(
+        from source: File.Path,
+        to destination: File.Path,
+        special: Special,
+        options: Options
+    ) throws(Error) {
+        #if !os(Windows)
+            try refuseOverlap(from: source, to: destination)
+        #endif
+
+        var folders: [Folder] = []
+        try copyRecursive(from: source, to: destination, special: special, folders: &folders, options: options)
+
+        guard options.attributes else { return }
+        for folder in folders {
+            setPermissions(folder.info, at: folder.path)
+            setTimes(folder.info, at: folder.path)
+        }
     }
 }
 
 extension File.System.Copy {
 
-    @usableFromInline
-    internal static func copyRecursive(
+    private static func copyRecursive(
         from source: File.Path,
         to destination: File.Path,
+        special: Special,
+        folders: inout [Folder],
         options: Options
     ) throws(Error) {
 
@@ -95,10 +116,6 @@ extension File.System.Copy {
             }
         }
 
-        if options.attributes {
-            setPermissions(sourceInfo, at: destination)
-        }
-
         let entries: [File.Directory.Entry]
         do throws(File.Directory.Contents.Error) {
             entries = try File.Directory.Contents.list(at: File.Directory(source))
@@ -117,7 +134,7 @@ extension File.System.Copy {
                 try copy(from: sourcePath, to: destPath, options: options)
 
             case .directory:
-                try copyRecursive(from: sourcePath, to: destPath, options: options)
+                try copyRecursive(from: sourcePath, to: destPath, special: special, folders: &folders, options: options)
 
             case .symbolicLink:
                 if options.followSymlinks {
@@ -125,6 +142,8 @@ extension File.System.Copy {
                     try copySymlinkTarget(
                         from: sourcePath,
                         to: destPath,
+                        special: special,
+                        folders: &folders,
                         options: options
                     )
                 } else {
@@ -134,20 +153,23 @@ extension File.System.Copy {
 
             case .other:
 
-                continue
+                #if os(Windows)
+                    continue
+                #else
+                    if special == .refused { throw .specialFile }
+                #endif
             }
         }
 
-        if options.attributes {
-            setTimes(sourceInfo, at: destination)
-        }
-
+        folders.append(Folder(path: destination, info: sourceInfo))
         success = true
     }
 
     private static func copySymlinkTarget(
         from source: File.Path,
         to destination: File.Path,
+        special: Special,
+        folders: inout [Folder],
         options: Options
     ) throws(Error) {
 
@@ -161,14 +183,18 @@ extension File.System.Copy {
 
         switch info.type {
         case .directory:
-            try copyRecursive(from: source, to: destination, options: options)
+            try copyRecursive(from: source, to: destination, special: special, folders: &folders, options: options)
 
         case .regular:
             try copy(from: source, to: destination, options: options)
 
         default:
 
-            break
+            #if os(Windows)
+                break
+            #else
+                if special == .refused { throw .specialFile }
+            #endif
         }
     }
 }
@@ -234,6 +260,57 @@ extension File.System.Copy {
         #endif
     }
 }
+
+#if !os(Windows)
+    extension File.System.Copy {
+
+        private static func refuseOverlap(
+            from source: File.Path,
+            to destination: File.Path
+        ) throws(Error) {
+            guard let from = identity(of: source), from.type == .directory else { return }
+            let to = identity(of: destination)
+            if let to, from.isSameItem(as: to) { throw .sameItem }
+            if try holders(of: destination).contains(where: from.isSameItem) { throw .nestedItem }
+            if let to, try holders(of: source).contains(where: to.isSameItem) { throw .nestedItem }
+        }
+
+        private static func identity(of path: File.Path) -> File.System.Metadata.Info? {
+            do throws(Kernel.File.Stats.Error) {
+                return try File.System.Stat.info(at: path)
+            } catch {
+                return nil
+            }
+        }
+
+        private static func holders(of path: File.Path) throws(Error) -> [File.System.Metadata.Info] {
+            var folder = path
+            while identity(of: folder)?.type != .directory {
+                guard folder != "." else { return [] }
+                folder = folder.parent ?? "."
+            }
+            var holders: [File.System.Metadata.Info] = []
+            var spelling = Swift.String(folder)
+            while let info = identity(of: folder) {
+                if let below = holders.last, below.isSameItem(as: info) { break }
+                holders.append(info)
+                spelling += "/.."
+                do throws(Path::Path.Error) {
+                    folder = try File.Path(validating: spelling)
+                } catch {
+                    throw .operation("Failed to look above \(spelling): \(error)")
+                }
+            }
+            return holders
+        }
+    }
+
+    extension File.System.Metadata.Info {
+        fileprivate func isSameItem(as other: Self) -> Bool {
+            device == other.device && inode == other.inode
+        }
+    }
+#endif
 
 extension File.System.Copy {
 

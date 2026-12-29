@@ -205,7 +205,7 @@ extension File.System.Write.Atomic {
         do throws(Kernel.File.Open.Error) {
 
             var fd: Kernel.Descriptor = .invalid
-            fd = try Kernel.File.Open.open(path: tempPath.view, mode: .readWrite, permissions: permissions, options: [.create, .exclusive])
+            fd = try Kernel.File.Open.open(path: tempPath.view, mode: .readWrite, permissions: permissions, options: [.create, .exclusive, .execClose])
             return TempFile(descriptor: fd, path: tempPath)
         } catch {
             throw .tempFileCreationFailed(

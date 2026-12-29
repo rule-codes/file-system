@@ -333,3 +333,32 @@ extension `File.System.Copy.Recursive Tests` {
         }
     }
 #endif
+
+#if !os(Windows)
+    extension `File.System.Copy.Recursive Tests`.`File.System.Copy.recursive` {
+        @Test(.timeLimit(.minutes(1)))
+        func `A folder without write permission is copied with its contents and mode`() throws {
+            try File.Directory.temporary { dir in
+                let source = dir.path / "source"
+                let inner = source / "inner"
+                let copy = dir.path / "copy"
+                try File.System.Create.Directory.create(at: inner, intermediates: .created)
+                try File.System.Write.Atomic.write([Byte](utf8: "text"), to: inner / "file")
+                let readOnly: File.System.Metadata.Permissions = [.owner.read, .owner.execute]
+                try File.System.Metadata.Permissions.set(readOnly, at: inner)
+                try File.System.Metadata.Permissions.set(readOnly, at: source)
+                defer {
+                    for folder in [source, inner, copy, copy / "inner"] {
+                        do { try File.System.Metadata.Permissions.set([.owner.read, .owner.write, .owner.execute], at: folder) } catch {}
+                    }
+                }
+
+                try File.System.Copy.recursive(from: source, to: copy)
+
+                #expect(try File(copy / "inner" / "file").read.bytes() == [Byte](utf8: "text"))
+                #expect(try File.System.Metadata.Permissions(at: copy) == readOnly)
+                #expect(try File.System.Metadata.Permissions(at: copy / "inner") == readOnly)
+            }
+        }
+    }
+#endif

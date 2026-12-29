@@ -18,7 +18,7 @@ extension File.System.Read.Range {
 
         var descriptor: Kernel.Descriptor = .invalid
         do throws(Kernel.File.Open.Error) {
-            descriptor = try Kernel.File.Open.open(path: path.view, mode: .read, permissions: Kernel.File.Permissions(rawValue: 0), options: [])
+            descriptor = try Kernel.File.Open.open(path: path.view, mode: .read, permissions: Kernel.File.Permissions(rawValue: 0), options: [.execClose])
         } catch {
             throw .open(error)
         }

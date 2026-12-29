@@ -859,3 +859,48 @@ extension `File.System.Copy Tests`.Test.Unit {
         }
     #endif
 #endif
+
+#if !os(Windows)
+    extension `File.System.Copy Tests`.Test.`Edge Case` {
+        @Test(.timeLimit(.minutes(1)), arguments: [true, false])
+        func `a file copied onto itself keeps the source`(overwrite: Bool) throws {
+            try File.Directory.temporary { dir in
+                let file = dir.path / "file"
+                let link = dir.path / "link"
+                try File.System.Write.Atomic.write([Byte](utf8: "text"), to: file)
+                try File.System.Link.Symbolic.create(at: link, pointingTo: "file")
+                for (source, destination) in [(file, file), (file, link), (link, file), (link, link)] {
+                    for followSymlinks in [true, false] {
+                        #expect(throws: File.System.Copy.Error.self) {
+                            try File.System.Copy.copy(from: source, to: destination, options: .init(overwrite: overwrite, followSymlinks: followSymlinks))
+                        }
+                        #expect(try File(file).read.bytes() == [Byte](utf8: "text"))
+                        #expect(try File.System.Link.Read.Target.target(of: link) == "file")
+                    }
+                }
+            }
+        }
+
+        @Test(.timeLimit(.minutes(1)), arguments: [true, false])
+        func `a folder copied onto or into itself keeps the source`(overwrite: Bool) throws {
+            try File.Directory.temporary { dir in
+                let folder = dir.path / "folder"
+                let inner = folder / "inner"
+                let link = dir.path / "link"
+                try File.System.Create.Directory.create(at: inner, intermediates: .created)
+                try File.System.Write.Atomic.write([Byte](utf8: "text"), to: inner / "file")
+                try File.System.Link.Symbolic.create(at: link, pointingTo: "folder")
+                for (source, destination) in [
+                    (folder, folder), (folder, link), (link, folder), (folder, folder / "new"), (folder, inner),
+                    (folder, link / "new"), (link, inner / "new"), (inner, folder),
+                ] {
+                    #expect(throws: File.System.Copy.Error.self, "\(Swift.String(source)) to \(Swift.String(destination))") {
+                        try File.System.Copy.recursive(from: source, to: destination, options: .init(overwrite: overwrite))
+                    }
+                    #expect(try File(inner / "file").read.bytes() == [Byte](utf8: "text"))
+                    #expect(try File.Directory.Contents.names(at: File.Directory(folder)).count == 1)
+                }
+            }
+        }
+    }
+#endif

@@ -11,3 +11,14 @@ extension File.System.Write {
         case none = 2
     }
 }
+
+extension File.System.Write.Durability {
+
+    internal var call: Call? {
+        switch self {
+        case .full: .fullFlush
+        case .dataOnly: .dataSync
+        case .none: nil
+        }
+    }
+}

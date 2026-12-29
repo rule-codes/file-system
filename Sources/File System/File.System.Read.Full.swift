@@ -33,7 +33,7 @@ extension File.System.Read.Full {
 
         var descriptor: Kernel.Descriptor = .invalid
         do throws(Kernel.File.Open.Error) {
-            descriptor = try Kernel.File.Open.open(path: path.view, mode: .read, permissions: Kernel.File.Permissions(rawValue: 0), options: [])
+            descriptor = try Kernel.File.Open.open(path: path.view, mode: .read, permissions: Kernel.File.Permissions(rawValue: 0), options: [.execClose])
         } catch {
             if case .platform = error {
                 let found: Kernel.File.Stats?

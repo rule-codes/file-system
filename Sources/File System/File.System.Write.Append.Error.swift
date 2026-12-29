@@ -105,7 +105,7 @@ extension File.System.Write.Append {
                 path: path.view,
                 mode: .write,
                 permissions: (options.permissions ?? File.System.Metadata.Permissions.default.file).kernel,
-                options: [.create, .append]
+                options: [.create, .append, .execClose]
             )
         } catch {
             throw .open(error)

@@ -16,6 +16,13 @@ extension `File.System.Write.Durability Tests` {
 }
 
 extension `File.System.Write.Durability Tests`.Test.Unit {
+
+    @Test
+    func `each level makes its own call`() {
+        #expect(File.System.Write.Durability.full.call == .fullFlush)
+        #expect(File.System.Write.Durability.dataOnly.call == .dataSync)
+        #expect(File.System.Write.Durability.none.call == nil)
+    }
     @Test
     func `all cases are distinct`() {
         let allCases: [File.System.Write.Durability] = [.full, .dataOnly, .none]

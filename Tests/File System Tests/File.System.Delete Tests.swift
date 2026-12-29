@@ -367,3 +367,66 @@ extension `File.System.Delete Tests`.Test.`Edge Case` {
         }
     }
 #endif
+
+#if !os(Windows)
+    extension `File.System.Delete Tests`.Test.`Edge Case` {
+        @Test(.timeLimit(.minutes(1)))
+        func `a folder swapped for a link during a delete leaves the target untouched`() throws {
+            try File.Directory.temporary { dir in
+                let tree = dir.path / "tree"
+                let target = dir.path / "target"
+                try File.System.Create.Directory.create(at: tree / "inner", intermediates: .created)
+                try File.System.Create.Directory.create(at: target)
+                try File.System.Write.Atomic.write([Byte](utf8: "kept"), to: target / "file")
+
+                var isSwapped = false
+                try File.System.Delete.deleteRecursive(at: tree) { entry in
+                    if !isSwapped {
+                        isSwapped = true
+                        do {
+                            try File.System.Move.move(from: tree / "inner", to: dir.path / "aside")
+                            try File.System.Link.Symbolic.create(at: tree / "inner", pointingTo: "../target")
+                        } catch {
+                            Issue.record(error)
+                        }
+                    }
+                    return entry.type
+                }
+
+                #expect(isSwapped)
+                #expect(!File.System.Stat.exists(at: tree))
+                #expect(try File(target / "file").read.bytes() == [Byte](utf8: "kept"))
+            }
+        }
+
+        @Test(.timeLimit(.minutes(1)))
+        func `a delete given a link to a folder removes nothing through it`() throws {
+            try File.Directory.temporary { dir in
+                let target = dir.path / "target"
+                let link = dir.path / "link"
+                try File.System.Create.Directory.create(at: target)
+                try File.System.Write.Atomic.write([Byte](utf8: "kept"), to: target / "file")
+                try File.System.Link.Symbolic.create(at: link, pointingTo: "target")
+
+                #expect(throws: File.System.Delete.Error.self) {
+                    try File.System.Delete.deleteRecursive(at: link)
+                }
+                #expect(try File(target / "file").read.bytes() == [Byte](utf8: "kept"))
+            }
+        }
+
+        @Test(.timeLimit(.minutes(1)))
+        func `a tree whose entry types are unknown is deleted`() throws {
+            try File.Directory.temporary { dir in
+                let tree = dir.path / "tree"
+                try File.System.Create.Directory.create(at: tree / "a" / "b", intermediates: .created)
+                try File.System.Write.Atomic.write([Byte](utf8: "text"), to: tree / "a" / "b" / "file")
+                try File.System.Link.Symbolic.create(at: tree / "a" / "link", pointingTo: "b")
+
+                try File.System.Delete.deleteRecursive(at: tree) { _ in nil }
+
+                #expect(!File.System.Stat.exists(at: tree))
+            }
+        }
+    }
+#endif
