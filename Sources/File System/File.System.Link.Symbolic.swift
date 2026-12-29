@@ -15,7 +15,7 @@ extension File.System.Link.Symbolic.Error {
 
     public var isPermissionDenied: Bool {
         switch self {
-        case .symlink(let e): e == .permission
+        case .symlink(let e): e.isRefused
         }
     }
 

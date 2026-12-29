@@ -269,6 +269,7 @@ extension File.System.Delete {
             switch error {
             case .notFound: return .unlink(.notFound)
             case .permission: return .unlink(.permission)
+            case .notPermitted: return .unlink(.notPermitted)
             case .notDirectory: return .unlink(.notDirectory)
             case .busy: return .unlink(.busy)
             case .readOnly: return .unlink(.readOnly)

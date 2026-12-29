@@ -33,7 +33,7 @@ extension File.System.Link.Read.Target.Error {
             return false
 
         case .readlink(let e):
-            return e == .permission
+            return e.isRefused
 
         default:
             return false

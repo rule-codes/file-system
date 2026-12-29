@@ -15,7 +15,7 @@ extension File.System.Link.Hard.Error {
 
     public var isPermissionDenied: Bool {
         switch self {
-        case .link(let e): e == .permission
+        case .link(let e): e.isRefused
         }
     }
 

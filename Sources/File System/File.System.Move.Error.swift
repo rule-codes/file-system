@@ -60,15 +60,14 @@ extension File.System.Move.Error {
             return false
 
         case .rename(let e):
-            return e == .permission
+            return e.isRefused
 
         case .copy(let e):
             if case .permissionDenied = e { return true }
             return false
 
         case .cleanup(let e):
-            if case .permission = e { return true }
-            return false
+            return e.isRefused
         }
     }
 }

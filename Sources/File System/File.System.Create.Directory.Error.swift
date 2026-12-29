@@ -18,7 +18,7 @@ extension File.System.Create.Directory.Error {
 
     public var isPermissionDenied: Bool {
         switch self {
-        case .mkdir(let e): e == .permission
+        case .mkdir(let e): e.isRefused
         }
     }
 
@@ -56,15 +56,7 @@ extension File.System.Create.Directory.Error: CustomStringConvertible {
 
         public var code: Error::Error.Code {
             switch self {
-            case .mkdir(.notFound): .ENOENT
-            case .mkdir(.permission): .EACCES
-            case .mkdir(.exists): .EEXIST
-            case .mkdir(.notDirectory): .ENOTDIR
-            case .mkdir(.readOnly): .EROFS
-            case .mkdir(.noSpace): .ENOSPC
-            case .mkdir(.loop): .ELOOP
-            case .mkdir(.nameTooLong): .ENAMETOOLONG
-            case .mkdir(.platform(let error)): error.code
+            case .mkdir(let e): e.code
             }
         }
     }

@@ -41,11 +41,10 @@ extension File.System.Delete.Error {
             return false
 
         case .unlink(let e):
-            if case .permission = e { return true }
-            return false
+            return e.isRefused
 
         case .rmdir(let e):
-            return e == .permission
+            return e.isRefused
 
         case .directory(let e):
             return e == .permission
