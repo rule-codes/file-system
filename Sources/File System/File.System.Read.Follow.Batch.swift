@@ -12,3 +12,5 @@ extension File.System.Read.Follow {
         }
     }
 }
+
+extension File.System.Read.Follow.Batch: Swift.Hashable {}
