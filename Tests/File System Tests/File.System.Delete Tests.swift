@@ -385,7 +385,7 @@ extension `File.System.Delete Tests`.Test.`Edge Case` {
                 try File.System.Delete.deleteRecursive(at: tree) { entry in
                     if !isSwapped {
                         isSwapped = true
-                        do {
+                        do throws(any Swift.Error) {
                             try File.System.Move.move(from: tree / "inner", to: dir.path / "aside")
                             try File.System.Link.Symbolic.create(at: tree / "inner", pointingTo: "../target")
                         } catch {
