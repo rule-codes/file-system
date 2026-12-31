@@ -61,7 +61,7 @@ extension File.System.Read.Full {
         }
 
         do throws(Kernel.IO.Read.Error) {
-            return try File.System.Read.contents(of: descriptor, from: 0, count: Int(stats.size.underlying))
+            return try File.System.Read.contents(of: descriptor, expecting: Int(clamping: stats.size.underlying))
         } catch {
             throw .read(error)
         }

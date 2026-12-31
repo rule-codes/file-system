@@ -1,6 +1,7 @@
 import Either
 import File_System_Test_Support
 import Kernel
+import Standard_Library_Extensions_Test_Support
 import Testing
 
 @testable import File_System
@@ -335,6 +336,33 @@ extension `File.System.Read.Full Tests`.Test.Unit {
                 let error = #expect(throws: File.System.Read.Full.Error.self) { try File(path).read.bytes() }
                 #expect(error?.code == .ELOOP)
                 #expect(error?.isDirectory == false)
+            }
+        }
+    }
+#endif
+
+#if os(Linux)
+    extension `File.System.Read.Full Tests`.Test.`Edge Case` {
+
+        @Test(.hang)
+        func `a file that states no size is read to its end`() throws {
+            let content = try File.System.Read.Full.bytes(at: "/proc/self/status")
+            #expect(Swift.String(decoding: content.map { UInt8(bitPattern: $0) }, as: UTF8.self).contains("Name:"))
+        }
+
+        @Test(.hang, arguments: [0, 1, 4_095, 9_999, 10_000, 10_001, 20_000])
+        func `a stated size that is no longer right is only a first guess`(size: Int) throws {
+            let content = (0..<10_000).map { Byte(UInt8(truncatingIfNeeded: $0)) }
+            try File.Directory.temporary { dir in
+                let path = dir.path / "changed.bin"
+                try File.System.Write.Atomic.write(content.span, to: path)
+                let descriptor = try Kernel.File.Open.open(
+                    path: path.view,
+                    mode: .read,
+                    permissions: Kernel.File.Permissions(rawValue: 0),
+                    options: [.execClose]
+                )
+                #expect(try File.System.Read.contents(of: descriptor, expecting: size) == content)
             }
         }
     }

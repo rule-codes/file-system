@@ -36,4 +36,30 @@ extension File.System.Read {
             }
         }
     }
+
+    internal static func contents(
+        of descriptor: borrowing Kernel.Descriptor,
+        expecting size: Int
+    ) throws(Kernel.IO.Read.Error) -> [Byte] {
+        var contents: [Byte] = []
+        if size > 0, size < Int.max {
+            contents = try [Byte](capacity: size + 1) { output throws(Kernel.IO.Read.Error) in
+                while output.count < size {
+                    guard try Kernel.IO.Read.read(descriptor, into: &output) > 0 else { return }
+                }
+            }
+            guard contents.count > size else { return contents }
+        }
+        try withUnsafeTemporaryAllocation(of: Byte.self, capacity: 4096) { piece throws(Kernel.IO.Read.Error) in
+            var count: Int
+            repeat {
+                var output = unsafe OutputSpan(buffer: piece, initializedCount: 0)
+                _ = try Kernel.IO.Read.read(descriptor, into: &output)
+                count = unsafe output.finalize(for: piece)
+                unsafe contents.append(contentsOf: piece[..<count])
+                unsafe piece[..<count].deinitialize()
+            } while count > 0
+        }
+        return contents
+    }
 }

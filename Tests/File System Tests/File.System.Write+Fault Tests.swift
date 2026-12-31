@@ -181,7 +181,7 @@
                     Issue.record("\(String(describing: stat))")
                     return
                 }
-                let read = try Kernel.Fault.pread.error(cause) { _ = try File(path).read.bytes() }
+                let read = try Kernel.Fault.read.error(cause) { _ = try File(path).read.bytes() }
                 guard case .read = read as? File.System.Read.Full.Error else {
                     Issue.record("\(String(describing: read))")
                     return

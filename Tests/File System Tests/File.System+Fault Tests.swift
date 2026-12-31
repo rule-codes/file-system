@@ -282,7 +282,7 @@
                 }
                 #expect(append == nil)
                 #expect(try File(path).read.bytes() == Self.text)
-                let read = try Kernel.Fault.pread.error(.EINTR, onCall: 0) {
+                let read = try Kernel.Fault.read.error(.EINTR, onCall: 0) {
                     let bytes = try File(path).read.bytes()
                     #expect(bytes == Self.text)
                 }

@@ -10,7 +10,7 @@
 
     extension Kernel {
         enum Fault: Sendable {
-            case write, close, stat, pread, flush, flushData, permissions, owner, times, attributes, attribute, open, list, events, watch, poll
+            case write, close, stat, read, pread, flush, flushData, permissions, owner, times, attributes, attribute, open, list, events, watch, poll
             case status, creation, target, link, unlink, folder, removal, mode, rename, setup, notify, inheritable
         }
     }
@@ -20,6 +20,7 @@
             #if arch(x86_64)
                 switch self {
                 case .events: 0
+                case .read: 0
                 case .write: 1
                 case .close: 3
                 case .stat: 5
@@ -54,6 +55,7 @@
                 case .watch: 27
                 case .list: 61
                 case .events: 63
+                case .read: 63
                 case .write: 64
                 case .close: 57
                 case .stat: 80
