@@ -6,7 +6,7 @@ public import Kernel
 
 extension File.System.Move {
 
-    public enum Error: Swift.Error, Sendable {
+    public enum Error: Swift.Error {
 
         case destinationExists(File.Path)
 

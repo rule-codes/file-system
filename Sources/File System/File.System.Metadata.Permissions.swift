@@ -3,7 +3,7 @@ public import Kernel
 
 extension File.System.Metadata {
 
-    public struct Permissions: OptionSet, Sendable {
+    public struct Permissions: OptionSet {
         public let rawValue: UInt16
 
         public init(rawValue: UInt16) {

@@ -2,7 +2,7 @@ import Binary
 public import Kernel
 
 extension File.System.Metadata.Ownership {
-    public enum Error: Swift.Error, Sendable {
+    public enum Error: Swift.Error {
 
         case stat(Kernel.File.Stats.Error)
 

@@ -3,7 +3,7 @@ import Kernel_File
 
 extension File.System.Write.Append {
 
-    public enum Error: Swift.Error, Sendable {
+    public enum Error: Swift.Error {
 
         case open(Kernel.File.Open.Error)
 

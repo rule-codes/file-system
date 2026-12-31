@@ -2,7 +2,7 @@ public import Kernel
 
 extension File.System.Parent.Check {
 
-    public enum Error: Swift.Error, Equatable, Sendable {
+    public enum Error: Swift.Error, Equatable {
 
         case accessDenied(path: File.Path)
 

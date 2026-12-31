@@ -10,7 +10,7 @@
 
         extension File.Watch {
 
-            public enum Error: Swift.Error, Sendable, Equatable {
+            public enum Error: Swift.Error, Equatable {
 
                 #if !os(Windows)
                     case events(Kernel.Event.Failure)

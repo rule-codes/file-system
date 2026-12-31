@@ -2,7 +2,7 @@ public import Kernel
 
 extension File.Directory.Iterator {
 
-    public enum Error: Swift.Error, Sendable {
+    public enum Error: Swift.Error {
 
         case directory(Kernel.Directory.Error)
     }

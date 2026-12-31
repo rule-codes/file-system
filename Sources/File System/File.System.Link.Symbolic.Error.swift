@@ -1,7 +1,7 @@
 public import Kernel
 
 extension File.System.Link.Symbolic {
-    public enum Error: Swift.Error, Sendable {
+    public enum Error: Swift.Error {
 
         case symlink(Kernel.Link.Symbolic.Error)
     }

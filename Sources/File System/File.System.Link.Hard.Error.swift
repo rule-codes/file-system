@@ -1,7 +1,7 @@
 public import Kernel
 
 extension File.System.Link.Hard {
-    public enum Error: Swift.Error, Sendable {
+    public enum Error: Swift.Error {
 
         case link(Kernel.Link.Error)
     }

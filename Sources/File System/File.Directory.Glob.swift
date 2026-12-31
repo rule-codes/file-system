@@ -4,7 +4,7 @@
 
     extension File.Directory {
 
-        @frozen public struct Glob: Sendable {
+        @frozen public struct Glob {
 
             @usableFromInline
             let directory: File.Directory

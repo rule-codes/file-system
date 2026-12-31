@@ -2,7 +2,7 @@ public import Kernel
 
 extension File.System.Read.Follow {
 
-    public enum Error: Swift.Error, Sendable, Equatable {
+    public enum Error: Swift.Error, Equatable {
 
         case stat(Kernel.File.Stats.Error)
 

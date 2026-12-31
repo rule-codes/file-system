@@ -2,7 +2,7 @@ public import Kernel
 
 extension File.System.Delete {
 
-    public enum Error: Swift.Error, Sendable {
+    public enum Error: Swift.Error {
 
         case stat(Kernel.File.Stats.Error)
 

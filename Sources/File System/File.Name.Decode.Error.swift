@@ -3,7 +3,7 @@ import String_ASCII
 
 extension File.Name.Decode {
 
-    public struct Error: Swift.Error, Sendable, Equatable {
+    public struct Error: Swift.Error, Equatable {
 
         public let name: File.Name
 

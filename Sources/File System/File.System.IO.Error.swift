@@ -7,7 +7,7 @@
 
     extension File.System.IO {
 
-        public enum Error: Swift.Error, Sendable {
+        public enum Error: Swift.Error {
 
             case open(Kernel.File.Open.Error)
 

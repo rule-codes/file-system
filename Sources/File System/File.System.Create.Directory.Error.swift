@@ -2,7 +2,7 @@ public import Kernel
 
 extension File.System.Create.Directory {
 
-    public enum Error: Swift.Error, Equatable, Sendable {
+    public enum Error: Swift.Error, Equatable {
 
         case mkdir(Kernel.Directory.Create.Error)
     }

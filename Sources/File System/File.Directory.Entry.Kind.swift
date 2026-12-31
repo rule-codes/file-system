@@ -3,7 +3,7 @@ import Kernel
 
 extension File.Directory.Entry {
 
-    public enum Kind: Sendable {
+    public enum Kind {
 
         case file
 

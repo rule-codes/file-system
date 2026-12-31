@@ -1,6 +1,6 @@
 extension File.Directory.Contents {
 
-    public enum Error: Swift.Error, Equatable, Sendable {
+    public enum Error: Swift.Error, Equatable {
         case pathNotFound(File.Path)
         case permissionDenied(File.Path)
         case notADirectory(File.Path)

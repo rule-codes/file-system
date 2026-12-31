@@ -2,7 +2,7 @@ public import Kernel
 
 extension File.System.Write.Streaming {
 
-    public enum Error: Swift.Error, Equatable, Sendable {
+    public enum Error: Swift.Error, Equatable {
 
         case parentVerificationFailed(
             path: File.Path,

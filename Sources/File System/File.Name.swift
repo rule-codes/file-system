@@ -7,7 +7,7 @@ import String_ASCII
 
 extension File {
 
-    @frozen public struct Name: Sendable, Equatable, Hashable {
+    @frozen public struct Name: Equatable, Hashable {
 
         @usableFromInline
         package let units: [Path.Char]

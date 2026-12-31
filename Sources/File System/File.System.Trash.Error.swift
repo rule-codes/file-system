@@ -1,6 +1,6 @@
 extension File.System.Trash {
 
-    public enum Error: Swift.Error, Sendable, Equatable {
+    public enum Error: Swift.Error, Equatable {
 
         case missing
 

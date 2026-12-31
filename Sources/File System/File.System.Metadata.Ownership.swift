@@ -3,7 +3,7 @@ public import Kernel
 
 extension File.System.Metadata {
 
-    public struct Ownership: Sendable, Equatable {
+    public struct Ownership: Equatable {
 
         public var uid: Kernel.User.ID
 

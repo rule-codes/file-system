@@ -2,7 +2,7 @@ import Binary
 
 extension File.System.Metadata {
 
-    public enum Kind: Sendable {
+    public enum Kind {
         case regular
         case directory
         case symbolicLink

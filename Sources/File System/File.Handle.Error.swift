@@ -2,7 +2,7 @@ public import Kernel
 
 extension File.Handle {
 
-    public enum Error: Swift.Error, Sendable {
+    public enum Error: Swift.Error {
 
         case write(Kernel.IO.Write.Error)
 

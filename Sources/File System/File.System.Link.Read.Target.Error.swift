@@ -2,7 +2,7 @@ import ISO_9899_String
 public import Kernel
 
 extension File.System.Link.Read.Target {
-    public enum Error: Swift.Error, Sendable {
+    public enum Error: Swift.Error {
 
         case stat(Kernel.File.Stats.Error)
 
