@@ -83,3 +83,5 @@ extension File.System.Read.Full.Error: Swift.Equatable {}
     }
 
 #endif
+
+extension File.System.Read.Full.Error: Swift.Hashable {}

@@ -28,6 +28,8 @@
             #endif
         }
     }
+
+    extension File.System.IO.Error: Swift.Hashable {}
 #endif
 
 #if IO

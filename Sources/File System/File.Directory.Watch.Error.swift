@@ -10,7 +10,7 @@
 
         extension File.Directory.Watch {
 
-            public enum Error: Swift.Error, Sendable, Hashable {
+            public enum Error: Swift.Error, Hashable {
 
                 #if !os(Windows)
                     case events(Kernel.Event.Failure)

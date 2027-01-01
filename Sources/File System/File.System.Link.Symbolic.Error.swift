@@ -8,3 +8,5 @@ extension File.System.Link.Symbolic {
 }
 
 extension File.System.Link.Symbolic.Error: Swift.Equatable {}
+
+extension File.System.Link.Symbolic.Error: Swift.Hashable {}

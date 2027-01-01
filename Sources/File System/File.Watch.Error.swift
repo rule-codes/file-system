@@ -24,5 +24,6 @@
             }
         }
 
+        extension File.Watch.Error: Swift.Hashable {}
     #endif
 #endif

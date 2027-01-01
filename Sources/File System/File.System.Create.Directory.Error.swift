@@ -62,3 +62,5 @@ extension File.System.Create.Directory.Error: CustomStringConvertible {
     }
 
 #endif
+
+extension File.System.Create.Directory.Error: Swift.Hashable {}

@@ -47,3 +47,5 @@ extension File.Handle.Error: CustomStringConvertible {
 }
 
 extension File.Handle.Error: Swift.Equatable {}
+
+extension File.Handle.Error: Swift.Hashable {}

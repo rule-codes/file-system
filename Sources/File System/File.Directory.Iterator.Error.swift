@@ -28,3 +28,5 @@ extension File.Directory.Iterator.Error {
 }
 
 extension File.Directory.Iterator.Error: Swift.Equatable {}
+
+extension File.Directory.Iterator.Error: Swift.Hashable {}

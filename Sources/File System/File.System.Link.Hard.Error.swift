@@ -8,3 +8,5 @@ extension File.System.Link.Hard {
 }
 
 extension File.System.Link.Hard.Error: Swift.Equatable {}
+
+extension File.System.Link.Hard.Error: Swift.Hashable {}

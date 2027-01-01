@@ -74,3 +74,5 @@ extension File.System.Delete.Error {
 }
 
 extension File.System.Delete.Error: Swift.Equatable {}
+
+extension File.System.Delete.Error: Swift.Hashable {}

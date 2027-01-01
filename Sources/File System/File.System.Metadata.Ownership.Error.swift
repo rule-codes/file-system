@@ -11,3 +11,5 @@ extension File.System.Metadata.Ownership {
 }
 
 extension File.System.Metadata.Ownership.Error: Swift.Equatable {}
+
+extension File.System.Metadata.Ownership.Error: Swift.Hashable {}

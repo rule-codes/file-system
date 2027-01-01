@@ -9,3 +9,5 @@ extension File.System.Read.Follow {
         case read(File.System.Read.Range.Error)
     }
 }
+
+extension File.System.Read.Follow.Error: Swift.Hashable {}

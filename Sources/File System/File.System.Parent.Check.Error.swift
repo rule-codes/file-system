@@ -66,3 +66,5 @@ extension File.System.Parent.Check.Error: CustomStringConvertible {
         }
     }
 }
+
+extension File.System.Parent.Check.Error: Swift.Hashable {}

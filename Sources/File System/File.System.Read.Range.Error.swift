@@ -38,3 +38,5 @@ extension File.System.Read.Range.Error: CustomStringConvertible {
 }
 
 extension File.System.Read.Range.Error: Swift.Equatable {}
+
+extension File.System.Read.Range.Error: Swift.Hashable {}

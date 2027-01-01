@@ -13,3 +13,5 @@ extension File.System.Link.Read.Target {
 }
 
 extension File.System.Link.Read.Target.Error: Swift.Equatable {}
+
+extension File.System.Link.Read.Target.Error: Swift.Hashable {}

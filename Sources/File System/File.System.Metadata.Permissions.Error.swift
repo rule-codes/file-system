@@ -11,3 +11,5 @@ extension File.System.Metadata.Permissions {
 }
 
 extension File.System.Metadata.Permissions.Error: Swift.Equatable {}
+
+extension File.System.Metadata.Permissions.Error: Swift.Hashable {}
