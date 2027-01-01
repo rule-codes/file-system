@@ -233,7 +233,7 @@
                     let folder = dir.path / "folder"
                     let state = try File.Directory.Watch.State(path: dir.path, options: .init(latency: .seconds(1), clock: Endless(slept: slept)))
                     _ = try await state.next().get()
-                    let burst = Task { try await state.next().get()?.path }
+                    let burst = await File.Directory.Watch.Test.waiting(state)
                     try Self.touch(dir.path / "first")
                     var pauses = sleeps.makeAsyncIterator()
                     await pauses.next()
@@ -245,7 +245,7 @@
                     }
                     #expect(await state.pending == [dir.path, folder])
                     burst.cancel()
-                    #expect(try await burst.value == nil)
+                    #expect(try await burst.value.get() == nil)
                 }
             }
 

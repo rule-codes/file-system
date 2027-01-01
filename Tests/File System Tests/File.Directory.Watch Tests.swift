@@ -34,6 +34,22 @@
 
         extension File.Directory.Watch.Test {
 
+            static func waiting(
+                _ state: File.Directory.Watch.State
+            ) async -> Task<Result<File.Directory?, File.Directory.Watch.Error>, any Swift.Error> {
+                let (starts, started) = AsyncStream<Void>.makeStream()
+                let next = Task {
+                    try await state.perform { state in
+                        started.yield()
+                        return await state.next()
+                    }
+                }
+                var waits = starts.makeAsyncIterator()
+                await waits.next()
+                _ = await state.finished
+                return next
+            }
+
             static func touch(_ path: File.Path) throws(Either<Kernel.File.Open.Error, Kernel.Close.Error>) {
                 let handle: File.Handle
                 do throws(Kernel.File.Open.Error) {
@@ -508,17 +524,19 @@
                 func `latency reports a burst of changes in a directory once`() async throws {
                     try await File.Directory.temporary { dir in
                         let clock = Clock.Test()
-                        let state = try File.Directory.Watch.State(path: dir.path, options: .init(latency: .seconds(1), clock: clock))
+                        let folder = dir.path / "folder"
+                        try File.System.Create.Directory.create(at: folder)
+                        let state = try File.Directory.Watch.State(path: folder, options: .init(latency: .seconds(1), clock: clock))
                         _ = try await state.next().get()
 
-                        let report = Task { try await state.next().get()?.path }
-                        try File.Directory.Watch.Test.touch(dir.path / "first.pdf")
+                        let report = await File.Directory.Watch.Test.waiting(state)
+                        try File.Directory.Watch.Test.touch(folder / "first.pdf")
                         try await clock.asleep()
-                        try File.Directory.Watch.Test.touch(dir.path / "second.pdf")
+                        try File.Directory.Watch.Test.touch(folder / "second.pdf")
                         await state.signal.wait()
                         await clock.advance(by: .seconds(1))
 
-                        #expect(try await report.value == dir.path)
+                        #expect(try await report.value.get()?.path == folder)
                         #expect(await state.pending.isEmpty)
                     }
                 }
