@@ -14,7 +14,6 @@ extension `File.Directory.Entry Tests` {
         @Suite struct Unit {}
         @Suite struct `Edge Case` {}
         @Suite struct Integration {}
-        @Suite(.serialized) struct Performance {}
     }
 }
 

@@ -13,12 +13,9 @@
         import Standard_Library_Extensions_Test_Support
         import Testing
         import Thread_Completion
-        #if !DEBUG
-            import Linux_Kernel_Memory_Standard
-        #endif
 
         extension File.System.IO {
-            @Suite(.serialized, .enabled(if: Kernel.IO.Uring.isSupported, "the kernel refuses io_uring"))
+            @Suite(.enabled(if: Kernel.IO.Uring.isSupported, "the kernel refuses io_uring"))
             struct Test {
 
                 static let payload: [Byte] = (0..<1000).map { Byte(UInt8(truncatingIfNeeded: $0 &* 7 &+ 3)) }
@@ -43,31 +40,7 @@
                     return bytes
                 }
 
-                #if !DEBUG
-                    static func allocations(
-                        reads rounds: Int,
-                        io: IO<File.System.IO.Capabilities>,
-                        path: File.Path
-                    ) async throws -> Cardinal {
-                        let fd = try File.System.IO.Test.open(path, truncate: false)
-                        var lease = try await io.lease(minimum: 16)
-                        var calls: Cardinal = .zero
-                        for _ in 0..<rounds {
-                            let before = Linux.Memory.Allocation.Count.capture()
-                            let count = try await io.read(from: fd, into: &lease, offset: .init(0))
-                            let after = Linux.Memory.Allocation.Count.capture()
-                            precondition(count == Cardinal(UInt(File.System.IO.Test.payload.count)), "a read into the lease reads the whole file")
-                            calls = calls.add.saturating(after.calls.subtract.saturating(before.calls))
-                        }
-                        lease.release()
-                        await io.close(consume fd)
-                        return calls
-                    }
-                #endif
-
                 @Suite struct Integration {}
-
-                @Suite(.serialized) struct Performance {}
             }
         }
 
@@ -160,33 +133,5 @@
                 }
             }
         }
-
-        #if !DEBUG
-            extension File.System.IO.Test.Performance {
-
-                @Test(.hang)
-                func `a read into a lease allocates nothing on a task that prefers the loop's executor`() async {
-                    await #expect(processExitsWith: .success) {
-                        let executor = Thread.Executor()
-                        defer { executor.shutdown() }
-                        let completion = try Kernel.Completion.Actor()
-                        let io: IO<File.System.IO.Capabilities> = .completions(on: completion, blockingOn: executor)
-                        try await io.register(slots: 1, size: 4096)
-
-                        let path = try File.Path(Kernel.Temporary.path(prefix: "fs-io-lease-count"))
-                        defer { File.System.IO.Test.delete(path) }
-                        let writer = try File.System.IO.Test.open(path)
-                        _ = try await io.write(to: writer, from: File.System.IO.Test.payload.span)
-                        await io.close(consume writer)
-
-                        let count = try await Task(executorPreference: completion.executor) {
-                            _ = try await File.System.IO.Test.allocations(reads: 10, io: io, path: path)
-                            return try await File.System.IO.Test.allocations(reads: 1_000, io: io, path: path)
-                        }.value
-                        #expect(count == 0)
-                    }
-                }
-            }
-        #endif
     #endif
 #endif

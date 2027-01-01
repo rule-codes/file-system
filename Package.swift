@@ -195,7 +195,6 @@ let package = Package(
                     condition: .when(platforms: [.windows], traits: ["Watch"])
                 ),
                 .product(name: "Linux Kernel", package: "linux-kernel", condition: .when(platforms: [.linux])),
-                .product(name: "Linux Kernel Memory Standard", package: "linux-kernel", condition: .when(platforms: [.linux])),
             ]
         ),
     ],

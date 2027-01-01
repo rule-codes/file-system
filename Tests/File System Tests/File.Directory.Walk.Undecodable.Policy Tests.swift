@@ -17,7 +17,6 @@ extension `File.Directory.Walk.Undecodable.Policy Tests` {
         @Suite struct Unit {}
         @Suite struct `Edge Case` {}
         @Suite struct Integration {}
-        @Suite(.serialized) struct Performance {}
     }
 }
 

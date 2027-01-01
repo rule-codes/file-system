@@ -13,7 +13,6 @@ extension `File.System.Metadata.Permissions Tests` {
         @Suite struct Unit {}
         @Suite struct `Edge Case` {}
         @Suite struct Integration {}
-        @Suite(.serialized) struct Performance {}
     }
 }
 

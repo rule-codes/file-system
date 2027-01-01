@@ -16,9 +16,9 @@
     @testable import File_System
 
     extension File.System.Trash {
-        @Suite(.serialized)
+        @Suite
         struct Test {
-            @Suite(.serialized) struct Unit {}
+            @Suite struct Unit {}
         }
     }
 
@@ -40,41 +40,41 @@
         }
 
         @Test(.hang)
-        func `A file moves into the XDG home trash with its record, and a second of its name is numbered`() throws {
-            try File.Directory.temporary { dir in
-                let previous = unsafe getenv("XDG_DATA_HOME").map { unsafe Swift.String(cString: $0) }
-                unsafe setenv("XDG_DATA_HOME", (dir.path / "data").string, 1)
-                defer { if let previous { unsafe setenv("XDG_DATA_HOME", previous, 1) } else { unsafe unsetenv("XDG_DATA_HOME") } }
+        func `A file moves into the XDG home trash with its record, and a second of its name is numbered`() async {
+            await #expect(processExitsWith: .success) {
+                try File.Directory.temporary { dir in
+                    unsafe setenv("XDG_DATA_HOME", (dir.path / "data").string, 1)
 
-                let trash = dir.path / "data" / "Trash"
-                for text in ["first", "second"] {
-                    let bytes = Swift.Array(text.utf8).map(Byte.init(bitPattern:))
-                    try File.System.Write.Atomic.write(bytes.span, to: dir.path / "Report.txt")
-                    _ = try File.System.Trash.move(dir.path / "Report.txt")
+                    let trash = dir.path / "data" / "Trash"
+                    for text in ["first", "second"] {
+                        let bytes = Swift.Array(text.utf8).map(Byte.init(bitPattern:))
+                        try File.System.Write.Atomic.write(bytes.span, to: dir.path / "Report.txt")
+                        _ = try File.System.Trash.move(dir.path / "Report.txt")
+                    }
+                    #expect(!File.System.Stat.exists(at: dir.path / "Report.txt"))
+                    #expect(try Self.text(at: trash / "files" / "Report.txt") == "first")
+                    #expect(try Self.text(at: trash / "files" / "Report 2.txt") == "second")
+                    #expect(try Self.text(at: trash / "info" / "Report 2.txt.trashinfo").contains("Path=\((dir.path / "Report.txt").string)\n"))
                 }
-                #expect(!File.System.Stat.exists(at: dir.path / "Report.txt"))
-                #expect(try Self.text(at: trash / "files" / "Report.txt") == "first")
-                #expect(try Self.text(at: trash / "files" / "Report 2.txt") == "second")
-                #expect(try Self.text(at: trash / "info" / "Report 2.txt.trashinfo").contains("Path=\((dir.path / "Report.txt").string)\n"))
             }
         }
 
         @Test(.hang)
-        func `A file whose name holds a line break moves into the trash under that name, and a second is numbered`() throws {
-            try File.Directory.temporary { dir in
-                let previous = unsafe getenv("XDG_DATA_HOME").map { unsafe Swift.String(cString: $0) }
-                unsafe setenv("XDG_DATA_HOME", (dir.path / "data").string, 1)
-                defer { if let previous { unsafe setenv("XDG_DATA_HOME", previous, 1) } else { unsafe unsetenv("XDG_DATA_HOME") } }
+        func `A file whose name holds a line break moves into the trash under that name, and a second is numbered`() async {
+            await #expect(processExitsWith: .success) {
+                try File.Directory.temporary { dir in
+                    unsafe setenv("XDG_DATA_HOME", (dir.path / "data").string, 1)
 
-                let trash = dir.path / "data" / "Trash"
-                let path = dir.path / File.Path.Component(unchecked: "a\nb.txt".utf8.span)
-                for name in ["a\nb.txt", "a\nb 2.txt"] {
-                    try File.System.Write.Atomic.write([Byte]().span, to: path)
-                    let placed = try File.System.Trash.move(path)
-                    #expect(placed == trash / "files" / File.Path.Component(unchecked: name.utf8.span))
-                    #expect(File.System.Stat.exists(at: placed))
-                    let record = trash / "info" / File.Path.Component(unchecked: (name + ".trashinfo").utf8.span)
-                    #expect(try Self.text(at: record).contains("/a%0Ab.txt\n"))
+                    let trash = dir.path / "data" / "Trash"
+                    let path = dir.path / File.Path.Component(unchecked: "a\nb.txt".utf8.span)
+                    for name in ["a\nb.txt", "a\nb 2.txt"] {
+                        try File.System.Write.Atomic.write([Byte]().span, to: path)
+                        let placed = try File.System.Trash.move(path)
+                        #expect(placed == trash / "files" / File.Path.Component(unchecked: name.utf8.span))
+                        #expect(File.System.Stat.exists(at: placed))
+                        let record = trash / "info" / File.Path.Component(unchecked: (name + ".trashinfo").utf8.span)
+                        #expect(try Self.text(at: record).contains("/a%0Ab.txt\n"))
+                    }
                 }
             }
         }

@@ -12,7 +12,6 @@ extension `File.Directory.Walk.Undecodable.Context Tests` {
         @Suite struct Unit {}
         @Suite struct `Edge Case` {}
         @Suite struct Integration {}
-        @Suite(.serialized) struct Performance {}
     }
 }
 #if os(macOS) || os(Linux)
