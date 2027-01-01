@@ -1,45 +1,38 @@
 [
   {
     "place": "Sources/File System/File.System.Read.swift contents precondition",
-    "digest": "666b8a4362f39e02-4cdb5827c05c87e3",
+    "digest": "ed4bca1bf78e4d0b-6f216d2eb95a6296",
     "claim": "safe",
     "reason": "The count written is total, which starts at 0 and only takes sum.partialValue after the guard has held read > 0, no overflow and sum.partialValue <= raw.count, so it lies between 0 and the size of the buffer.",
-    "writer": 9925
+    "writer": 11723
   },
   {
-    "place": "Sources/File System/File.System.Write.swift component unseen",
-    "digest": "142ed5b708f33db3-503e3525f8612718",
+    "place": "Sources/File System/File.System.Write.swift component precondition",
+    "digest": "5655a74396e2a6fb-2159dfd31fe39b65",
     "claim": "safe",
     "reason": "The capacity is total, a sum of counts of the texts and of 2 * count and taken, none of them negative; the call takes every capacity from 0 up.",
-    "writer": 9925
+    "writer": 11723
   },
   {
     "place": "Sources/File System/File.Watch.Options.swift pause unseen",
-    "digest": "c91637965713000a-f18edadafab50883",
+    "digest": "96701e3f73370851-03bb05a910c76956",
     "claim": "safe",
     "reason": "The clock is handed Swift.min(duration, .seconds(3_155_760_000)), so never a deadline more than a century ahead, which a clock's seconds hold; both callers in State.advance pause only for a latency above zero.",
-    "writer": 9608
+    "writer": 11723
   },
   {
     "place": "Sources/File System/File.Watch.Signal.swift resume unseen",
-    "digest": "6cea1033c7ab9be4-6a4fd87348f5d8c6",
+    "digest": "3f8ae6f2e44d9fa6-960760f7bb71f8f5",
     "claim": "safe",
     "reason": "A continuation stands in state.waiter only when wait() put it there without resuming it, and state.waiter.take() empties it under the lock, so each continuation is resumed once.",
-    "writer": 9925
+    "writer": 11723
   },
   {
     "place": "Sources/File System/IO where Capabilities is File.System.IO.Capabilities.swift completions precondition",
-    "digest": "af74af8638560b17-01d2954036a92c0b",
+    "digest": "23380613240073d4-1969ec3dd8dea4b8",
     "claim": "safe",
     "reason": "The count written is min(buffer.count, initialized + count), so at most the size of the buffer; it is not negative, for initialized is the span's own count and transferred() gives a count no larger than an Int32, whose sum with it does not overflow.",
-    "writer": 9925
-  },
-  {
-    "place": "Sources/File System/Swift.String.swift init unseen",
-    "digest": "454b6a1eceb15a7b-8a5ca95c23fb43e7",
-    "claim": "safe",
-    "reason": "The capacity is message.utf8.count + units.count, two counts that are never negative; the call takes every capacity from 0 up.",
-    "writer": 9925
+    "writer": 11723
   },
   {
     "place": "Sources/File System/File.System.Read.Range.swift File.System.Read.Range.extent result",
