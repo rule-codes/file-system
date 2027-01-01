@@ -4,12 +4,13 @@
     import Kernel
     import Kernel_File
     import File_System_Test_Support
+    import Standard_Library_Extensions_Test_Support
     import Testing
 
     extension File.System.Reading {
         @Suite
         struct Test {
-            @Test(.timeLimit(.minutes(1)))
+            @Test(.hang)
             func `Reading and writing answered by the file system give what the file system holds`() throws {
                 let reading = File.System.Reading.system
                 let writing = File.System.Writing.system
@@ -36,7 +37,7 @@
                 }
             }
 
-            @Test(.timeLimit(.minutes(1)))
+            @Test(.hang)
             func `Reading answered by a value touches no file`() throws {
                 let known: File.Path = "/nowhere/known"
                 let held = Array("made".utf8).map(Byte.init(bitPattern:))

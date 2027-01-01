@@ -3,6 +3,7 @@
     import File_System
     import File_System_Test_Support
     import Kernel
+    import Standard_Library_Extensions_Test_Support
     import Testing
     import Thread
 
@@ -36,7 +37,7 @@
     }
 
     extension `File.Read Overload Resolution Tests`.`File Read Overload Resolution` {
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `Non-throwing closure infers Never`() throws {
             try File.Directory.temporary { dir in
                 let path = dir.path / "payload.bin"
@@ -47,7 +48,7 @@
             }
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `Throwing closure propagates the closure error`() throws {
             try File.Directory.temporary { dir in
                 let path = dir.path / "payload.bin"
@@ -63,7 +64,7 @@
             }
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `Read failure surfaces in the left arm`() throws {
             try File.Directory.temporary { dir in
                 let missing = File(dir.path / "missing.bin")
@@ -74,7 +75,7 @@
             }
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `Async non-throwing closure infers Never`() async throws {
             try await File.Directory.temporary { dir in
                 let path = dir.path / "payload.bin"

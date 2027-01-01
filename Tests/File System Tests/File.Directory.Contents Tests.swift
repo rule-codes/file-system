@@ -1,5 +1,6 @@
 import File_System_Test_Support
 import Kernel
+import Standard_Library_Extensions_Test_Support
 import Testing
 
 @testable import File_System
@@ -18,7 +19,7 @@ extension `File.Directory.Contents Tests` {
 
 extension `File.Directory.Contents Tests`.Test.Unit {
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `List empty directory`() throws {
         try File.Directory.temporary { dir in
             let entries = try File.Directory.Contents.list(at: dir)
@@ -26,7 +27,7 @@ extension `File.Directory.Contents Tests`.Test.Unit {
         }
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `List directory with files`() throws {
         try File.Directory.temporary { dir in
 
@@ -42,7 +43,7 @@ extension `File.Directory.Contents Tests`.Test.Unit {
         }
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `List directory with subdirectories`() throws {
         try File.Directory.temporary { dir in
 
@@ -58,7 +59,7 @@ extension `File.Directory.Contents Tests`.Test.Unit {
         }
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `List directory with mixed content`() throws {
         try File.Directory.temporary { dir in
 
@@ -77,7 +78,7 @@ extension `File.Directory.Contents Tests`.Test.Unit {
         }
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `List directory excludes . and ..`() throws {
         try File.Directory.temporary { dir in
             try File.System.Write.Atomic.write([], to: dir.path / "regular.txt")
@@ -92,7 +93,7 @@ extension `File.Directory.Contents Tests`.Test.Unit {
 
     #if !os(Windows)
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `List directory with symlink`() throws {
             try File.Directory.temporary { dir in
 
@@ -112,7 +113,7 @@ extension `File.Directory.Contents Tests`.Test.Unit {
         }
     #endif
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `Entry has correct path`() throws {
         try File.Directory.temporary { dir in
             try File.System.Write.Atomic.write([], to: dir.path / "test.txt")
@@ -131,7 +132,7 @@ extension `File.Directory.Contents Tests`.Test.Unit {
         }
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `List non-existent directory throws pathNotFound`() throws {
         try File.Directory.temporary { dir in
             let nonExistent = try dir.path.appending("non-existent-\(Int.random(in: (0..<Int.max)))")
@@ -143,7 +144,7 @@ extension `File.Directory.Contents Tests`.Test.Unit {
         }
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `List file throws notADirectory`() throws {
         try File.Directory.temporary { dir in
             let filePath = dir.path / "test-file.txt"

@@ -1,5 +1,6 @@
 import File_System_Test_Support
 import Kernel
+import Standard_Library_Extensions_Test_Support
 import Testing
 
 @testable import File_System
@@ -18,7 +19,7 @@ extension `File.System.Create.Directory Tests` {
 
 extension `File.System.Create.Directory Tests`.Test.Unit {
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `Create directory at path`() throws {
         try File.Directory.temporary { dir in
             let testDir = dir.path / "test-dir"
@@ -30,7 +31,7 @@ extension `File.System.Create.Directory Tests`.Test.Unit {
         }
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `Create directory throws if already exists`() throws {
         try File.Directory.temporary { dir in
             let testDir = dir.path / "test-dir"
@@ -42,7 +43,7 @@ extension `File.System.Create.Directory Tests`.Test.Unit {
         }
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `Create directory throws if parent doesn't exist`() throws {
         try File.Directory.temporary { dir in
             let nonExistentPath = dir.path / "nonexistent" / "child"
@@ -53,7 +54,7 @@ extension `File.System.Create.Directory Tests`.Test.Unit {
         }
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `Create directory with createIntermediates`() throws {
         try File.Directory.temporary { dir in
             let nestedPath = dir.path / "a" / "b" / "c"
@@ -65,7 +66,7 @@ extension `File.System.Create.Directory Tests`.Test.Unit {
         }
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `Create directory without createIntermediates fails for nested path`() throws {
         try File.Directory.temporary { dir in
             let nestedPath = dir.path / "a" / "b" / "c"
@@ -76,7 +77,7 @@ extension `File.System.Create.Directory Tests`.Test.Unit {
         }
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `Create directory with custom permissions`() throws {
         try File.Directory.temporary { dir in
             let testDir = dir.path / "test-dir"
@@ -106,7 +107,7 @@ extension `File.System.Create.Directory Tests`.Test.Unit {
         #expect(options.permissions == permissions)
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `Create directory variant`() throws {
         try File.Directory.temporary { dir in
             let testDir = dir.path / "test-dir"
@@ -116,7 +117,7 @@ extension `File.System.Create.Directory Tests`.Test.Unit {
         }
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `Create directory with options variant`() throws {
         try File.Directory.temporary { dir in
             let nestedPath = dir.path / "nested" / "dir"
@@ -184,7 +185,7 @@ extension `File.System.Create.Directory Tests`.Test.Unit {
 
     extension `File.System.Create.Directory Tests`.Test.`Edge Case` {
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `a directory without a parent carries ENOENT`() throws {
             try File.Directory.temporary { dir in
                 let error = #expect(throws: File.System.Create.Directory.Error.self) {
@@ -194,7 +195,7 @@ extension `File.System.Create.Directory Tests`.Test.Unit {
             }
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `a directory in the place of a file carries EEXIST`() throws {
             try File.Directory.temporary { dir in
                 try File.System.Write.Atomic.write([Byte(bitPattern: 65)], to: dir.path / "file")
@@ -205,7 +206,7 @@ extension `File.System.Create.Directory Tests`.Test.Unit {
             }
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `a directory below a file carries ENOTDIR`() throws {
             try File.Directory.temporary { dir in
                 try File.System.Write.Atomic.write([Byte(bitPattern: 65)], to: dir.path / "file")
@@ -216,7 +217,7 @@ extension `File.System.Create.Directory Tests`.Test.Unit {
             }
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `a directory below a file carries ENOTDIR with its intermediates too`() throws {
             try File.Directory.temporary { dir in
                 let file = dir.path / "file"
@@ -268,7 +269,7 @@ extension `File.System.Create.Directory Tests`.Test.Unit {
             }
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `a path through a folder it makes is made whole`() throws {
             try File.Directory.temporary { dir in
                 let path = dir.path / "new" / ".." / "beside"
@@ -278,7 +279,7 @@ extension `File.System.Create.Directory Tests`.Test.Unit {
             }
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `a link to nowhere in the place of a folder is refused`() throws {
             try File.Directory.temporary { dir in
                 let link = dir.path / "link"

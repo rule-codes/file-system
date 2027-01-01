@@ -3,6 +3,7 @@
     import Either
     import ISO_9945_Kernel_Time
     import Kernel
+    import Standard_Library_Extensions_Test_Support
     import Testing
     import Time
 
@@ -28,7 +29,7 @@
             return Swift.String(decoding: bytes, as: UTF8.self)
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `The record percent-encodes the path, keeps its slashes, and dates it in the zone given`() throws {
             let path = File.Path("/home/someone/Brief van de gemeente.pdf")
             let instant = Time.Instant(secondsSinceUnixEpoch: 1_798_675_200)
@@ -38,7 +39,7 @@
             #expect(record.hasPrefix("[Trash Info]\nPath=/home/someone/Brief%20van%20de%20gemeente.pdf\nDeletionDate="))
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `A file moves into the XDG home trash with its record, and a second of its name is numbered`() throws {
             try File.Directory.temporary { dir in
                 let previous = unsafe getenv("XDG_DATA_HOME").map { unsafe Swift.String(cString: $0) }
@@ -58,7 +59,7 @@
             }
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `A file whose name holds a line break moves into the trash under that name, and a second is numbered`() throws {
             try File.Directory.temporary { dir in
                 let previous = unsafe getenv("XDG_DATA_HOME").map { unsafe Swift.String(cString: $0) }
@@ -78,7 +79,7 @@
             }
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `Trashing a missing file fails as missing`() throws {
             try File.Directory.temporary { dir in
                 #expect(throws: File.System.Trash.Error.missing) {
@@ -88,7 +89,7 @@
         }
 
         @Test(
-            .timeLimit(.minutes(1)),
+            .hang,
             arguments: [
                 (-1, "1969-12-31T23:59:59"),
                 (0, "1970-01-01T00:00:00"),
@@ -101,18 +102,18 @@
             #expect(File.System.Trash.date(Time.Instant(secondsSinceUnixEpoch: seconds), in: Time.Zone.Rule { _ in .utc }) == expected)
         }
 
-        @Test(.timeLimit(.minutes(1))) func `The last and the first instant have a date in every zone`() {
+        @Test(.hang) func `The last and the first instant have a date in every zone`() {
             let last = File.System.Trash.date(Time.Instant(secondsSinceUnixEpoch: .max), in: Time.Zone.Rule { _ in .seconds(3_600) })
             let first = File.System.Trash.date(Time.Instant(secondsSinceUnixEpoch: .min), in: Time.Zone.Rule { _ in .seconds(-3_600) })
             #expect(last == "292277026596-12-04T16:30:07")
             #expect(first == "-292277022657-01-27T07:29:52")
         }
 
-        @Test(.timeLimit(.minutes(1))) func `A path that is not absolute cannot be trashed`() {
+        @Test(.hang) func `A path that is not absolute cannot be trashed`() {
             #expect(throws: File.System.Trash.Error.unavailable) { try File.System.Trash.move("relative.txt") }
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `A name taken among the files is numbered, and a trash that cannot be made is forbidden`() async {
             await #expect(processExitsWith: .success) {
                 try File.Directory.temporary { dir in
@@ -135,7 +136,7 @@
             }
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `A name too long for its record is forbidden, and the file stays where it is`() async {
             await #expect(processExitsWith: .success) {
                 try File.Directory.temporary { dir in

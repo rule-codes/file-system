@@ -1,4 +1,5 @@
 import Kernel
+import Standard_Library_Extensions_Test_Support
 import Testing
 
 @testable import File_System
@@ -173,7 +174,7 @@ extension `File.Directory.Walk.Undecodable.Context Tests` {
             #expect(context.depth == 100)
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `Context is Sendable`() async {
             let parent: File.Path = "/tmp"
             let name = File.Name(units: [0x80])

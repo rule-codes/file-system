@@ -1,6 +1,7 @@
 import File_System_Test_Support
 import Kernel
 import Kernel_File
+import Standard_Library_Extensions_Test_Support
 import Tagged
 import Testing
 
@@ -25,7 +26,7 @@ extension `File.System Tests` {
 }
 
 extension `File.System Tests`.Test.Unit {
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `Same recognizes one object through distinct paths`() throws {
         try File.Directory.temporary { directory in
             let first = directory.path
@@ -35,7 +36,7 @@ extension `File.System Tests`.Test.Unit {
         }
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `Same rejects distinct objects`() throws {
         try File.Directory.temporary { first in
             try File.Directory.temporary { second in
@@ -66,7 +67,7 @@ extension `File.System Tests`.Test.Unit {
             } catch {}
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `Read from empty file returns zero bytes`() throws {
             let path = createTempPath()
             defer { cleanup(path) }
@@ -90,7 +91,7 @@ extension `File.System Tests`.Test.Unit {
             #expect(bytesRead == 0)
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `Write zero bytes succeeds`() throws {
             let path = createTempPath()
             defer { cleanup(path) }
@@ -139,7 +140,7 @@ extension `File.System Tests`.Test.Unit {
             #expect(path == "/tmp/   ")
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `Path with unicode characters works`() throws {
             let path = createTempPath() + "-日本語-émoji-🎉"
             defer { cleanup(path) }
@@ -168,7 +169,7 @@ extension `File.System Tests`.Test.Unit {
             #expect(didThrow)
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `Very long path component`() throws {
             try File.Directory.temporary { dir in
                 let path = dir.path / (try File.Path.Component(Swift.String(repeating: "a", count: 255)))
@@ -179,7 +180,7 @@ extension `File.System Tests`.Test.Unit {
             }
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `Path component exceeding 255 bytes fails`() throws {
             let tooLongName = Swift.String(repeating: "a", count: 256)
             let path = "/tmp/\(tooLongName)"
@@ -196,7 +197,7 @@ extension `File.System Tests`.Test.Unit {
             }
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `Handle is valid after open and before close`() throws {
             let path = createTempPath()
             defer { cleanup(path) }
@@ -215,7 +216,7 @@ extension `File.System Tests`.Test.Unit {
 
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `Close succeeds on freshly opened handle`() throws {
             let path = createTempPath()
             defer { cleanup(path) }
@@ -232,7 +233,7 @@ extension `File.System Tests`.Test.Unit {
             #expect(File.System.Stat.exists(at: filePath))
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `Handle allows operations before close`() throws {
             let path = createTempPath()
             defer { cleanup(path) }
@@ -259,7 +260,7 @@ extension `File.System Tests`.Test.Unit {
             #expect(readBuffer == data)
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `Write to read-only handle fails`() throws {
             let path = createTempPath()
             defer { cleanup(path) }
@@ -282,7 +283,7 @@ extension `File.System Tests`.Test.Unit {
             try handle.close()
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `Seek to negative position fails`() throws {
             let path = createTempPath()
             defer { cleanup(path) }
@@ -306,7 +307,7 @@ extension `File.System Tests`.Test.Unit {
             #expect(didThrow)
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `Seek past EOF creates sparse file on write`() throws {
             let path = createTempPath()
             defer { cleanup(path) }
@@ -329,7 +330,7 @@ extension `File.System Tests`.Test.Unit {
             #expect(info.size == 1001)
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `Seek from end with zero offset`() throws {
             let path = createTempPath()
             defer { cleanup(path) }
@@ -350,7 +351,7 @@ extension `File.System Tests`.Test.Unit {
             #expect(pos == 5)
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `Dangling symlink - stat follows and fails`() throws {
             let linkPath = try File.Path(createTempPath() + ".link")
             let targetPath = try File.Path(createTempPath() + ".target")
@@ -374,7 +375,7 @@ extension `File.System Tests`.Test.Unit {
             #expect(info.type == .symbolicLink)
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `Symlink cycle detection`() throws {
             let linkA = try File.Path(createTempPath() + ".linkA")
             let linkB = try File.Path(createTempPath() + ".linkB")
@@ -400,7 +401,7 @@ extension `File.System Tests`.Test.Unit {
             }
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `Self-referencing symlink`() throws {
             let linkPath = try File.Path(createTempPath() + ".self")
             defer { cleanupPath(linkPath) }
@@ -417,7 +418,7 @@ extension `File.System Tests`.Test.Unit {
             }
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `Create directory that already exists fails`() throws {
             let path = try File.Path(createTempPath())
             defer { cleanupPath(path) }
@@ -429,7 +430,7 @@ extension `File.System Tests`.Test.Unit {
             }
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `Delete non-empty directory fails without recursive`() throws {
             let dir = try File.Path(createTempPath())
             defer { try? File.System.Delete.delete(at: dir, contents: .deleted) }
@@ -449,7 +450,7 @@ extension `File.System Tests`.Test.Unit {
             }
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `Iterate empty directory yields nothing`() throws {
             let dir = try File.Directory(validating: createTempPath())
             defer { cleanupPath(dir.path) }
@@ -464,7 +465,7 @@ extension `File.System Tests`.Test.Unit {
             #expect(entry == nil)
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `Multiple handles to same file`() throws {
             let path = createTempPath()
             defer { cleanup(path) }
@@ -492,7 +493,7 @@ extension `File.System Tests`.Test.Unit {
             #expect(buffer == data)
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `Read with zero-size buffer`() throws {
             let path = createTempPath()
             defer { cleanup(path) }
@@ -518,7 +519,7 @@ extension `File.System Tests`.Test.Unit {
             #expect(bytesRead == 0)
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `Multiple sequential reads exhaust file`() throws {
             let path = createTempPath()
             defer { cleanup(path) }
@@ -551,7 +552,7 @@ extension `File.System Tests`.Test.Unit {
         }
 
         #if !os(Windows)
-            @Test(.timeLimit(.minutes(1)))
+            @Test(.hang)
             func `Open file without read permission fails`() throws {
 
                 #if canImport(Glibc)
@@ -582,7 +583,7 @@ extension `File.System Tests`.Test.Unit {
             }
         #endif
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `Write to /dev/null succeeds`() throws {
             #if !os(Windows)
                 let devNull = "/dev/null"
@@ -596,7 +597,7 @@ extension `File.System Tests`.Test.Unit {
             #endif
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `Copy file to itself fails`() throws {
             let path = createTempPath()
             defer { cleanup(path) }
@@ -614,7 +615,7 @@ extension `File.System Tests`.Test.Unit {
             }
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `Move file to existing destination fails (safe API)`() throws {
             let src = createTempPath()
             let dst = createTempPath()
@@ -657,7 +658,7 @@ extension `File.System Tests`.Test.Unit {
             #expect(File.System.Stat.exists(at: dstPath))
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `Rapid open-write-close cycles`() throws {
             let path = createTempPath()
             defer { cleanup(path) }
@@ -679,7 +680,7 @@ extension `File.System Tests`.Test.Unit {
             #expect(info.size == 1)
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `Rapid create-delete cycles`() throws {
             let basePath = createTempPath()
 

@@ -1,5 +1,6 @@
 import File_System_Test_Support
 import Kernel
+import Standard_Library_Extensions_Test_Support
 import Testing
 
 @testable import File_System
@@ -27,7 +28,7 @@ import Testing
             }
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `Create symlink to file`() throws {
             try File.Directory.temporary { dir in
                 guard Self.canCreateSymlinks(in: dir) else {
@@ -50,7 +51,7 @@ import Testing
             }
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `Create symlink to directory`() throws {
             try File.Directory.temporary { dir in
                 guard Self.canCreateSymlinks(in: dir) else {
@@ -76,7 +77,7 @@ import Testing
             }
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `Read symlink target`() throws {
             try File.Directory.temporary { dir in
                 guard Self.canCreateSymlinks(in: dir) else {
@@ -95,7 +96,7 @@ import Testing
             }
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `Stat on symlink follows link by default`() throws {
             try File.Directory.temporary { dir in
                 guard Self.canCreateSymlinks(in: dir) else {
@@ -114,7 +115,7 @@ import Testing
             }
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `info(followSymlinks: false) on symlink returns symlink info`() throws {
             try File.Directory.temporary { dir in
                 guard Self.canCreateSymlinks(in: dir) else {
@@ -132,7 +133,7 @@ import Testing
             }
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `Read target of non-symlink fails`() throws {
             try File.Directory.temporary { dir in
                 let filePath = dir.path / "regular.txt"
@@ -147,7 +148,7 @@ import Testing
             }
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `Read target of non-existent path fails`() throws {
             try File.Directory.temporary { dir in
                 let nonExistent = dir.path / "nonexistent"

@@ -1,5 +1,6 @@
 import File_System_Test_Support
 import Kernel
+import Standard_Library_Extensions_Test_Support
 import Testing
 
 @testable import File_System
@@ -30,7 +31,7 @@ extension `File.System.Write Tests`.Test.Unit {
 
 #if !os(Windows)
     extension `File.System.Write Tests`.Test.`Edge Case` {
-        @Test(.timeLimit(.minutes(1))) func `a move that must not replace names the missing source`() throws {
+        @Test(.hang) func `a move that must not replace names the missing source`() throws {
             try File.Directory.temporary { dir in
                 let (source, target) = (dir.path / "missing", dir.path / "target")
                 let error = #expect(throws: File.System.Write.Error.self) {
@@ -43,7 +44,7 @@ extension `File.System.Write Tests`.Test.Unit {
             }
         }
 
-        @Test(.timeLimit(.minutes(1))) func `a directory that cannot be opened or flushed is named with its code`() throws {
+        @Test(.hang) func `a directory that cannot be opened or flushed is named with its code`() throws {
             try File.Directory.temporary { dir in
                 let missing = dir.path / "missing"
                 let opened = #expect(throws: File.System.Write.Error.self) { try File.System.Write.syncDirectory(missing) }
@@ -61,7 +62,7 @@ extension `File.System.Write Tests`.Test.Unit {
             #endif
         }
 
-        @Test(.timeLimit(.minutes(1))) func `a temporary name keeps to 255 bytes and never cuts a character`() throws {
+        @Test(.hang) func `a temporary name keeps to 255 bytes and never cuts a character`() throws {
             let name = try File.Path.Component("a" + Swift.String(repeating: "é", count: 127))
             let made = File.System.Write.component(".", name, ".atomic.", "7.", random: 12, ".tmp")
             #expect(made.string.utf8.count == 254)

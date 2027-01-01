@@ -1,5 +1,6 @@
 import File_System_Test_Support
 import Kernel
+import Standard_Library_Extensions_Test_Support
 import String
 import Testing
 
@@ -17,7 +18,7 @@ extension `File.System.Canonical Tests` {
 }
 
 extension `File.System.Canonical Tests`.Test.Unit {
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `Resolve existing directory`() throws {
         try File.Directory.temporary { directory in
             let resolved = try File.System.Canonical.resolve(directory.path)
@@ -26,7 +27,7 @@ extension `File.System.Canonical Tests`.Test.Unit {
     }
 
     #if !os(Windows)
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `Resolve symbolic link target`() throws {
             try File.Directory.temporary { directory in
                 let target = directory.path / "target"
@@ -41,7 +42,7 @@ extension `File.System.Canonical Tests`.Test.Unit {
         }
 
         #if os(Linux) || os(Android)
-            @Test(.timeLimit(.minutes(1)))
+            @Test(.hang)
             func `Resolve preserves native path code units`() throws {
                 try File.Directory.temporary { directory in
                     let bytes: [File.Path.Char] = [0xFF]
@@ -56,7 +57,7 @@ extension `File.System.Canonical Tests`.Test.Unit {
             }
         #endif
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `Resolve represents a physical target with a control character`() throws {
             try File.Directory.temporary { directory in
                 var rawTarget: [File.Path.Char] = []
@@ -95,7 +96,7 @@ extension `File.System.Canonical Tests`.Test.Unit {
         }
     #endif
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `Resolve nonexistent path reports not found`() throws {
         try File.Directory.temporary { directory in
             let nonexistent = directory.path / "nonexistent"
@@ -113,7 +114,7 @@ extension `File.System.Canonical Tests`.Test.Unit {
 
 #if !os(Windows)
     extension `File.System.Canonical Tests`.Test.`Edge Case` {
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `Resolve symbolic link loop reports loop`() throws {
             try File.Directory.temporary { directory in
                 let first = directory.path / "first"

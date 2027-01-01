@@ -18,7 +18,7 @@ extension `File.System.Read.Full Tests` {
 
 extension `File.System.Read.Full Tests`.Test.Unit {
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `Read small file`() throws {
         let content: [Byte] = ([72, 101, 108, 108, 111] as [UInt8]).map(Byte.init(bitPattern:))
         try File.Directory.temporary { dir in
@@ -32,7 +32,7 @@ extension `File.System.Read.Full Tests`.Test.Unit {
         }
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `Read empty file`() throws {
         try File.Directory.temporary { dir in
             let filePath = dir.path / "empty.bin"
@@ -45,7 +45,7 @@ extension `File.System.Read.Full Tests`.Test.Unit {
         }
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `Read file with text content`() throws {
         let text = "Hello, World!"
         try File.Directory.temporary { dir in
@@ -62,7 +62,7 @@ extension `File.System.Read.Full Tests`.Test.Unit {
         }
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `Read binary data`() throws {
 
         let content: [Byte] = ([0x00, 0x01, 0xFF, 0xFE, 0x7F, 0x80] as [UInt8]).map(Byte.init(bitPattern:))
@@ -77,7 +77,7 @@ extension `File.System.Read.Full Tests`.Test.Unit {
         }
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `Read larger file`() throws {
 
         let content = [Byte](repeating: Byte(bitPattern: 0xAB), count: 64 * 1024)
@@ -93,7 +93,7 @@ extension `File.System.Read.Full Tests`.Test.Unit {
         }
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `Read file with various byte values`() throws {
 
         let content = (0...255).map { Byte(UInt8($0)) }
@@ -108,7 +108,7 @@ extension `File.System.Read.Full Tests`.Test.Unit {
         }
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `Read non-existing file throws pathNotFound`() throws {
         try File.Directory.temporary { dir in
             let filePath = dir.path / "non-existing.txt"
@@ -121,7 +121,7 @@ extension `File.System.Read.Full Tests`.Test.Unit {
         }
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `Read directory throws isDirectory`() throws {
         try File.Directory.temporary { dir in
             #expect(throws: Either<File.System.Read.Full.Error, Never>.self) {
@@ -132,7 +132,7 @@ extension `File.System.Read.Full Tests`.Test.Unit {
         }
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `Read directory reports isDirectory, not an open failure`() throws {
         try File.Directory.temporary { dir in
             do throws(File.System.Read.Full.Error) {
@@ -144,7 +144,7 @@ extension `File.System.Read.Full Tests`.Test.Unit {
         }
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `Async read file`() async throws {
         let content: [Byte] = ([1, 2, 3, 4, 5] as [UInt8]).map(Byte.init(bitPattern:))
         try File.Directory.temporary { dir in
@@ -158,7 +158,7 @@ extension `File.System.Read.Full Tests`.Test.Unit {
         }
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `Async read empty file`() async throws {
         try File.Directory.temporary { dir in
             let filePath = dir.path / "async-empty.bin"
@@ -171,7 +171,7 @@ extension `File.System.Read.Full Tests`.Test.Unit {
         }
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `Throwing-body read returning nil preserves the Optional injection`() throws {
         try File.Directory.temporary { dir in
             let filePath = dir.path / "throwing-body-nil.bin"
@@ -186,7 +186,7 @@ extension `File.System.Read.Full Tests`.Test.Unit {
         }
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `Throwing-body read where body throws surfaces as Either right`() throws {
         struct BodyError: Swift.Error, Equatable {}
 
@@ -271,7 +271,7 @@ extension `File.System.Read.Full Tests`.Test.Unit {
 
     extension `File.System.Read.Full Tests`.Test.`Edge Case` {
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `a read of a missing file carries ENOENT`() throws {
             try File.Directory.temporary { dir in
                 let error = #expect(throws: File.System.Read.Full.Error.self) {
@@ -281,7 +281,7 @@ extension `File.System.Read.Full Tests`.Test.Unit {
             }
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `a read of a directory carries EISDIR`() throws {
             try File.Directory.temporary { dir in
                 let error = #expect(throws: File.System.Read.Full.Error.self) {
@@ -291,7 +291,7 @@ extension `File.System.Read.Full Tests`.Test.Unit {
             }
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `a read below a file carries ENOTDIR`() throws {
             try File.Directory.temporary { dir in
                 try File.System.Write.Atomic.write([Byte(bitPattern: 65)], to: dir.path / "file")
@@ -329,7 +329,7 @@ extension `File.System.Read.Full Tests`.Test.Unit {
             #expect(File.System.Read.Full.Error.isDirectory("/a/directory").description == "Is a directory: /a/directory")
         }
 
-        @Test(.timeLimit(.minutes(1))) func `a link that leads to itself is reported as a loop, not a directory`() throws {
+        @Test(.hang) func `a link that leads to itself is reported as a loop, not a directory`() throws {
             try File.Directory.temporary { dir in
                 let path = dir.path / "loop"
                 try File.System.Link.Symbolic.create(at: path, pointingTo: path)

@@ -9,6 +9,7 @@
     #if os(Linux)
         import Thread_Completion
     #endif
+    import Standard_Library_Extensions_Test_Support
     import Testing
 
     @Suite
@@ -171,7 +172,7 @@
             }
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `closing hands the descriptor to the capability`() async throws {
             let executor = Thread.Executor()
             defer { executor.shutdown() }
@@ -190,7 +191,7 @@
             #expect(await closed.reduce(into: []) { $0.append($1) } == [true])
         }
 
-        @Test(.timeLimit(.minutes(1)), arguments: Backend.available)
+        @Test(.hang, arguments: Backend.available)
         func `a read or stat that fails says which`(backend: Backend) async throws {
             try await Self.withIO(backend) { io, directory in
                 await #expect {
@@ -217,7 +218,7 @@
         }
 
         #if os(Linux)
-            @Test(.timeLimit(.minutes(1)))
+            @Test(.hang)
             func `the default takes completions exactly where the kernel has them, and only they have slots`() async {
                 let executor = Thread.Executor()
                 defer { executor.shutdown() }
@@ -228,7 +229,7 @@
                 await #expect(throws: File.System.IO.Error.lease(.absent)) { try await blocking.register(slots: 1, size: 4096) }
             }
 
-            @Test(.timeLimit(.minutes(1)), .enabled(if: Kernel.IO.Uring.isSupported))
+            @Test(.hang, .enabled(if: Kernel.IO.Uring.isSupported))
             func `slots are registered once`() async throws {
                 try await Self.withIO(.completions) { io, _ in
                     try await io.register(slots: 1, size: 4096)
@@ -239,7 +240,7 @@
             }
 
             #if arch(x86_64) || arch(arm64)
-                @Test(.timeLimit(.minutes(1)))
+                @Test(.hang)
                 func `the default blocks where the kernel has no completions`() async {
                     await #expect(processExitsWith: .success) {
                         let executor = Thread.Executor()
@@ -252,7 +253,7 @@
                     }
                 }
 
-                @Test(.timeLimit(.minutes(1)))
+                @Test(.hang)
                 func `the default blocks where the shared queue cannot be made`() async {
                     await #expect(processExitsWith: .success) {
                         let executor = Thread.Executor()

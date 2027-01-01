@@ -1,6 +1,7 @@
 import File_System
 import File_System_Test_Support
 import Kernel
+import Standard_Library_Extensions_Test_Support
 import Testing
 
 #if Threads
@@ -23,7 +24,7 @@ extension File.Directory.Create.Test {
         try File(path / "gone").delete.existing()
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `in an async context the synchronous create and delete keep their meaning`() async throws {
         try await File.Directory.temporary { dir in
             let path = dir.path / "a" / "b"
@@ -38,7 +39,7 @@ extension File.Directory.Create.Test {
 
 #if Threads
     extension File.Directory.Create.Test {
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `the thread pool forms create and delete on the pool they are given`() async throws {
             try await File.Directory.temporary { dir in
                 let path = dir.path / "a" / "b"

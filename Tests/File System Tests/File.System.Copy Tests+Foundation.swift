@@ -87,10 +87,6 @@
                     throw Failure(reason: "\(error)")
                 }
             }
-
-            static func now() -> Double {
-                Date().timeIntervalSince1970
-            }
         }
     }
 #endif

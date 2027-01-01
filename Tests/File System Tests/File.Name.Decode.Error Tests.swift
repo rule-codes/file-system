@@ -1,5 +1,6 @@
 import ASCII
 import Kernel
+import Standard_Library_Extensions_Test_Support
 import Testing
 
 @testable import File_System
@@ -62,7 +63,7 @@ extension `File.Name.Decode.Error Tests` {
             #expect(error1 != error2)
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `Decode.Error is Sendable`() async {
             let name = File.Name(units: [0x80])
             let error = File.Name.Decode.Error(name: name)

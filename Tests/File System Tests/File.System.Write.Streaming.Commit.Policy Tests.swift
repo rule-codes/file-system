@@ -1,4 +1,5 @@
 import Kernel
+import Standard_Library_Extensions_Test_Support
 import Testing
 
 @testable import File_System
@@ -72,7 +73,7 @@ extension `File.System.Write.Streaming.Commit.Policy Tests`.Test.Unit {
         }
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `Policy is Sendable`() {
         let policy = File.System.Write.Streaming.Commit.Policy.atomic()
         Task {

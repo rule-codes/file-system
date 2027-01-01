@@ -3,6 +3,7 @@
     import File_System_Foundation_Integration
     import Foundation
     import Path_Foundation_Integration
+    import Standard_Library_Extensions_Test_Support
     import Testing
 
     extension File.Bookmark {
@@ -24,7 +25,7 @@
     }
 
     extension File.Bookmark.Test.Unit {
-        @Test(.timeLimit(.minutes(1))) func `a folder's bookmark resolves to the folder, not stale`() throws {
+        @Test(.hang) func `a folder's bookmark resolves to the folder, not stale`() throws {
             let folder = try File.Bookmark.Test.folder()
             defer { File.Bookmark.Test.remove(folder) }
 
@@ -36,7 +37,7 @@
             #expect(resolution.stale == false)
         }
 
-        @Test(.timeLimit(.minutes(1))) func `a bookmark made from a URL resolves to the item it names`() throws {
+        @Test(.hang) func `a bookmark made from a URL resolves to the item it names`() throws {
             let folder = try File.Bookmark.Test.folder()
             defer { File.Bookmark.Test.remove(folder) }
 
@@ -44,7 +45,7 @@
             #expect(try File.System.Canonical.resolve(bookmark.resolve().path) == folder)
         }
 
-        @Test(.timeLimit(.minutes(1))) @MainActor func `a resolved folder is bookmarked again, and its scope opens and closes under a key`() throws {
+        @Test(.hang) @MainActor func `a resolved folder is bookmarked again, and its scope opens and closes under a key`() throws {
             let folder = try File.Bookmark.Test.folder()
             defer { File.Bookmark.Test.remove(folder) }
 
@@ -61,19 +62,19 @@
     }
 
     extension File.Bookmark.Test.`Edge Case` {
-        @Test(.timeLimit(.minutes(1))) func `bytes that are no bookmark do not resolve`() {
+        @Test(.hang) func `bytes that are no bookmark do not resolve`() {
             #expect(throws: File.Bookmark.Error.unresolved) {
                 try File.Bookmark(bytes: [Byte](utf8: "not a bookmark")).resolve()
             }
         }
 
-        @Test(.timeLimit(.minutes(1))) func `a URL that names nothing cannot be bookmarked`() {
+        @Test(.hang) func `a URL that names nothing cannot be bookmarked`() {
             #expect(throws: File.Bookmark.Error.forbidden) {
                 try File.Bookmark(URL(filePath: "/nonexistent-\(UUID().uuidString)/folder"))
             }
         }
 
-        @Test(.timeLimit(.minutes(1))) func `a missing folder cannot be bookmarked`() throws {
+        @Test(.hang) func `a missing folder cannot be bookmarked`() throws {
             let missing = File.Path("/nonexistent-\(UUID().uuidString)/folder")
             #expect(throws: File.Bookmark.Error.forbidden) {
                 try File.Bookmark(missing)

@@ -1,6 +1,7 @@
 import File_System
 import File_System_Test_Support
 import Kernel
+import Standard_Library_Extensions_Test_Support
 import Testing
 
 @Suite struct `File.System.Read.Follow Tests` {
@@ -77,7 +78,7 @@ import Testing
         }
     }
 
-    @Test(.timeLimit(.minutes(1)), arguments: [(0, .max), (.max, 0), (.max, .max), (5, 5)] as [(Int64, Int64)])
+    @Test(.hang, arguments: [(0, .max), (.max, 0), (.max, .max), (5, 5)] as [(Int64, Int64)])
     func `a file no longer than its head and its tail is given whole, once`(head: Int64, tail: Int64) throws {
         try File.Directory.temporary { dir in
             let path = dir.path / "log"
@@ -89,7 +90,7 @@ import Testing
         }
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `a file given whole says that a line longer than the tail is left out`() throws {
         try File.Directory.temporary { dir in
             let path = dir.path / "log"
@@ -99,7 +100,7 @@ import Testing
         }
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `a head and a tail below zero hold nothing`() throws {
         try File.Directory.temporary { dir in
             let path = dir.path / "log"
@@ -109,7 +110,7 @@ import Testing
         }
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `as much appended as the tail holds is given, and one line of that length`() throws {
         try File.Directory.temporary { dir in
             let path = dir.path / "log"
@@ -127,7 +128,7 @@ import Testing
         }
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `a file cut short or replaced in the middle of a long line starts again`() throws {
         try File.Directory.temporary { dir in
             let path = dir.path / "log"
@@ -145,7 +146,7 @@ import Testing
         }
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `a missing file and one that is no file fail in the step that finds out`() throws {
         try File.Directory.temporary { dir in
             var missing = Self.follow(dir.path / "missing")

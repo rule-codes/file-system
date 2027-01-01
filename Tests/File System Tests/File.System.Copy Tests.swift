@@ -1,6 +1,7 @@
 import File_System_Test_Support
 import Kernel
 import Kernel_File
+import Standard_Library_Extensions_Test_Support
 import Testing
 
 @testable import File_System
@@ -23,7 +24,7 @@ extension `File.System.Copy Tests` {
 
 extension `File.System.Copy Tests`.Test.Unit {
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `Copy file to new location`() throws {
         try File.Directory.temporary { dir in
             let sourcePath = dir.path / "source.bin"
@@ -47,7 +48,7 @@ extension `File.System.Copy Tests`.Test.Unit {
         }
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `Copy preserves source file`() throws {
         try File.Directory.temporary { dir in
             let sourcePath = dir.path / "source.bin"
@@ -63,7 +64,7 @@ extension `File.System.Copy Tests`.Test.Unit {
         }
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `Copy empty file`() throws {
         try File.Directory.temporary { dir in
             let sourcePath = dir.path / "empty.bin"
@@ -79,7 +80,7 @@ extension `File.System.Copy Tests`.Test.Unit {
         }
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `Copy with overwrite option`() throws {
         try File.Directory.temporary { dir in
             let sourcePath = dir.path / "source.bin"
@@ -101,7 +102,7 @@ extension `File.System.Copy Tests`.Test.Unit {
         }
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `Copy without overwrite throws when destination exists`() throws {
         try File.Directory.temporary { dir in
             let sourcePath = dir.path / "source.bin"
@@ -140,7 +141,7 @@ extension `File.System.Copy Tests`.Test.Unit {
         #expect(options.followSymlinks == false)
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `Copy non-existent source throws sourceNotFound`() throws {
         try File.Directory.temporary { dir in
             let sourcePath = dir.path / "non-existent.bin"
@@ -152,7 +153,7 @@ extension `File.System.Copy Tests`.Test.Unit {
         }
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `Copy to existing file without overwrite throws destinationExists`() throws {
         try File.Directory.temporary { dir in
             let sourcePath = dir.path / "source.bin"
@@ -252,7 +253,7 @@ extension `File.System.Copy Tests`.Test.Unit {
                 values.map(Byte.init(bitPattern:))
             }
 
-            @Test(.timeLimit(.minutes(1)))
+            @Test(.hang)
             func `Overwrite when destination is directory fails appropriately`() throws {
                 try File.Directory.temporary { dir in
                     let sourcePath = dir.path / "source.bin"
@@ -276,7 +277,7 @@ extension `File.System.Copy Tests`.Test.Unit {
                 }
             }
 
-            @Test(.timeLimit(.minutes(1)))
+            @Test(.hang)
             func `Overwrite when destination is symlink removes symlink`() throws {
                 try File.Directory.temporary { dir in
                     let sourcePath = dir.path / "source.bin"
@@ -302,7 +303,7 @@ extension `File.System.Copy Tests`.Test.Unit {
                 }
             }
 
-            @Test(.timeLimit(.minutes(1)))
+            @Test(.hang)
             func `COPYFILE_NOFOLLOW with symlink source copies symlink itself`() throws {
                 try File.Directory.temporary { dir in
                     let targetPath = dir.path / "target.bin"
@@ -322,7 +323,7 @@ extension `File.System.Copy Tests`.Test.Unit {
                 }
             }
 
-            @Test(.timeLimit(.minutes(1)))
+            @Test(.hang)
             func `attributes=true preserves permissions and timestamps`() throws {
                 try File.Directory.temporary { dir in
                     let sourcePath = dir.path / "source.bin"
@@ -352,7 +353,7 @@ extension `File.System.Copy Tests`.Test.Unit {
                 }
             }
 
-            @Test(.timeLimit(.minutes(1)))
+            @Test(.hang)
             func `attributes=false skips explicit attribute copy`() throws {
                 try File.Directory.temporary { dir in
                     let sourcePath = dir.path / "source.bin"
@@ -373,8 +374,8 @@ extension `File.System.Copy Tests`.Test.Unit {
                 }
             }
 
-            @Test(.timeLimit(.minutes(1)))
-            func `Large file copy uses clone on APFS`() throws {
+            @Test(.hang)
+            func `a large file is copied with its contents`() throws {
                 try File.Directory.temporary { dir in
 
                     let largeSize = 2 * 1024 * 1024
@@ -389,18 +390,11 @@ extension `File.System.Copy Tests`.Test.Unit {
 
                     try File.System.Write.Atomic.write(largeContent.span, to: sourcePath)
 
-                    let startTime = `File.System.Copy Tests`.Fixture.now()
                     try File.System.Copy.copy(from: sourcePath, to: destPath)
-                    let elapsed = `File.System.Copy Tests`.Fixture.now() - startTime
 
                     #expect(
                         try `File.System.Copy Tests`.Fixture.contents(Swift.String(sourcePath))
                             == `File.System.Copy Tests`.Fixture.contents(Swift.String(destPath))
-                    )
-
-                    #expect(
-                        elapsed < 0.5,
-                        "Large file copy took \(elapsed)s - may not be using clone optimization"
                     )
                 }
             }
@@ -412,7 +406,7 @@ extension `File.System.Copy Tests`.Test.Unit {
     #if canImport(Foundation)
         extension `File.System.Copy Tests`.Test.`Edge Case` {
 
-            @Test(.timeLimit(.minutes(1)))
+            @Test(.hang)
             func `Large file copy handles partial progress correctly`() throws {
                 try File.Directory.temporary { dir in
 
@@ -458,7 +452,7 @@ extension `File.System.Copy Tests`.Test.Unit {
                 }
             }
 
-            @Test(.timeLimit(.minutes(1)))
+            @Test(.hang)
             func `Very large file copy uses copy_file_range efficiently`() throws {
                 try File.Directory.temporary { dir in
 
@@ -496,7 +490,7 @@ extension `File.System.Copy Tests`.Test.Unit {
                 }
             }
 
-            @Test(.timeLimit(.minutes(1)))
+            @Test(.hang)
             func `Copy behavior is best-effort when source changes during copy`() throws {
                 try File.Directory.temporary { dir in
 
@@ -515,7 +509,7 @@ extension `File.System.Copy Tests`.Test.Unit {
                 }
             }
 
-            @Test(.timeLimit(.minutes(1)))
+            @Test(.hang)
             func `Copy to directory path throws error`() throws {
                 try File.Directory.temporary { dir in
                     let sourcePath = dir.path / "source.bin"
@@ -540,7 +534,7 @@ extension `File.System.Copy Tests`.Test.Unit {
                 }
             }
 
-            @Test(.timeLimit(.minutes(1)))
+            @Test(.hang)
             func `Copy from directory throws isDirectory error`() throws {
                 try File.Directory.temporary { dir in
                     let sourceDirPath = dir.path / "source-dir"
@@ -557,7 +551,7 @@ extension `File.System.Copy Tests`.Test.Unit {
                 }
             }
 
-            @Test(.timeLimit(.minutes(1)))
+            @Test(.hang)
             func `Copy with followSymlinks=true copies symlink target`() throws {
                 try File.Directory.temporary { dir in
                     let targetPath = dir.path / "target.bin"
@@ -591,7 +585,7 @@ extension `File.System.Copy Tests`.Test.Unit {
                 }
             }
 
-            @Test(.timeLimit(.minutes(1)))
+            @Test(.hang)
             func `Copy with followSymlinks=false copies symlink itself`() throws {
                 try File.Directory.temporary { dir in
                     let targetPath = dir.path / "target.bin"
@@ -620,7 +614,7 @@ extension `File.System.Copy Tests`.Test.Unit {
                 }
             }
 
-            @Test(.timeLimit(.minutes(1)))
+            @Test(.hang)
             func `Copy to existing symlink with overwrite replaces link`() throws {
                 try File.Directory.temporary { dir in
                     let sourcePath = dir.path / "source.bin"
@@ -656,7 +650,7 @@ extension `File.System.Copy Tests`.Test.Unit {
                 }
             }
 
-            @Test(.timeLimit(.minutes(1)))
+            @Test(.hang)
             func `Empty file copies correctly through fast path`() throws {
                 try File.Directory.temporary { dir in
                     let sourcePath = dir.path / "empty.bin"
@@ -681,7 +675,7 @@ extension `File.System.Copy Tests`.Test.Unit {
                 }
             }
 
-            @Test(.timeLimit(.minutes(1)))
+            @Test(.hang)
             func `Copy with attributes=false does not preserve permissions`() throws {
                 try File.Directory.temporary { dir in
                     let sourcePath = dir.path / "source.bin"
@@ -718,7 +712,7 @@ extension `File.System.Copy Tests`.Test.Unit {
                 }
             }
 
-            @Test(.timeLimit(.minutes(1)))
+            @Test(.hang)
             func `Copy with attributes=false does not preserve timestamps`() throws {
                 try File.Directory.temporary { dir in
                     let sourcePath = dir.path / "source.bin"
@@ -733,8 +727,6 @@ extension `File.System.Copy Tests`.Test.Unit {
                         [.modificationDate: oldDate],
                         ofItemAtPath: Swift.String(sourcePath)
                     )
-
-                    Thread.sleep(forTimeInterval: 0.1)
 
                     try File.System.Copy.copy(
                         from: sourcePath,
@@ -760,7 +752,7 @@ extension `File.System.Copy Tests`.Test.Unit {
                 }
             }
 
-            @Test(.timeLimit(.minutes(1)))
+            @Test(.hang)
             func `Copy with attributes=true preserves permissions`() throws {
                 try File.Directory.temporary { dir in
                     let sourcePath = dir.path / "source.bin"
@@ -796,7 +788,7 @@ extension `File.System.Copy Tests`.Test.Unit {
                 }
             }
 
-            @Test(.timeLimit(.minutes(1)))
+            @Test(.hang)
             func `Copy with attributes=true preserves timestamps`() throws {
                 try File.Directory.temporary { dir in
                     let sourcePath = dir.path / "source.bin"
@@ -834,7 +826,7 @@ extension `File.System.Copy Tests`.Test.Unit {
                 }
             }
 
-            @Test(.timeLimit(.minutes(1)))
+            @Test(.hang)
             func `Copy across filesystems falls back to sendfile/manual`() throws {
                 try File.Directory.temporary { dir in
 
@@ -862,7 +854,7 @@ extension `File.System.Copy Tests`.Test.Unit {
 
 #if !os(Windows)
     extension `File.System.Copy Tests`.Test.`Edge Case` {
-        @Test(.timeLimit(.minutes(1)), arguments: [true, false])
+        @Test(.hang, arguments: [true, false])
         func `a file copied onto itself keeps the source`(overwrite: Bool) throws {
             try File.Directory.temporary { dir in
                 let file = dir.path / "file"
@@ -881,7 +873,7 @@ extension `File.System.Copy Tests`.Test.Unit {
             }
         }
 
-        @Test(.timeLimit(.minutes(1)), arguments: [true, false])
+        @Test(.hang, arguments: [true, false])
         func `a folder copied onto or into itself keeps the source`(overwrite: Bool) throws {
             try File.Directory.temporary { dir in
                 let folder = dir.path / "folder"

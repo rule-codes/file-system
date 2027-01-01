@@ -1,6 +1,7 @@
 #if os(Linux) && (arch(x86_64) || arch(arm64))
     import File_System_Test_Support
     import Kernel
+    import Standard_Library_Extensions_Test_Support
     import Testing
     import Time
 
@@ -15,7 +16,7 @@
         }
 
         @Test(
-            .timeLimit(.minutes(1)),
+            .hang,
             arguments: [
                 (.write, .full, []), (.flush, .full, []), (.flushData, .dataOnly, []), (.close, .none, []),
                 (.permissions, .none, .permissions), (.times, .none, .timestamps),
@@ -50,7 +51,7 @@
             }
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `an owner that cannot be kept fails a strict write alone`() throws {
             try File.Directory.temporary { dir in
                 let path = dir.path / "file"
@@ -72,7 +73,7 @@
             }
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `a file system without attributes is written all the same`() throws {
             try File.Directory.temporary { dir in
                 let path = dir.path / "file"
@@ -85,7 +86,7 @@
             }
         }
 
-        @Test(.timeLimit(.minutes(1)), arguments: [File.System.Write.Durability.full, .dataOnly, .none])
+        @Test(.hang, arguments: [File.System.Write.Durability.full, .dataOnly, .none])
         func `only a full write flushes its folder, and says so when that fails after the file is in place`(durability: File.System.Write.Durability) throws {
             try File.Directory.temporary { dir in
                 let isFull = durability == .full
@@ -111,7 +112,7 @@
             }
         }
 
-        @Test(.timeLimit(.minutes(1)), arguments: [Kernel.Fault.write, .flush, .permissions])
+        @Test(.hang, arguments: [Kernel.Fault.write, .flush, .permissions])
         func `a step of a streaming write that fails leaves the old file alone and nothing beside it`(fault: Kernel.Fault) throws {
             try File.Directory.temporary { dir in
                 let path = dir.path / "file"
@@ -141,7 +142,7 @@
             }
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `a write that takes no byte ends as an error, not a loop`() throws {
             let zero = Error::Error.Code.posix(0)
             let null: File.Path = "/dev/null"
@@ -157,7 +158,7 @@
             #expect(handle as? File.Handle.Error == .shortWrite(written: 0, expected: 3))
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `a flush or a close that fails is told to the holder of the handle`() throws {
             let flush = try Kernel.Fault.flush.error(.EIO) {
                 var handle = try File.Handle.open("/dev/null", mode: .write)
@@ -170,7 +171,7 @@
             #expect(descriptor is Kernel.Close.Error)
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `a read says which step failed`() throws {
             try File.Directory.temporary { dir in
                 let path = dir.path / "file"

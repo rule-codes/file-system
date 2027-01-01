@@ -1,6 +1,7 @@
 #if os(macOS) || os(iOS) || os(tvOS) || os(watchOS) || os(visionOS)
 
     import Foundation
+    import Standard_Library_Extensions_Test_Support
     import Testing
 
     @testable import File_System_Foundation_Integration
@@ -34,7 +35,7 @@
     }
 
     extension File.Ubiquitous.Status.Test.Integration {
-        @Test(.timeLimit(.minutes(1))) func `the status comes at once, and a container is available only to a signed-in account`() async throws {
+        @Test(.hang) func `the status comes at once, and a container is available only to a signed-in account`() async throws {
             var statuses = File.Ubiquitous.status().makeAsyncIterator()
             let status = try #require(await statuses.next())
             #expect(!status.isAvailable || status.isSignedIn)

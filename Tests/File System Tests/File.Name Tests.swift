@@ -1,5 +1,6 @@
 import ASCII
 @_spi(Syscall) import Kernel
+import Standard_Library_Extensions_Test_Support
 import Testing
 
 @testable import File_System
@@ -206,7 +207,7 @@ extension `File.Name Tests` {
             #expect(name.debugDescription.contains("8081"))
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `File.Name is Sendable`() async {
             let name = File.Name(units: Array("sendable.txt".utf8))
 

@@ -1,6 +1,7 @@
 import File_System_Test_Support
 import Kernel
 import Kernel_File
+import Standard_Library_Extensions_Test_Support
 import Testing
 
 @testable import File_System
@@ -19,7 +20,7 @@ extension `File.System.Copy.Recursive Tests` {
     @Suite
     struct `File.System.Copy.recursive` {
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `Copy empty directory`() throws {
             try File.Directory.temporary { dir in
                 let sourcePath = dir.path / "source"
@@ -34,7 +35,7 @@ extension `File.System.Copy.Recursive Tests` {
             }
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `Copy directory with single file`() throws {
             try File.Directory.temporary { dir in
                 let sourcePath = dir.path / "source"
@@ -59,7 +60,7 @@ extension `File.System.Copy.Recursive Tests` {
             }
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `Copy directory with nested subdirectories`() throws {
             try File.Directory.temporary { dir in
                 let sourcePath = dir.path / "source"
@@ -98,7 +99,7 @@ extension `File.System.Copy.Recursive Tests` {
             }
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `Copy preserves source directory`() throws {
             try File.Directory.temporary { dir in
                 let sourcePath = dir.path / "source"
@@ -116,7 +117,7 @@ extension `File.System.Copy.Recursive Tests` {
             }
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `Copy with overwrite option`() throws {
             try File.Directory.temporary { dir in
                 let sourcePath = dir.path / "source"
@@ -138,7 +139,7 @@ extension `File.System.Copy.Recursive Tests` {
             }
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `Copy without overwrite throws when destination exists`() throws {
             try File.Directory.temporary { dir in
                 let sourcePath = dir.path / "source"
@@ -162,7 +163,7 @@ extension `File.System.Copy.Recursive Tests` {
             #expect(options.followSymlinks == true)
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `Copy non-existent source throws sourceNotFound`() throws {
             try File.Directory.temporary { dir in
                 let sourcePath = dir.path / "non-existent"
@@ -174,7 +175,7 @@ extension `File.System.Copy.Recursive Tests` {
             }
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `Copy to existing directory without overwrite throws destinationExists`() throws {
             try File.Directory.temporary { dir in
                 let sourcePath = dir.path / "source"
@@ -189,7 +190,7 @@ extension `File.System.Copy.Recursive Tests` {
             }
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `Copy file delegates to file copy`() throws {
             try File.Directory.temporary { dir in
                 let sourcePath = dir.path / "source.txt"
@@ -209,7 +210,7 @@ extension `File.System.Copy.Recursive Tests` {
             }
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `Copy directory with many files`() throws {
             try File.Directory.temporary { dir in
                 let sourcePath = dir.path / "source"
@@ -237,7 +238,7 @@ extension `File.System.Copy.Recursive Tests` {
         }
 
         #if os(Linux) || os(Android)
-            @Test(.timeLimit(.minutes(1)))
+            @Test(.hang)
             func `Copy includes a child directory whose name is not valid UTF-8`() throws {
                 try File.Directory.temporary { dir in
                     let sourcePath = dir.path / "source"
@@ -254,7 +255,7 @@ extension `File.System.Copy.Recursive Tests` {
             }
         #endif
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `Copy deeply nested directory structure`() throws {
             try File.Directory.temporary { dir in
                 let sourcePath = dir.path / "source"
@@ -285,7 +286,7 @@ extension `File.System.Copy.Recursive Tests` {
 #if !os(Windows)
     extension `File.System.Copy.Recursive Tests`.`File.System.Copy.recursive` {
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `A pipe is left out, also behind a link that is followed`() throws {
             try File.Directory.temporary { dir in
                 let source = dir.path / "source"
@@ -301,7 +302,7 @@ extension `File.System.Copy.Recursive Tests` {
             }
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `A link to nowhere that is followed ends the copy and leaves none`() throws {
             try File.Directory.temporary { dir in
                 let source = dir.path / "source"
@@ -314,7 +315,7 @@ extension `File.System.Copy.Recursive Tests` {
             }
         }
 
-        @Test(.timeLimit(.minutes(1)), arguments: [true, false])
+        @Test(.hang, arguments: [true, false])
         func `A folder keeps its mode and times when asked`(isKept: Bool) throws {
             try File.Directory.temporary { dir in
                 let source = dir.path / "source"
@@ -336,7 +337,7 @@ extension `File.System.Copy.Recursive Tests` {
 
 #if !os(Windows)
     extension `File.System.Copy.Recursive Tests`.`File.System.Copy.recursive` {
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `A folder without write permission is copied with its contents and mode`() throws {
             try File.Directory.temporary { dir in
                 let source = dir.path / "source"

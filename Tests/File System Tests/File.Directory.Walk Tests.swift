@@ -1,5 +1,6 @@
 import File_System_Test_Support
 import Kernel
+import Standard_Library_Extensions_Test_Support
 import Testing
 
 @testable import File_System
@@ -19,7 +20,7 @@ extension `File.Directory.Walk Tests` {
 #if os(macOS) || os(Linux)
 
     extension `File.Directory.Walk Tests`.Test.Unit {
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `skip leaves a subdirectory out and the walk goes on`() throws {
             try File.Directory.temporary { dir in
 
@@ -44,7 +45,7 @@ extension `File.Directory.Walk Tests` {
             }
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `skip on a file is the same as continue`() throws {
             try File.Directory.temporary { dir in
 
@@ -66,7 +67,7 @@ extension `File.Directory.Walk Tests` {
     }
 
     extension `File.Directory.Walk Tests`.Test.Unit {
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `walk empty directory returns empty array`() throws {
             try File.Directory.temporary { dir in
                 let entries = try dir.walk()
@@ -74,7 +75,7 @@ extension `File.Directory.Walk Tests` {
             }
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `walk returns entries for non-empty directory`() throws {
             try File.Directory.temporary { dir in
 
@@ -93,7 +94,7 @@ extension `File.Directory.Walk Tests` {
             }
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `walk recurses into subdirectories`() throws {
             try File.Directory.temporary { dir in
 
@@ -113,7 +114,7 @@ extension `File.Directory.Walk Tests` {
             }
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `Options.depth limits recursion`() throws {
             try File.Directory.temporary { dir in
 
@@ -135,7 +136,7 @@ extension `File.Directory.Walk Tests` {
             }
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `Options.includeHidden filters hidden files`() throws {
             try File.Directory.temporary { dir in
 
@@ -343,7 +344,7 @@ extension `File.Directory.Walk Tests` {
             #expect(error1 == error2)
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `Error is Sendable`() async {
             let path: File.Path = "/test"
             let error = File.Directory.Walk.Error.pathNotFound(path)
@@ -367,7 +368,7 @@ extension `File.Directory.Walk Tests` {
             }
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `walk on file throws notADirectory`() throws {
             try File.Directory.temporary { dir in
                 let filePath = dir.path / "testfile.txt"
@@ -385,7 +386,7 @@ extension `File.Directory.Walk Tests` {
             }
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `break at depth 1 stops the entire walk, not just its level`() throws {
             try File.Directory.temporary { dir in
                 let subdirX = dir.path / "subdirX"
@@ -419,7 +420,7 @@ extension `File.Directory.Walk Tests` {
             }
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `throwing body in nested directory stops the entire walk, not just its level`() throws {
             try File.Directory.temporary { dir in
                 let subdirX = dir.path / "subdirX"

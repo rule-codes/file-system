@@ -1,6 +1,7 @@
 import File_System
 import File_System_Test_Support
 import Kernel
+import Standard_Library_Extensions_Test_Support
 import Testing
 
 #if Threads
@@ -9,7 +10,7 @@ import Testing
 #endif
 
 @Suite struct `File.Delete Tests` {
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `existing deletes a file, passes over a missing one and keeps a folder that is not empty`() throws {
         try File.Directory.temporary { dir in
             let folder = dir.path / "folder"
@@ -27,7 +28,7 @@ import Testing
     }
 
     #if Threads
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `existing on a pool deletes a file, passes over a missing one and keeps a folder that is not empty`() async throws {
             try await File.Directory.temporary { dir in
                 let folder = dir.path / "folder"

@@ -1,6 +1,7 @@
 #if Glob
     #if !os(Windows)
 
+        import Standard_Library_Extensions_Test_Support
         import Testing
 
         import Glob
@@ -19,7 +20,7 @@
         }
 
         extension File.Directory.Glob.Test.Unit {
-            @Test(.timeLimit(.minutes(1)))
+            @Test(.hang)
             func `Glob namespace is accessible via directory.glob`() throws {
                 try File.Directory.temporary { dir in
                     let glob = dir.glob
@@ -27,7 +28,7 @@
                 }
             }
 
-            @Test(.timeLimit(.minutes(1)))
+            @Test(.hang)
             func `Match simple wildcard pattern`() throws {
                 try File.Directory.temporary { dir in
                     try Test.Glob.Fixture.create(in: dir)
@@ -43,7 +44,7 @@
                 }
             }
 
-            @Test(.timeLimit(.minutes(1)))
+            @Test(.hang)
             func `Match question mark wildcard`() throws {
                 try File.Directory.temporary { dir in
                     try Test.Glob.Fixture.create(in: dir)
@@ -58,7 +59,7 @@
                 }
             }
 
-            @Test(.timeLimit(.minutes(1)))
+            @Test(.hang)
             func `Match literal pattern`() throws {
                 try File.Directory.temporary { dir in
                     try Test.Glob.Fixture.create(in: dir)
@@ -71,7 +72,7 @@
                 }
             }
 
-            @Test(.timeLimit(.minutes(1)))
+            @Test(.hang)
             func `Match with path segments`() throws {
                 try File.Directory.temporary { dir in
                     try Test.Glob.Fixture.create(in: dir)
@@ -87,7 +88,7 @@
                 }
             }
 
-            @Test(.timeLimit(.minutes(1)))
+            @Test(.hang)
             func `Match returns empty for no matches`() throws {
                 try File.Directory.temporary { dir in
                     try Test.Glob.Fixture.create(in: dir)
@@ -100,7 +101,7 @@
         }
 
         extension File.Directory.Glob.Test.Unit {
-            @Test(.timeLimit(.minutes(1)))
+            @Test(.hang)
             func `Match double star recursive`() throws {
                 try File.Directory.temporary { dir in
                     try Test.Glob.Fixture.create(in: dir)
@@ -116,7 +117,7 @@
                 }
             }
 
-            @Test(.timeLimit(.minutes(1)))
+            @Test(.hang)
             func `Match double star finds all md files`() throws {
                 try File.Directory.temporary { dir in
                     try Test.Glob.Fixture.create(in: dir)
@@ -134,7 +135,7 @@
         }
 
         extension File.Directory.Glob.Test.Unit {
-            @Test(.timeLimit(.minutes(1)))
+            @Test(.hang)
             func `files() returns only files`() throws {
                 try File.Directory.temporary { dir in
                     try Test.Glob.Fixture.create(in: dir)
@@ -149,7 +150,7 @@
                 }
             }
 
-            @Test(.timeLimit(.minutes(1)))
+            @Test(.hang)
             func `files() recursive finds all swift files`() throws {
                 try File.Directory.temporary { dir in
                     try Test.Glob.Fixture.create(in: dir)
@@ -167,7 +168,7 @@
         }
 
         extension File.Directory.Glob.Test.Unit {
-            @Test(.timeLimit(.minutes(1)))
+            @Test(.hang)
             func `directories() returns only directories`() throws {
                 try File.Directory.temporary { dir in
                     try Test.Glob.Fixture.create(in: dir)
@@ -182,7 +183,7 @@
                 }
             }
 
-            @Test(.timeLimit(.minutes(1)))
+            @Test(.hang)
             func `directories() recursive finds all subdirectories`() throws {
                 try File.Directory.temporary { dir in
                     try Test.Glob.Fixture.create(in: dir)
@@ -199,7 +200,7 @@
         }
 
         extension File.Directory.Glob.Test.Unit {
-            @Test(.timeLimit(.minutes(1)))
+            @Test(.hang)
             func `Match.isFile returns true for files`() throws {
                 try File.Directory.temporary { dir in
                     try Test.Glob.Fixture.create(in: dir)
@@ -214,7 +215,7 @@
                 }
             }
 
-            @Test(.timeLimit(.minutes(1)))
+            @Test(.hang)
             func `Match.isDirectory returns true for directories`() throws {
                 try File.Directory.temporary { dir in
                     try Test.Glob.Fixture.create(in: dir)
@@ -229,7 +230,7 @@
                 }
             }
 
-            @Test(.timeLimit(.minutes(1)))
+            @Test(.hang)
             func `Match.path returns absolute path`() throws {
                 try File.Directory.temporary { dir in
                     try Test.Glob.Fixture.create(in: dir)
@@ -245,7 +246,7 @@
         }
 
         extension File.Directory.Glob.Test.Unit {
-            @Test(.timeLimit(.minutes(1)))
+            @Test(.hang)
             func `Match with exclusion pattern`() throws {
                 try File.Directory.temporary { dir in
                     try Test.Glob.Fixture.create(in: dir)
@@ -260,7 +261,7 @@
                 }
             }
 
-            @Test(.timeLimit(.minutes(1)))
+            @Test(.hang)
             func `Match with multiple include patterns`() throws {
                 try File.Directory.temporary { dir in
                     try Test.Glob.Fixture.create(in: dir)
@@ -276,7 +277,7 @@
                 }
             }
 
-            @Test(.timeLimit(.minutes(1)))
+            @Test(.hang)
             func `Match with multiple exclude patterns`() throws {
                 try File.Directory.temporary { dir in
                     try Test.Glob.Fixture.create(in: dir)
@@ -293,7 +294,7 @@
         }
 
         extension File.Directory.Glob.Test.Unit {
-            @Test(.timeLimit(.minutes(1)))
+            @Test(.hang)
             func `Dotfiles explicit policy excludes hidden files`() throws {
                 try File.Directory.temporary { dir in
                     try Test.Glob.Fixture.create(in: dir)
@@ -307,7 +308,7 @@
                 }
             }
 
-            @Test(.timeLimit(.minutes(1)))
+            @Test(.hang)
             func `Dotfiles always policy includes hidden files`() throws {
                 try File.Directory.temporary { dir in
                     try Test.Glob.Fixture.create(in: dir)
@@ -321,7 +322,7 @@
                 }
             }
 
-            @Test(.timeLimit(.minutes(1)))
+            @Test(.hang)
             func `Deterministic ordering sorts results`() throws {
                 try File.Directory.temporary { dir in
                     try Test.Glob.Fixture.create(in: dir)
@@ -336,7 +337,7 @@
         }
 
         extension File.Directory.Glob.Test.`Edge Case` {
-            @Test(.timeLimit(.minutes(1)))
+            @Test(.hang)
             func `Match empty pattern`() throws {
                 try File.Directory.temporary { dir in
                     let matches = try dir.glob(include: [""])
@@ -345,7 +346,7 @@
                 }
             }
 
-            @Test(.timeLimit(.minutes(1)))
+            @Test(.hang)
             func `Match pattern with only star`() throws {
                 try File.Directory.temporary { dir in
                     try Test.Glob.Fixture.create(in: dir)
@@ -356,7 +357,7 @@
                 }
             }
 
-            @Test(.timeLimit(.minutes(1)), arguments: ["a\nb.md", "a\u{1}b.md", "a\u{7F}b.md"])
+            @Test(.hang, arguments: ["a\nb.md", "a\u{1}b.md", "a\u{7F}b.md"])
             func `A name with a control character is matched as it is on the disk`(name: Swift.String) throws {
                 try File.Directory.temporary { dir in
                     let path = dir.path / File.Path.Component(unchecked: name.utf8.span)
@@ -370,7 +371,7 @@
                 }
             }
 
-            @Test(.timeLimit(.minutes(1)))
+            @Test(.hang)
             func `A folder whose name holds a line break is matched with what is in it`() throws {
                 try File.Directory.temporary { dir in
                     let folder = dir.path / File.Path.Component(unchecked: "a\nb".utf8.span)
@@ -383,7 +384,7 @@
                 }
             }
 
-            @Test(.timeLimit(.minutes(1)))
+            @Test(.hang)
             func `Match Equatable conformance`() throws {
                 try File.Directory.temporary { dir in
                     try Test.Glob.Fixture.create(in: dir)
@@ -395,7 +396,7 @@
                 }
             }
 
-            @Test(.timeLimit(.minutes(1)))
+            @Test(.hang)
             func `Match Hashable conformance`() throws {
                 try File.Directory.temporary { dir in
                     try Test.Glob.Fixture.create(in: dir)

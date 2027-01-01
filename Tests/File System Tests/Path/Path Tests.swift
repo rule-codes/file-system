@@ -1,4 +1,5 @@
 import File_System
+import Standard_Library_Extensions_Test_Support
 import Testing
 
 enum `Path Tests` {}
@@ -369,7 +370,7 @@ extension `Path.Error Tests` {
             #expect(Path.Error.containsControlCharacters != Path.Error.containsInteriorNUL)
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `Error is Sendable`() async {
             let error = Path.Error.empty
 

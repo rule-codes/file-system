@@ -10,12 +10,13 @@
         import Kernel_Event
         import Kernel_File
         import Synchronization
+        import Standard_Library_Extensions_Test_Support
         import Testing
         import Thread_Event
 
         @testable import File_System
 
-        @Suite(.timeLimit(.minutes(1))) struct `File.Watch+Linux Tests` {
+        @Suite(.hang) struct `File.Watch+Linux Tests` {
             private static let overflow = Kernel.File.Inotify.Event(watch: nil, mask: .overflow, cookie: .init(rawValue: 0), name: [])
 
             private static func touch(_ path: File.Path) throws {
@@ -238,7 +239,10 @@
                     await pauses.next()
                     try Self.touch(dir.path / "second")
                     try File.System.Create.Directory.create(at: folder)
-                    while await state.pending.count < 2 { try await Task.sleep(for: .milliseconds(1)) }
+                    while await state.pending.count < 2 {
+                        await state.signal.wait()
+                        _ = state.signal.lower()
+                    }
                     #expect(await state.pending == [dir.path, folder])
                     burst.cancel()
                     #expect(try await burst.value == nil)
@@ -395,10 +399,11 @@
                         let reported = try await state.next().get()?.path
                         #expect(reported == path)
                     }
-                    let written = Task { try await state.next().get()?.path }
-                    while try Inotify.watches(on: [node]) == 0 { try await Task.sleep(for: .milliseconds(10)) }
+                    if !isLost { await state.signal.wait() }
+                    let written = await `File.Watch Tests`.waiting(state)
+                    #expect(try Inotify.watches(on: [node]) == 1)
                     try Self.touch(link)
-                    #expect(try await written.value == path)
+                    #expect(try await written.value.get()?.path == path)
                 }
             }
 
@@ -421,14 +426,6 @@
                     for await _ in never.stream {}
                     throw CancellationError()
                 }
-            }
-        }
-
-        extension File.Watch.State {
-            fileprivate func perform<Value: Sendable>(
-                _ body: @Sendable (isolated File.Watch.State) async throws -> Value
-            ) async throws -> Value {
-                try await body(self)
             }
         }
 

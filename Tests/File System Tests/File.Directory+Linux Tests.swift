@@ -6,6 +6,7 @@
     #endif
     import File_System_Test_Support
     @_spi(Syscall) import Kernel
+    import Standard_Library_Extensions_Test_Support
     import Testing
 
     @testable import File_System
@@ -30,7 +31,7 @@
         }
 
         @Test(
-            .timeLimit(.minutes(1)),
+            .hang,
             arguments: [
                 (.open, .EACCES, .permission), (.open, .EMFILE, .tooManyOpenFiles),
                 (.open, .EIO, .platform(.init(code: .EIO))), (.list, .EIO, .io), (.list, .EBADF, .platform(.init(code: .EBADF))),
@@ -70,7 +71,7 @@
             }
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `every kind of entry is told apart, also where the file system leaves it out`() throws {
             try File.Directory.temporary { dir in
                 try Self.touch(dir.path / "file")
@@ -97,7 +98,7 @@
             }
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `a walk follows links once, and only where it is asked to`() throws {
             try File.Directory.temporary { dir in
                 let tree = dir.path / "tree"
@@ -118,7 +119,7 @@
             }
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `a break below a link ends the whole walk`() throws {
             try File.Directory.temporary { dir in
                 let tree = dir.path / "tree"
@@ -138,7 +139,7 @@
             }
         }
 
-        @Test(.timeLimit(.minutes(1)), arguments: [false, true])
+        @Test(.hang, arguments: [false, true])
         func `a walk of a missing directory throws in every form`(followSymlinks: Bool) throws {
             try File.Directory.temporary { dir in
                 let missing = dir.path / "missing"
@@ -152,7 +153,7 @@
             }
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `a walk treats a name that is no text as its policy says`() throws {
             try File.Directory.temporary { dir in
                 let nested = dir.path / "nested"
@@ -186,7 +187,7 @@
             }
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `a break at a name that is no text ends the walk`() throws {
             try File.Directory.temporary { dir in
                 for byte in 0xFD...0xFF as ClosedRange<UInt8> {

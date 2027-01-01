@@ -1,5 +1,6 @@
 import File_System_Test_Support
 import Kernel
+import Standard_Library_Extensions_Test_Support
 import Tagged
 import Testing
 
@@ -8,7 +9,7 @@ import Testing
 #if os(Windows)
     extension `File.System.Metadata.Ownership Tests`.Test.Unit {
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `Get ownership on Windows returns zero values`() throws {
             try File.Directory.temporary { dir in
                 let filePath = dir.path / "test.txt"
@@ -21,7 +22,7 @@ import Testing
             }
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `Set ownership to a different identity throws on Windows`() throws {
             try File.Directory.temporary { dir in
                 let filePath = dir.path / "test.txt"
@@ -39,7 +40,7 @@ import Testing
             }
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `Set ownership to same owner succeeds on Windows`() throws {
             try File.Directory.temporary { dir in
                 let filePath = dir.path / "test.txt"
@@ -56,7 +57,7 @@ import Testing
             }
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `Set ownership on Windows succeeds only for the synthesized identity`() throws {
             try File.Directory.temporary { dir in
                 let filePath = dir.path / "test.txt"
@@ -90,7 +91,7 @@ import Testing
             }
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `Get ownership of directory on Windows`() throws {
             try File.Directory.temporary { dir in
                 let subPath = dir.path / "subdir"

@@ -1,3 +1,4 @@
+import Standard_Library_Extensions_Test_Support
 import Testing
 
 @testable import File_System
@@ -185,7 +186,7 @@ extension `File.Path.Temporary Tests`.Test.Sibling {
 
 #if os(Linux) || os(macOS)
     extension `File.Path.Temporary Tests`.Test.Unique {
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `an empty temporary directory is named as the fault`() async {
             await #expect(processExitsWith: .success) {
                 unsafe setenv("TMPDIR", "", 1)

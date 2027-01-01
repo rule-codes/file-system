@@ -1,5 +1,6 @@
 import File_System_Test_Support
 import Kernel
+import Standard_Library_Extensions_Test_Support
 import Testing
 
 @testable import File_System
@@ -20,7 +21,7 @@ extension `File.System.Link.Read.Target Tests`.Test.Unit {
 
     #if !os(Windows)
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `Read target of symlink to file`() throws {
             try File.Directory.temporary { dir in
                 let targetPath = dir.path / "target.bin"
@@ -38,7 +39,7 @@ extension `File.System.Link.Read.Target Tests`.Test.Unit {
             }
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `Read target of symlink to directory`() throws {
             try File.Directory.temporary { dir in
                 let targetPath = dir.path / "target-dir"
@@ -55,7 +56,7 @@ extension `File.System.Link.Read.Target Tests`.Test.Unit {
             }
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `Read target of dangling symlink`() throws {
             try File.Directory.temporary { dir in
                 let targetPath = dir.path / "non-existent"
@@ -71,7 +72,7 @@ extension `File.System.Link.Read.Target Tests`.Test.Unit {
             }
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `Read target of relative symlink`() throws {
             try File.Directory.temporary { dir in
                 let targetPath = dir.path / "target.txt"
@@ -89,7 +90,7 @@ extension `File.System.Link.Read.Target Tests`.Test.Unit {
         }
     #endif
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `Read target of regular file throws error with isNotASymlink`() throws {
         try File.Directory.temporary { dir in
             let filePath = dir.path / "file.bin"
@@ -105,7 +106,7 @@ extension `File.System.Link.Read.Target Tests`.Test.Unit {
         }
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `Read target of directory throws error with isNotASymlink`() throws {
         try File.Directory.temporary { dir in
             let dirPath = dir.path / "subdir"
@@ -120,7 +121,7 @@ extension `File.System.Link.Read.Target Tests`.Test.Unit {
         }
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `Read target of non-existent path throws error with isNotFound`() throws {
         try File.Directory.temporary { dir in
             let nonExistent = dir.path / "non-existent"

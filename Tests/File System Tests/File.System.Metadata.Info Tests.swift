@@ -1,4 +1,5 @@
 import File_System_Test_Support
+import Standard_Library_Extensions_Test_Support
 import Tagged
 import Testing
 
@@ -189,7 +190,7 @@ extension `File.System.Metadata.Info Tests`.Test.Unit {
         #expect(file1.inode != file2.inode)
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `Info is sendable`() async throws {
         let now = try Time.Instant(secondsSinceUnixEpoch: 1_702_900_000, nanosecondFraction: 0)
         let ownership = File.System.Metadata.Ownership(uid: 501, gid: 20)
@@ -211,7 +212,7 @@ extension `File.System.Metadata.Info Tests`.Test.Unit {
         }.value
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `FileType is sendable`() async {
         let type: File.System.Metadata.Kind = .directory
 

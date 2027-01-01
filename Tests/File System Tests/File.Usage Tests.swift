@@ -1,6 +1,7 @@
 import Binary
 import Kernel
 import Kernel_File
+import Standard_Library_Extensions_Test_Support
 import Testing
 
 @testable import File_System
@@ -38,7 +39,7 @@ extension `File.Usage Tests` {
 
 extension `File.Usage Tests`.Test {
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `write, copy, move and delete a file through its accessors`() throws {
         try File.Directory.temporary { dir in
             let source = File(dir.path / "source")
@@ -59,7 +60,7 @@ extension `File.Usage Tests`.Test {
         }
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `a directory lists its files, directories and entries and says whether it exists`() throws {
         try File.Directory.temporary { dir in
             try File(dir.path / "file").write.atomic("x")
@@ -79,7 +80,7 @@ extension `File.Usage Tests`.Test {
     }
 
     #if Threads
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `a string written on a pool is at the path`() async throws {
             let executor = Thread.Pool.shared
             let directory = try File.Directory.Temporary.create(prefix: "fs-pool-write")
@@ -89,7 +90,7 @@ extension `File.Usage Tests`.Test {
         }
     #endif
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `stat tells a file, a directory and a symbolic link apart`() throws {
         try File.Directory.temporary { dir in
             let file = File(dir.path / "file")
@@ -118,7 +119,7 @@ extension `File.Usage Tests`.Test {
         }
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `a file and a directory name their parent, their name and their children`() throws {
         let root = File.Path("/")
         let directory = File.Directory(root)
@@ -156,7 +157,7 @@ extension `File.Usage Tests`.Test {
     }
 
     #if Glob
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `glob files and directory names list what the directory holds`() throws {
             try File.Directory.temporary { dir in
                 try File(dir.path / "one.txt").write.atomic("1")
@@ -176,7 +177,7 @@ extension `File.Usage Tests`.Test {
         }
     #endif
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `the kind of an entry read without following its link`() throws {
         try File.Directory.temporary { dir in
             let file = dir.path / "file"
@@ -192,7 +193,7 @@ extension `File.Usage Tests`.Test {
         }
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `a walk that follows links enters a linked directory once`() throws {
         try File.Directory.temporary { dir in
             let real = dir.path / "real"
@@ -209,7 +210,7 @@ extension `File.Usage Tests`.Test {
         }
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `a handle reports its position and rewinds`() throws {
         try File.Directory.temporary { dir in
             let path = dir.path / "seek"
@@ -223,7 +224,7 @@ extension `File.Usage Tests`.Test {
         }
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `a serializable value is written to a path and to a file`() throws {
         try File.Directory.temporary { dir in
             let value = File.System.Metadata.Ownership(uid: 1, gid: 2)
@@ -240,7 +241,7 @@ extension `File.Usage Tests`.Test {
         }
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `each streaming form leaves the bytes it was given at the path`() throws {
         try File.Directory.temporary { dir in
             let text = bytes("streamed")
@@ -289,7 +290,7 @@ extension `File.Usage Tests`.Test {
         }
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `the borrowed path forms leave the bytes they were given`() throws {
         try File.Directory.temporary { dir in
             let text = bytes("borrowed")
@@ -329,7 +330,7 @@ extension `File.Usage Tests`.Test {
         }
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `a recursive copy keeps a link or copies what it points to`() throws {
         try File.Directory.temporary { dir in
             let source = dir.path / "source"

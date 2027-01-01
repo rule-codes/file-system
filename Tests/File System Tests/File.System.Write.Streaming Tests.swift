@@ -1,5 +1,6 @@
 import File_System_Test_Support
 import Kernel
+import Standard_Library_Extensions_Test_Support
 import Testing
 
 @testable import File_System
@@ -30,7 +31,7 @@ extension `File.System.Write.Streaming Tests` {
 
 extension `File.System.Write.Streaming Tests`.Test.Unit {
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `Write multiple chunks and read back`() throws {
         try File.Directory.temporary { dir in
             let chunks: [[Byte]] = byteChunks(
@@ -49,7 +50,7 @@ extension `File.System.Write.Streaming Tests`.Test.Unit {
         }
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `Write empty chunks array`() throws {
         try File.Directory.temporary { dir in
             let chunks: [[Byte]] = []
@@ -64,7 +65,7 @@ extension `File.System.Write.Streaming Tests`.Test.Unit {
         }
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `Write single chunk`() throws {
         try File.Directory.temporary { dir in
             let chunks: [[Byte]] = byteChunks([1, 2, 3, 4, 5])
@@ -79,7 +80,7 @@ extension `File.System.Write.Streaming Tests`.Test.Unit {
         }
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `Write chunks with empty chunk in middle`() throws {
         try File.Directory.temporary { dir in
             let chunks: [[Byte]] = byteChunks(
@@ -98,7 +99,7 @@ extension `File.System.Write.Streaming Tests`.Test.Unit {
         }
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `Write large file in chunks`() throws {
         try File.Directory.temporary { dir in
 
@@ -117,7 +118,7 @@ extension `File.System.Write.Streaming Tests`.Test.Unit {
         }
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `Write from lazy sequence`() throws {
         try File.Directory.temporary { dir in
 
@@ -138,7 +139,7 @@ extension `File.System.Write.Streaming Tests`.Test.Unit {
         }
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `Atomic write (default) creates file`() throws {
         try File.Directory.temporary { dir in
             let chunks: [[Byte]] = byteChunks([1, 2, 3])
@@ -153,7 +154,7 @@ extension `File.System.Write.Streaming Tests`.Test.Unit {
         }
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `Atomic write with explicit options`() throws {
         try File.Directory.temporary { dir in
             let chunks: [[Byte]] = byteChunks([4, 5, 6])
@@ -171,7 +172,7 @@ extension `File.System.Write.Streaming Tests`.Test.Unit {
         }
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `Direct write creates file`() throws {
         try File.Directory.temporary { dir in
             let chunks: [[Byte]] = byteChunks([7, 8, 9])
@@ -189,7 +190,7 @@ extension `File.System.Write.Streaming Tests`.Test.Unit {
         }
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `Atomic noClobber prevents overwrite`() throws {
         try File.Directory.temporary { dir in
             let filePath = dir.path / "test.txt"
@@ -210,7 +211,7 @@ extension `File.System.Write.Streaming Tests`.Test.Unit {
         }
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `Direct create strategy prevents overwrite`() throws {
         try File.Directory.temporary { dir in
             let filePath = dir.path / "test.txt"
@@ -233,7 +234,7 @@ extension `File.System.Write.Streaming Tests`.Test.Unit {
         }
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `Direct truncate replaces existing`() throws {
         try File.Directory.temporary { dir in
             let filePath = dir.path / "test.txt"
@@ -252,7 +253,7 @@ extension `File.System.Write.Streaming Tests`.Test.Unit {
         }
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `parentNotFound error for invalid path`() throws {
         try File.Directory.temporary { dir in
             let chunks: [[Byte]] = byteChunks([1, 2, 3])
@@ -362,7 +363,7 @@ extension `File.System.Write.Streaming Tests`.Test.Unit {
 extension `File.System.Write.Streaming Tests`.Test.Integration {
 
     #if !os(Windows)
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `Atomic streaming write keeps the replaced file's permissions`() throws {
             try File.Directory.temporary { dir in
                 let filePath = dir.path / "kept.txt"
@@ -377,7 +378,7 @@ extension `File.System.Write.Streaming Tests`.Test.Integration {
         }
     #endif
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `createIntermediates creates directories with execute bit`() throws {
         try File.Directory.temporary { dir in
             let nested = dir.path / "subdir" / "file.txt"
@@ -402,7 +403,7 @@ extension `File.System.Write.Streaming Tests`.Test.Integration {
         }
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `createIntermediates allows subsequent file creation in same directory`() throws {
         try File.Directory.temporary { dir in
             let first = dir.path / "newdir" / "first.txt"
@@ -422,7 +423,7 @@ extension `File.System.Write.Streaming Tests`.Test.Integration {
         }
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `createIntermediates creates multiple levels of directories`() throws {
         try File.Directory.temporary { dir in
             let nested = dir.path / "a" / "b" / "c" / "file.txt"
@@ -436,7 +437,7 @@ extension `File.System.Write.Streaming Tests`.Test.Integration {
         }
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `default createIntermediates false throws for missing parent`() throws {
         try File.Directory.temporary { dir in
             let nested = dir.path / "nonexistent" / "file.txt"
@@ -447,7 +448,7 @@ extension `File.System.Write.Streaming Tests`.Test.Integration {
         }
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `createIntermediates preserves existing directories`() throws {
         try File.Directory.temporary { dir in
             let subdir = dir.path / "existing"
@@ -469,7 +470,7 @@ extension `File.System.Write.Streaming Tests`.Test.Integration {
         }
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `createIntermediates works with noClobber strategy`() throws {
         try File.Directory.temporary { dir in
             let nested = dir.path / "a" / "b" / "file.txt"
@@ -486,7 +487,7 @@ extension `File.System.Write.Streaming Tests`.Test.Integration {
         }
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `createIntermediates is independent of Options`() throws {
         try File.Directory.temporary { dir in
 
@@ -515,7 +516,7 @@ extension `File.System.Write.Streaming Tests`.Test.Integration {
 #if os(Linux)
     extension `File.System.Write.Streaming Tests`.Test.Unit {
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `a streaming write writes to the path's own bytes`() throws {
             try File.Directory.temporary { directory in
                 let name: [UInt8] = [0x66, 0xFF]
@@ -533,7 +534,7 @@ extension `File.System.Write.Streaming Tests`.Test.Integration {
 #if os(Linux) || os(macOS)
     extension `File.System.Write.Streaming Tests`.Test.Integration {
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `a streaming write that replaces a closed file stays closed while it is written`() throws {
             try File.Directory.temporary { dir in
                 let path = dir.path / "closed"
@@ -553,7 +554,7 @@ extension `File.System.Write.Streaming Tests`.Test.Integration {
             }
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `a streaming write over a link does not take the link's permissions`() async {
             await #expect(processExitsWith: .success) {
                 _ = umask(0o022)
@@ -570,7 +571,7 @@ extension `File.System.Write.Streaming Tests`.Test.Integration {
             }
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `a streaming write creates a file with the default permissions less the umask`() async {
             await #expect(processExitsWith: .success) {
                 _ = umask(0o022)
@@ -597,7 +598,7 @@ extension `File.System.Write.Streaming Tests`.Test.Integration {
 #if !os(Windows)
     extension `File.System.Write.Streaming Tests`.Test.Integration {
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `a directory in the way of a streaming write`() throws {
             try File.Directory.temporary { dir in
                 let content: [Byte] = [Byte(bitPattern: 65)]
@@ -629,7 +630,7 @@ extension `File.System.Write.Streaming Tests`.Test.Integration {
 #if os(Linux)
     extension `File.System.Write.Streaming Tests`.Test.Integration {
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `a streaming write to a full disk`() {
             let content: [Byte] = [Byte(bitPattern: 65)]
             let full: File.Path = "/dev/full"
@@ -654,7 +655,7 @@ extension `File.System.Write.Streaming Tests`.Test.`Edge Case` {
 
     enum Stop: Swift.Error { case early }
 
-    @Test(.timeLimit(.minutes(1)), arguments: [-1, 5, Int.min, Int.max])
+    @Test(.hang, arguments: [-1, 5, Int.min, Int.max])
     func `a fill that reports a count its buffer cannot hold fails and leaves no file`(produced: Int) throws {
         try File.Directory.temporary { dir in
             var buffer = [Byte](repeating: Byte(bitPattern: 0), count: 4)
@@ -667,7 +668,7 @@ extension `File.System.Write.Streaming Tests`.Test.`Edge Case` {
         }
     }
 
-    @Test(.timeLimit(.minutes(1))) func `a fill that throws fails with its error and leaves no file`() throws {
+    @Test(.hang) func `a fill that throws fails with its error and leaves no file`() throws {
         try File.Directory.temporary { dir in
             var buffer = [Byte](repeating: Byte(bitPattern: 0), count: 4)
             let error = #expect(throws: File.System.Write.Streaming.Error.userError(message: "early")) {
@@ -679,7 +680,7 @@ extension `File.System.Write.Streaming Tests`.Test.`Edge Case` {
         }
     }
 
-    @Test(.timeLimit(.minutes(1))) func `a slice is written, its missing parent made when asked`() throws {
+    @Test(.hang) func `a slice is written, its missing parent made when asked`() throws {
         try File.Directory.temporary { dir in
             let bytes = ([1, 2, 3, 4] as [UInt8]).map(Byte.init(bitPattern:))
             let path = dir.path / "made" / "file"
@@ -691,7 +692,7 @@ extension `File.System.Write.Streaming Tests`.Test.`Edge Case` {
         }
     }
 
-    @Test(.timeLimit(.minutes(1))) func `a destination without a name cannot be written`() {
+    @Test(.hang) func `a destination without a name cannot be written`() {
         let error = #expect(throws: File.System.Write.Streaming.Error.self) {
             try File.System.Write.Streaming.write([Byte(bitPattern: 65)], to: "/" as File.Path)
         }
@@ -705,7 +706,7 @@ extension `File.System.Write.Streaming Tests`.Test.`Edge Case` {
     #if os(Linux)
         private static let direct = File.System.Write.Streaming.Options(commit: .direct(.init(durability: .none)))
 
-        @Test(.timeLimit(.minutes(1))) func `a full device fails the write with its code, whichever way the bytes come`() throws {
+        @Test(.hang) func `a full device fails the write with its code, whichever way the bytes come`() throws {
             let full: File.Path = "/dev/full"
             let byte = [Byte(bitPattern: 65)]
             let expected = File.System.Write.Streaming.Error.self
@@ -723,7 +724,7 @@ extension `File.System.Write.Streaming Tests`.Test.`Edge Case` {
             }
         }
 
-        @Test(.timeLimit(.minutes(1)), arguments: [File.System.Write.Durability.full, .dataOnly])
+        @Test(.hang, arguments: [File.System.Write.Durability.full, .dataOnly])
         func `a device that cannot be flushed fails the commit`(durability: File.System.Write.Durability) {
             let options = File.System.Write.Streaming.Options(commit: .direct(.init(durability: durability)))
             var buffer = [Byte(bitPattern: 65)]
@@ -740,7 +741,7 @@ extension `File.System.Write.Streaming Tests`.Test.`Edge Case` {
 }
 
 extension `File.System.Write.Streaming Tests`.Test.`Edge Case` {
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `a missing parent is made for every form of the bytes`() throws {
         try File.Directory.temporary { dir in
             let bytes = [Byte(bitPattern: 65)]
@@ -759,7 +760,7 @@ extension `File.System.Write.Streaming Tests`.Test.`Edge Case` {
         }
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `a direct write that must create makes a new file, and refuses one that is there`() throws {
         try File.Directory.temporary { dir in
             let options = File.System.Write.Streaming.Options(commit: .direct(.init(strategy: .create)))
@@ -777,7 +778,7 @@ extension `File.System.Write.Streaming Tests`.Test.`Edge Case` {
     }
 
     #if !os(Windows)
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `a replaced file keeps permissions that differ from a new file's`() throws {
             try File.Directory.temporary { dir in
                 let path = dir.path / "file"

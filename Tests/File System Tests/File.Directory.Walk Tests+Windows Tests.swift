@@ -1,5 +1,6 @@
 import File_System_Test_Support
 import Kernel
+import Standard_Library_Extensions_Test_Support
 import Testing
 
 @testable import File_System
@@ -8,7 +9,7 @@ import Testing
 
     extension `File.Directory.Walk Tests`.Test.Unit {
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `Walk empty directory`() throws {
             try File.Directory.temporary { dir in
                 let subdir = dir.path / "empty"
@@ -19,7 +20,7 @@ import Testing
             }
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `Walk directory with files`() throws {
             try File.Directory.temporary { dir in
 
@@ -33,7 +34,7 @@ import Testing
             }
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `Walk directory with subdirectories`() throws {
             try File.Directory.temporary { dir in
 
@@ -51,7 +52,7 @@ import Testing
             }
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `Walk respects depth`() throws {
             try File.Directory.temporary { dir in
 
@@ -74,7 +75,7 @@ import Testing
             }
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `Walk can exclude hidden files`() throws {
             try File.Directory.temporary { dir in
 
@@ -94,7 +95,7 @@ import Testing
             }
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `Walk handles Windows path separators`() throws {
             try File.Directory.temporary { dir in
                 let subPath = dir.path / "subdir"
@@ -108,7 +109,7 @@ import Testing
             }
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `Walk handles files with spaces`() throws {
             try File.Directory.temporary { dir in
                 let spaceName = "file with spaces.txt"
@@ -123,7 +124,7 @@ import Testing
             }
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `Walk handles deep nesting`() throws {
             try File.Directory.temporary { dir in
 

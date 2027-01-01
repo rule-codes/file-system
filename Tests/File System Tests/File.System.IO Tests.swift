@@ -8,6 +8,7 @@
     import Kernel_Test_Support
     import Memory
     import Span
+    import Standard_Library_Extensions_Test_Support
     import Testing
 
     enum `File.System.IO Tests` {}
@@ -16,7 +17,7 @@
         @Suite
         struct `File.System.IO — smoke tests` {
 
-            @Test(.timeLimit(.minutes(1)))
+            @Test(.hang)
             func `open → stat → close via blocking strategy`() async throws {
                 let executor = Thread.Executor()
                 defer { executor.shutdown() }
@@ -38,7 +39,7 @@
                 await io.close(consume fd)
             }
 
-            @Test(.timeLimit(.minutes(1)))
+            @Test(.hang)
             func `default() chain returns a working IO on the host`() async throws {
                 let executor = Thread.Executor()
                 defer { executor.shutdown() }
@@ -58,7 +59,7 @@
                 await io.close(consume fd)
             }
 
-            @Test(.timeLimit(.minutes(1)))
+            @Test(.hang)
             func `write → stat via blocking strategy`() async throws {
                 let executor = Thread.Executor()
                 defer { executor.shutdown() }

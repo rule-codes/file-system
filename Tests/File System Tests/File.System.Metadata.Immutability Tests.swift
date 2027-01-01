@@ -2,6 +2,7 @@
     import File_System_Test_Support
     import Kernel
     import Kernel_File
+    import Standard_Library_Extensions_Test_Support
     import Testing
 
     import File_System
@@ -50,7 +51,7 @@
                 return unsafe ioctl(descriptor, .init(truncatingIfNeeded: set), &flags) == 0
             }
 
-            @Test(.timeLimit(.minutes(1)))
+            @Test(.hang)
             func `a file marked immutable is told as such, and a link to it only when followed`() throws {
                 let isMarked = try File.Directory.temporary { dir in
                     let file = dir.path / "file"

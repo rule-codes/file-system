@@ -3,6 +3,7 @@
     import File_System_Foundation_Integration
     import Foundation
     import Path_Foundation_Integration
+    import Standard_Library_Extensions_Test_Support
     import Testing
 
     extension File.System.Trash {
@@ -12,7 +13,7 @@
     }
 
     extension File.System.Trash.Test.Unit {
-        @Test(.timeLimit(.minutes(1))) func `a file moves to the trash with its bytes, and is no longer where it was`() throws {
+        @Test(.hang) func `a file moves to the trash with its bytes, and is no longer where it was`() throws {
             let url = FileManager.default.temporaryDirectory.appending(path: "file-trash-\(UUID().uuidString).txt")
             try Data("text".utf8).write(to: url)
             let file = try File.Path(url)
@@ -25,7 +26,7 @@
             #expect(trashed != file)
         }
 
-        @Test(.timeLimit(.minutes(1))) func `trashing a missing file fails as missing`() throws {
+        @Test(.hang) func `trashing a missing file fails as missing`() throws {
             let url = FileManager.default.temporaryDirectory.appending(path: "file-trash-\(UUID().uuidString).txt")
             #expect(throws: File.System.Trash.Error.missing) {
                 try File.System.Trash.move(try File.Path(url))

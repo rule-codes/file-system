@@ -19,7 +19,7 @@ extension `File.System.Delete Tests` {
 
 extension `File.System.Delete Tests`.Test.Unit {
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `Delete existing file`() throws {
         try File.Directory.temporary { dir in
             let filePath = dir.path / "test.txt"
@@ -31,7 +31,7 @@ extension `File.System.Delete Tests`.Test.Unit {
         }
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `Delete non-existing file throws pathNotFound`() throws {
         try File.Directory.temporary { dir in
             let filePath = dir.path / "non-existing.txt"
@@ -42,7 +42,7 @@ extension `File.System.Delete Tests`.Test.Unit {
         }
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `Delete empty directory`() throws {
         try File.Directory.temporary { dir in
             let subdir = dir.path / "subdir"
@@ -54,7 +54,7 @@ extension `File.System.Delete Tests`.Test.Unit {
         }
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `Delete non-empty directory without recursive throws`() throws {
         try File.Directory.temporary { dir in
             let subdir = dir.path / "subdir"
@@ -69,7 +69,7 @@ extension `File.System.Delete Tests`.Test.Unit {
         }
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `Delete non-empty directory with recursive option`() throws {
         try File.Directory.temporary { dir in
 
@@ -91,7 +91,7 @@ extension `File.System.Delete Tests`.Test.Unit {
         }
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `Deleting a link to a directory, alone or in a tree, keeps what it points to`() throws {
         try File.Directory.temporary { dir in
             let target = dir.path / "target"
@@ -153,7 +153,7 @@ extension `File.System.Delete Tests`.Test.Unit {
         let _ = File.System.Delete.Options()
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `Delete file variant`() throws {
         try File.Directory.temporary { dir in
             let filePath = dir.path / "variant.txt"
@@ -165,7 +165,7 @@ extension `File.System.Delete Tests`.Test.Unit {
         }
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `Delete directory with options variant`() throws {
         try File.Directory.temporary { dir in
             let nested = dir.path / "nested" / "deep"
@@ -182,7 +182,7 @@ extension `File.System.Delete Tests`.Test.Unit {
         }
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `isNotFound semantic accessor`() throws {
         try File.Directory.temporary { dir in
             let missingPath = dir.path / "non-existing.txt"
@@ -197,7 +197,7 @@ extension `File.System.Delete Tests`.Test.Unit {
         }
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `isDirectoryNotEmpty semantic accessor`() throws {
         try File.Directory.temporary { dir in
             let subdir = dir.path / "nonempty"
@@ -232,7 +232,7 @@ extension `File.System.Delete Tests`.Test.Unit {
 extension `File.System.Delete Tests`.Test.`Edge Case` {
 
     #if os(Linux) || os(Android)
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `Recursive delete removes a child whose name is not valid UTF-8`() throws {
             try File.Directory.temporary { dir in
                 let parent = dir.path / "parent"
@@ -250,7 +250,7 @@ extension `File.System.Delete Tests`.Test.`Edge Case` {
     #endif
 
     #if !os(Windows)
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `Delete symlink to directory leaves target contents intact`() throws {
             try File.Directory.temporary { dir in
                 let targetDir = dir.path / "target"
@@ -273,7 +273,7 @@ extension `File.System.Delete Tests`.Test.`Edge Case` {
             }
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `Delete symlink to directory without recursive also leaves target intact`() throws {
             try File.Directory.temporary { dir in
                 let targetDir = dir.path / "target"
@@ -295,7 +295,7 @@ extension `File.System.Delete Tests`.Test.`Edge Case` {
             }
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `Delete dangling symlink succeeds`() throws {
             try File.Directory.temporary { dir in
                 let missingTarget = dir.path / "does-not-exist"
@@ -308,7 +308,7 @@ extension `File.System.Delete Tests`.Test.`Edge Case` {
             }
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `Recursive delete of tree containing symlinks removes links not targets`() throws {
             try File.Directory.temporary { dir in
                 let targetDir = dir.path / "outside-target"
@@ -372,7 +372,7 @@ extension `File.System.Delete Tests`.Test.`Edge Case` {
 
 #if !os(Windows)
     extension `File.System.Delete Tests`.Test.`Edge Case` {
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `a folder swapped for a link during a delete leaves the target untouched`() throws {
             try File.Directory.temporary { dir in
                 let tree = dir.path / "tree"
@@ -401,7 +401,7 @@ extension `File.System.Delete Tests`.Test.`Edge Case` {
             }
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `a delete given a link to a folder removes nothing through it`() throws {
             try File.Directory.temporary { dir in
                 let target = dir.path / "target"
@@ -417,7 +417,7 @@ extension `File.System.Delete Tests`.Test.`Edge Case` {
             }
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `a tree whose entry types are unknown is deleted`() throws {
             try File.Directory.temporary { dir in
                 let tree = dir.path / "tree"

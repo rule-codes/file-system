@@ -1,5 +1,6 @@
 import File_System_Test_Support
 import Kernel
+import Standard_Library_Extensions_Test_Support
 import String
 import Testing
 
@@ -7,7 +8,7 @@ import Testing
 
 @Suite struct `File.System.Write+Borrowed Tests` {
     @Test(
-        .timeLimit(.minutes(1)),
+        .hang,
         arguments: [("", .empty), ("/tmp/a\nb", .containsControlCharacters)] as [(Swift.String, File.Path.Error)]
     )
     func `a borrowed text that is no path is refused by both ways to write`(text: Swift.String, reason: File.Path.Error) throws {
@@ -22,7 +23,7 @@ import Testing
     }
 
     #if os(Linux)
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `a name that is no text is written under its own bytes`() throws {
             try File.Directory.temporary { dir in
                 let units = [UInt8](dir.path.string.utf8) + [0x2F, 0x61, 0xFF]

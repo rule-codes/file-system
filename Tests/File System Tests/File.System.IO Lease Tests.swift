@@ -10,6 +10,7 @@
         import Memory
         import Span
         import Kernel_Test_Support
+        import Standard_Library_Extensions_Test_Support
         import Testing
         import Thread_Completion
         #if !DEBUG
@@ -72,7 +73,7 @@
 
         extension File.System.IO.Test.Integration {
 
-            @Test(.timeLimit(.minutes(1)))
+            @Test(.hang)
             func `a file read and written through leases equals one read and written through spans`() async throws {
                 let executor = Thread.Executor()
                 defer { executor.shutdown() }
@@ -121,7 +122,7 @@
                 incoming.release()
             }
 
-            @Test(.timeLimit(.minutes(1)))
+            @Test(.hang)
             func `a lease moves nothing where the backend has none or the descriptor refuses it`() async throws {
                 let executor = Thread.Executor()
                 defer { executor.shutdown() }
@@ -146,7 +147,7 @@
                 await io.close(consume reader)
             }
 
-            @Test(.timeLimit(.minutes(1)))
+            @Test(.hang)
             func `the blocking backend has no lease`() async throws {
                 let executor = Thread.Executor()
                 defer { executor.shutdown() }
@@ -163,7 +164,7 @@
         #if !DEBUG
             extension File.System.IO.Test.Performance {
 
-                @Test(.timeLimit(.minutes(1)))
+                @Test(.hang)
                 func `a read into a lease allocates nothing on a task that prefers the loop's executor`() async {
                     await #expect(processExitsWith: .success) {
                         let executor = Thread.Executor()

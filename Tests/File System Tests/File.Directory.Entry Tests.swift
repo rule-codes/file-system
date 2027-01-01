@@ -1,6 +1,7 @@
 import ASCII
 import Kernel
 import Kernel_File
+import Standard_Library_Extensions_Test_Support
 import Testing
 
 @testable import File_System
@@ -163,7 +164,7 @@ extension `File.Directory.Entry Tests` {
             #expect(entry.name.isHiddenByDotPrefix)
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `Entry is Sendable`() async {
             let parent: File.Path = "/tmp"
             let name = File.Name(units: Array("file.txt".utf8))

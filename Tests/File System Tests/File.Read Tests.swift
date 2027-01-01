@@ -1,6 +1,7 @@
 import File_System
 import File_System_Test_Support
 import Kernel
+import Standard_Library_Extensions_Test_Support
 import Testing
 
 enum `File.Read Tests` {}
@@ -11,7 +12,7 @@ extension `File.Read Tests` {
 }
 
 extension `File.Read Tests`.Test {
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `bytes reads the whole file`() throws {
         try File.Directory.temporary { dir in
             let path = dir.path / "whole.bin"
@@ -22,7 +23,7 @@ extension `File.Read Tests`.Test {
         }
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `a range reads from the offset`() throws {
         try File.Directory.temporary { dir in
             let path = dir.path / "range.bin"
@@ -33,7 +34,7 @@ extension `File.Read Tests`.Test {
         }
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `a range past the end returns what is there`() throws {
         try File.Directory.temporary { dir in
             let path = dir.path / "short.bin"
@@ -46,7 +47,7 @@ extension `File.Read Tests`.Test {
         }
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `a range of a missing file is not found`() throws {
         try File.Directory.temporary { dir in
             do throws(File.System.Read.Range.Error) {
@@ -58,7 +59,7 @@ extension `File.Read Tests`.Test {
         }
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `ifExists is nil for a missing file and the bytes otherwise`() throws {
         try File.Directory.temporary { dir in
             let path = dir.path / "present.bin"
@@ -70,7 +71,7 @@ extension `File.Read Tests`.Test {
         }
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `ifExists still throws for a directory`() throws {
         try File.Directory.temporary { dir in
             do throws(File.System.Read.Full.Error) {

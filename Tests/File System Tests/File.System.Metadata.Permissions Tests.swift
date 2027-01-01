@@ -1,5 +1,6 @@
 import File_System_Test_Support
 import Kernel
+import Standard_Library_Extensions_Test_Support
 import Testing
 
 @testable import File_System
@@ -88,7 +89,7 @@ extension `File.System.Metadata.Permissions Tests`.Test.Unit {
         #expect(defaultDir.contains(.other.execute))
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `Get permissions of file`() throws {
         try File.Directory.temporary { dir in
             let filePath = dir.path / "test.txt"
@@ -102,7 +103,7 @@ extension `File.System.Metadata.Permissions Tests`.Test.Unit {
 
     #if !os(Windows)
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `Set permissions of file`() throws {
             try File.Directory.temporary { dir in
                 let filePath = dir.path / "test.txt"
@@ -123,7 +124,7 @@ extension `File.System.Metadata.Permissions Tests`.Test.Unit {
             }
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `Permissions roundtrip`() throws {
             try File.Directory.temporary { dir in
                 let filePath = dir.path / "test.txt"
@@ -148,7 +149,7 @@ extension `File.System.Metadata.Permissions Tests`.Test.Unit {
             }
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `Get permissions of non-existent file throws error with isNotFound`() throws {
             try File.Directory.temporary { dir in
                 let nonExistent = try dir.path.appending("non-existent-\(Int.random(in: (0..<Int.max))).tmp")
@@ -162,7 +163,7 @@ extension `File.System.Metadata.Permissions Tests`.Test.Unit {
             }
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `Set permissions of non-existent file throws error with isNotFound`() throws {
             try File.Directory.temporary { dir in
                 let nonExistent = try dir.path.appending("non-existent-\(Int.random(in: (0..<Int.max))).tmp")
@@ -250,7 +251,7 @@ extension `File.System.Metadata.Permissions Tests`.Test.Unit {
         #expect(buffer == [0xE0, 0x09].map(Byte.init(bitPattern:)))
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `Permissions is Sendable`() async {
         let perms: File.System.Metadata.Permissions = [.owner.read, .owner.write]
 
@@ -261,7 +262,7 @@ extension `File.System.Metadata.Permissions Tests`.Test.Unit {
         #expect(result == perms)
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `Error is Sendable`() async {
         let error = File.System.Metadata.Permissions.Error.chmod(.path(.notFound))
 

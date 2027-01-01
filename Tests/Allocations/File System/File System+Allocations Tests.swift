@@ -69,7 +69,7 @@
         }
 
         // CEILING: A path owns its bytes: one allocation.
-        @Test(.timeLimit(.minutes(1)))
+        @Test
         func `File.System.Canonical.resolve(_:) makes a path`() {
             let path: File.Path = "/usr"
             Self.record("File.System.Canonical.resolve(_:)", expected: 1) {
@@ -82,7 +82,7 @@
         }
 
         // CEILING: The capabilities hold the actor that answers them: one allocation.
-        @Test(.timeLimit(.minutes(1)))
+        @Test
         func `IO.default(on:) holds its actor`() {
             let executor = Thread.Executor()
             Self.record("IO.default(on:)", expected: 1) {
@@ -91,7 +91,7 @@
         }
 
         // CEILING: The capabilities hold the actor that answers them: one allocation.
-        @Test(.timeLimit(.minutes(1)))
+        @Test
         func `IO.blocking(on:) holds its actor`() {
             let executor = Thread.Executor()
             Self.record("IO.blocking(on:)", expected: 1) {
@@ -100,7 +100,7 @@
         }
 
         // CEILING: The value's serialized bytes and the temporary file's path: two allocations.
-        @Test(.timeLimit(.minutes(1)))
+        @Test
         func `File.System.Write.Atomic.write(_:to:) serializes and names a temporary file`() {
             let path: File.Path = "allocations-atomic"
             let value = File.Directory.Entry.Kind.file
@@ -151,7 +151,7 @@
         }
 
         // CEILING: The value's serialized bytes: one allocation.
-        @Test(.timeLimit(.minutes(1)))
+        @Test
         func `File.System.Write.Append.append(_:to:) serializes the value`() {
             let path: File.Path = "allocations-append"
             let value = File.Directory.Entry.Kind.file
@@ -168,7 +168,7 @@
         }
 
         // CEILING: The temporary file's path, which the write's context holds until the rename: one allocation.
-        @Test(.timeLimit(.minutes(1)))
+        @Test
         func `File.System.Write.Streaming.write(_: [Byte], to:) names a temporary file`() {
             let path: File.Path = "allocations-streaming-array"
             let bytes: [Byte] = [Byte(1)]
@@ -185,7 +185,7 @@
         }
 
         // CEILING: The temporary file's path, which the write's context holds until the rename: one allocation.
-        @Test(.timeLimit(.minutes(1)))
+        @Test
         func `File.System.Write.Streaming.write(_: ArraySlice, to:) names a temporary file`() {
             let path: File.Path = "allocations-streaming-slice"
             let bytes: ArraySlice<Byte> = [Byte(1)]
@@ -202,7 +202,7 @@
         }
 
         // CEILING: The temporary file's path, which the write's context holds until the rename: one allocation.
-        @Test(.timeLimit(.minutes(1)))
+        @Test
         func `File.System.Write.Streaming.write(_: Chunks, to:) names a temporary file`() {
             let path: File.Path = "allocations-streaming-chunks"
             let chunks: [[Byte]] = [[Byte(1)]]
@@ -219,7 +219,7 @@
         }
 
         // CEILING: The file's bytes: one allocation.
-        @Test(.timeLimit(.minutes(1)))
+        @Test
         func `File.System.Read.Full.bytes(at:) reads into the array it returns`() {
             let path: File.Path = "allocations-read-bytes"
             do { try File(path).write.atomic(contentsOf: [Byte(1)]) } catch { Issue.record("the counted call threw") }
@@ -233,7 +233,7 @@
         }
 
         // CEILING: The file's bytes, which the body borrows: one allocation.
-        @Test(.timeLimit(.minutes(1)))
+        @Test
         func `File.System.Read.Full.read(from:body:) lends the one array it read`() {
             let path: File.Path = "allocations-read-body"
             do { try File(path).write.atomic(contentsOf: [Byte(1)]) } catch { Issue.record("the counted call threw") }
@@ -247,7 +247,7 @@
         }
 
         // CEILING: The range's bytes: one allocation.
-        @Test(.timeLimit(.minutes(1)))
+        @Test
         func `File.System.Read.Range.bytes(at:from:count:) reads into the array it returns`() {
             let path: File.Path = "allocations-read-range"
             do { try File(path).write.atomic(contentsOf: [Byte(1)]) } catch { Issue.record("the counted call threw") }

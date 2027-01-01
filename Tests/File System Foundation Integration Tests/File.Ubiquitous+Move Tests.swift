@@ -3,6 +3,7 @@
     import File_System_Foundation_Integration
     import Foundation
     import Path_Foundation_Integration
+    import Standard_Library_Extensions_Test_Support
     import Testing
 
     extension File.Ubiquitous.Test.Unit {
@@ -21,7 +22,7 @@
             return url
         }
 
-        @Test(.timeLimit(.minutes(1))) func `a coordinated move to a taken name takes the first free numbered name and replaces nothing`() throws {
+        @Test(.hang) func `a coordinated move to a taken name takes the first free numbered name and replaces nothing`() throws {
             let folder = try Self.folder()
             defer { try? FileManager.default.removeItem(at: folder) }
             try Data("kept".utf8).write(to: folder.appending(path: "Report.pdf"))
@@ -38,7 +39,7 @@
             #expect(!FileManager.default.fileExists(atPath: folder.appending(path: "scan.pdf").path(percentEncoded: false)))
         }
 
-        @Test(.timeLimit(.minutes(1))) func `a file outside iCloud has no conflict, and settling it writes nothing`() throws {
+        @Test(.hang) func `a file outside iCloud has no conflict, and settling it writes nothing`() throws {
             let folder = try Self.folder()
             defer { try? FileManager.default.removeItem(at: folder) }
             try Data("text".utf8).write(to: folder.appending(path: "Report.pdf"))
@@ -59,7 +60,7 @@
     import Testing
 
     extension File.Ubiquitous.Test.Unit {
-        @Test(.timeLimit(.minutes(1))) func `a container that is not the app's is not given`() {
+        @Test(.hang) func `a container that is not the app's is not given`() {
             #expect(File.Ubiquitous.container("iCloud.com.example.not-this-app") == nil)
         }
     }

@@ -1,6 +1,8 @@
 #if Watch
     #if os(macOS) || os(Linux) || os(Windows)
 
+        import Clock_Concurrency
+        import Standard_Library_Extensions_Test_Support
         import Testing
 
         import Either
@@ -14,7 +16,7 @@
         #endif
 
         extension File.Directory.Watch {
-            @Suite(.timeLimit(.minutes(1)))
+            @Suite(.hang)
             struct Test {
                 @Suite struct Unit {}
                 @Suite struct `Edge Case` {}
@@ -442,26 +444,26 @@
                     #endif
 
                     let watch = dir.watch()
+                    let (yields, continuation) = AsyncStream<Void>.makeStream()
                     let task = Task {
                         var yielded = 0
-                        for try await _ in watch { yielded += 1 }
+                        for try await _ in watch {
+                            yielded += 1
+                            continuation.yield()
+                        }
                         return yielded
                     }
 
+                    var reports = yields.makeAsyncIterator()
+                    for _ in 0..<3 { await reports.next() }
                     #if !os(Windows)
-                        var open = 0
-                        for _ in 0..<200 {
-                            open = try File.Directory.Watch.Test.descriptors(on: nodes)
-                            if open == 3 { break }
-                            try await Task.sleep(for: .milliseconds(10))
-                        }
-                        #expect(open == 3)
+                        #expect(try File.Directory.Watch.Test.descriptors(on: nodes) == 3)
                     #endif
 
                     task.cancel()
                     let yielded = try await task.value
 
-                    #expect(yielded <= 3)
+                    #expect(yielded == 3)
                     #if !os(Windows)
                         #expect(try File.Directory.Watch.Test.descriptors(on: nodes) == 0)
                     #endif
@@ -505,27 +507,19 @@
                 @Test
                 func `latency reports a burst of changes in a directory once`() async throws {
                     try await File.Directory.temporary { dir in
-                        var iterator = dir.watch(options: .init(latency: .milliseconds(400))).makeAsyncIterator()
-                        _ = try await File.Directory.Watch.Test.take(1, from: &iterator)
+                        let clock = Clock.Test()
+                        let state = try File.Directory.Watch.State(path: dir.path, options: .init(latency: .seconds(1), clock: clock))
+                        _ = try await state.next().get()
 
-                        let waiting = iterator
-                        let collector = Task {
-                            var iterator = waiting
-                            var seen: [File.Path] = []
-                            while let directory = try await iterator.next() { seen.append(directory.path) }
-                            return seen
-                        }
-
-                        try await Task.sleep(for: .milliseconds(50))
+                        let report = Task { try await state.next().get()?.path }
                         try File.Directory.Watch.Test.touch(dir.path / "first.pdf")
-                        try await Task.sleep(for: .milliseconds(100))
+                        try await clock.asleep()
                         try File.Directory.Watch.Test.touch(dir.path / "second.pdf")
-                        try await Task.sleep(for: .milliseconds(800))
+                        await state.signal.wait()
+                        await clock.advance(by: .seconds(1))
 
-                        collector.cancel()
-                        let seen = try await collector.value
-
-                        #expect(seen == [dir.path])
+                        #expect(try await report.value == dir.path)
+                        #expect(await state.pending.isEmpty)
                     }
                 }
             #endif

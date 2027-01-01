@@ -1,5 +1,6 @@
 import File_System_Test_Support
 import Kernel
+import Standard_Library_Extensions_Test_Support
 import Testing
 
 @testable import File_System
@@ -20,7 +21,7 @@ extension `File.System.Link.Symbolic Tests` {
 
     extension `File.System.Link.Symbolic Tests`.Test.Unit {
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `Create symlink to file`() throws {
             try File.Directory.temporary { dir in
                 let targetPath = dir.path / "target.bin"
@@ -37,7 +38,7 @@ extension `File.System.Link.Symbolic Tests` {
             }
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `Create symlink to directory`() throws {
             try File.Directory.temporary { dir in
                 let targetPath = dir.path / "target-dir"
@@ -51,7 +52,7 @@ extension `File.System.Link.Symbolic Tests` {
             }
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `Symlink points to correct target`() throws {
             try File.Directory.temporary { dir in
                 let targetPath = dir.path / "target.bin"
@@ -68,7 +69,7 @@ extension `File.System.Link.Symbolic Tests` {
             }
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `Create symlink to non-existent target succeeds`() throws {
             try File.Directory.temporary { dir in
                 let targetPath = dir.path / "non-existent-target"
@@ -81,7 +82,7 @@ extension `File.System.Link.Symbolic Tests` {
             }
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `Create symlink at existing path throws error with isAlreadyExists`() throws {
             try File.Directory.temporary { dir in
                 let targetPath = dir.path / "target.bin"

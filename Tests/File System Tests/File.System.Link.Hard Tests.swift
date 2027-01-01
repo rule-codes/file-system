@@ -1,5 +1,6 @@
 import File_System_Test_Support
 import Kernel
+import Standard_Library_Extensions_Test_Support
 import Testing
 
 @testable import File_System
@@ -20,7 +21,7 @@ extension `File.System.Link.Hard Tests` {
 
     extension `File.System.Link.Hard Tests`.Test.Unit {
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `Create hard link to file`() throws {
             try File.Directory.temporary { dir in
                 let existingPath = dir.path / "source.bin"
@@ -44,7 +45,7 @@ extension `File.System.Link.Hard Tests` {
             }
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `Hard link shares inode with original`() throws {
             try File.Directory.temporary { dir in
                 let existingPath = dir.path / "source.bin"
@@ -63,7 +64,7 @@ extension `File.System.Link.Hard Tests` {
             }
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `Modifying hard link modifies original`() throws {
             try File.Directory.temporary { dir in
                 let existingPath = dir.path / "source.bin"
@@ -87,7 +88,7 @@ extension `File.System.Link.Hard Tests` {
             }
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `Deleting original does not delete hard link`() throws {
             try File.Directory.temporary { dir in
                 let existingPath = dir.path / "source.bin"
@@ -109,7 +110,7 @@ extension `File.System.Link.Hard Tests` {
             }
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `Create hard link to non-existent file throws error with isSourceNotFound`() throws {
             try File.Directory.temporary { dir in
                 let existingPath = dir.path / "non-existent.bin"
@@ -124,7 +125,7 @@ extension `File.System.Link.Hard Tests` {
             }
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `Create hard link at existing path throws error with isAlreadyExists`() throws {
             try File.Directory.temporary { dir in
                 let existingPath = dir.path / "source.bin"

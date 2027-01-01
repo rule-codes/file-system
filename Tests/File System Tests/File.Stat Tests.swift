@@ -1,6 +1,7 @@
 import File_System
 import File_System_Test_Support
 import Kernel
+import Standard_Library_Extensions_Test_Support
 import Testing
 
 enum `File.Stat Tests` {}
@@ -11,7 +12,7 @@ extension `File.Stat Tests` {
 }
 
 extension `File.Stat Tests`.Test {
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `ifExists is nil for a missing file and the info otherwise`() throws {
         try File.Directory.temporary { dir in
             let path = dir.path / "stat.bin"
@@ -26,7 +27,7 @@ extension `File.Stat Tests`.Test {
 
 #if !os(Windows)
     extension `File.Stat Tests`.Test {
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `a path that loops is an error, not a missing file`() throws {
             try File.Directory.temporary { dir in
                 let link = dir.path / "link"

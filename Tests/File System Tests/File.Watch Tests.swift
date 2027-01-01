@@ -11,7 +11,31 @@
 
         @Suite struct `File.Watch Tests` {}
 
+        extension File.Watch.State {
+            func perform<Value: Sendable>(
+                _ body: @Sendable (isolated File.Watch.State) async throws -> Value
+            ) async throws -> Value {
+                try await body(self)
+            }
+        }
+
         extension `File.Watch Tests` {
+
+            static func waiting(
+                _ state: File.Watch.State
+            ) async -> Task<Result<File?, File.Watch.Error>, any Swift.Error> {
+                let (starts, started) = AsyncStream<Void>.makeStream()
+                let next = Task {
+                    try await state.perform { state in
+                        started.yield()
+                        return await state.next()
+                    }
+                }
+                var waits = starts.makeAsyncIterator()
+                await waits.next()
+                _ = await state.finished
+                return next
+            }
 
             static func write(_ text: Swift.String, to path: File.Path) throws(File.System.Write.Atomic.Error) {
                 try File(path).write.atomic(text)
@@ -145,25 +169,12 @@
             func `a file that does not exist yet is reported when it is created`() async throws {
                 try await File.Directory.temporary { dir in
                     let path = dir.path / "later"
-                    #if !os(Windows)
-                        let parent = try Self.node(dir.path)
-                    #endif
-
-                    let watch = File(path).watch()
-                    let task = Task {
-                        var iterator = watch.makeAsyncIterator()
-                        return try await iterator.next()?.path
-                    }
-                    #if !os(Windows)
-                        for _ in 0..<200 {
-                            if try Self.descriptors(on: [parent]) > 0 { break }
-                            try await Task.sleep(for: .milliseconds(10))
-                        }
-                    #endif
+                    let state = try File.Watch.State(path: path, options: .init())
+                    let created = await Self.waiting(state)
 
                     try Self.write("text", to: path)
 
-                    #expect(try await task.value == path)
+                    #expect(try await created.value.get()?.path == path)
                 }
             }
 
@@ -250,38 +261,20 @@
                     try Self.write("text", to: path)
 
                     let clock = Clock.Test()
-                    var iterator = File(path).watch(options: .init(latency: .seconds(1), clock: clock)).makeAsyncIterator()
-                    _ = try await iterator.next()
+                    let state = try File.Watch.State(path: path, options: .init(latency: .seconds(1), clock: clock))
+                    _ = try await state.next().get()
 
-                    let waiting = iterator
-                    let burst = Task {
-                        var iterator = waiting
-                        return try await iterator.next()?.path
-                    }
+                    let burst = Task { try await state.next().get()?.path }
                     try File.System.Write.Append.append([Byte](utf8: "more"), to: path)
-
-                    var sleeping = false
-                    while !sleeping {
-                        try await Task.sleep(for: .milliseconds(10))
-                        do throws(Clock.Test.Suspension.Error) {
-                            try clock.check()
-                        } catch {
-                            sleeping = true
-                        }
-                    }
+                    try await clock.asleep()
                     try File.System.Write.Append.append([Byte](utf8: "more"), to: path)
                     try File.System.Write.Append.append([Byte](utf8: "more"), to: path)
                     await clock.advance(by: .seconds(1))
                     #expect(try await burst.value == path)
 
-                    let after = iterator
-                    let further = Task {
-                        var iterator = after
-                        return try await iterator.next()?.path
-                    }
-                    try await Task.sleep(for: .milliseconds(200))
+                    let further = await Self.waiting(state)
                     further.cancel()
-                    #expect(try await further.value == nil)
+                    #expect(try await further.value == .success(nil))
                 }
             }
 
@@ -334,19 +327,15 @@
                     let path = dir.path / "document"
                     try Self.write("text", to: path)
 
-                    var iterator = File(path).watch().makeAsyncIterator()
-                    _ = try await iterator.next()
+                    let state = try File.Watch.State(path: path, options: .init())
+                    _ = try await state.next().get()
 
-                    let waiting = iterator
-                    let task = Task {
-                        var iterator = waiting
-                        return try await iterator.next()?.path
-                    }
                     try Self.write("other", to: dir.path / "sibling")
-                    try await Task.sleep(for: .milliseconds(200))
-                    task.cancel()
+                    await state.signal.wait()
+                    let next = await Self.waiting(state)
+                    next.cancel()
 
-                    #expect(try await task.value == nil)
+                    #expect(try await next.value == .success(nil))
                 }
             }
 

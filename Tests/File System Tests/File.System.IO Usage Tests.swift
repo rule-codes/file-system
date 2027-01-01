@@ -7,6 +7,7 @@
         import Kernel_File
         import Linux_Kernel
         import Span
+        import Standard_Library_Extensions_Test_Support
         import Testing
         import Thread
         import Thread_Completion
@@ -43,7 +44,7 @@
                     return back
                 }
 
-                @Test(.timeLimit(.minutes(1)))
+                @Test(.hang)
                 func `the blocking strategy reads back what it wrote`() async throws {
                     let executor = Thread.Executor()
                     defer { executor.shutdown() }
@@ -55,7 +56,7 @@
                     await io.runner.shutdown()
                 }
 
-                @Test(.timeLimit(.minutes(1)), .enabled(if: Kernel.IO.Uring.isSupported, "the kernel refuses io_uring"))
+                @Test(.hang, .enabled(if: Kernel.IO.Uring.isSupported, "the kernel refuses io_uring"))
                 func `the completion strategy opens and reads back what it wrote`() async throws {
                     let executor = Thread.Executor()
                     defer { executor.shutdown() }

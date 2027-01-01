@@ -1,5 +1,6 @@
 import File_System_Test_Support
 import Kernel
+import Standard_Library_Extensions_Test_Support
 import Testing
 
 @testable import File_System
@@ -24,7 +25,7 @@ extension `File.System.Write.Atomic Tests` {
 
 extension `File.System.Write.Atomic Tests`.Test.Unit {
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `Write and read back bytes`() throws {
         try File.Directory.temporary { dir in
             let testData: [Byte] = ([72, 101, 108, 108, 111] as [UInt8]).map(Byte.init(bitPattern:))
@@ -39,7 +40,7 @@ extension `File.System.Write.Atomic Tests`.Test.Unit {
         }
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `Write empty file`() throws {
         try File.Directory.temporary { dir in
             let path = dir.path / "empty.txt"
@@ -54,7 +55,7 @@ extension `File.System.Write.Atomic Tests`.Test.Unit {
         }
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `Write binary data`() throws {
         try File.Directory.temporary { dir in
             let path = dir.path / "test.bin"
@@ -69,7 +70,7 @@ extension `File.System.Write.Atomic Tests`.Test.Unit {
         }
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `Write large file`() throws {
         try File.Directory.temporary { dir in
             let path = dir.path / "large.txt"
@@ -85,7 +86,7 @@ extension `File.System.Write.Atomic Tests`.Test.Unit {
         }
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `Invalid path - empty`() {
         let emptyPath: Swift.String = ""
         #expect(throws: File.Path.Error.self) {
@@ -93,7 +94,7 @@ extension `File.System.Write.Atomic Tests`.Test.Unit {
         }
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `Invalid path - contains control characters`() {
         let invalidPath: Swift.String = "/tmp/test\0file.txt"
         #expect(throws: File.Path.Error.self) {
@@ -103,7 +104,7 @@ extension `File.System.Write.Atomic Tests`.Test.Unit {
 
     #if !os(Windows)
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `Replace existing file (default strategy)`() throws {
             try File.Directory.temporary { dir in
                 let path = dir.path / "replace.txt"
@@ -120,7 +121,7 @@ extension `File.System.Write.Atomic Tests`.Test.Unit {
             }
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `Replace with explicit replaceExisting strategy`() throws {
             try File.Directory.temporary { dir in
                 let path = dir.path / "explicit.txt"
@@ -139,7 +140,7 @@ extension `File.System.Write.Atomic Tests`.Test.Unit {
         }
     #endif
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `NoClobber strategy prevents overwrite`() throws {
         try File.Directory.temporary { dir in
             let path = dir.path / "noclobber.txt"
@@ -158,7 +159,7 @@ extension `File.System.Write.Atomic Tests`.Test.Unit {
         }
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `NoClobber allows writing to new file`() throws {
         try File.Directory.temporary { dir in
             let path = dir.path / "newfile.txt"
@@ -207,7 +208,7 @@ extension `File.System.Write.Atomic Tests`.Test.Unit {
         #expect(noClobber == .noClobber)
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `Async write and read back`() async throws {
         try File.Directory.temporary { dir in
             let path = dir.path / "async.txt"
@@ -223,7 +224,7 @@ extension `File.System.Write.Atomic Tests`.Test.Unit {
         }
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `Async write with options`() async throws {
         try File.Directory.temporary { dir in
             let path = dir.path / "asyncopt.txt"
@@ -341,7 +342,7 @@ extension `File.System.Write.Atomic Tests`.Test.Unit {
 extension `File.System.Write.Atomic Tests`.Test.Integration {
 
     #if os(Linux) || os(macOS)
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `extendedAttributes preservation carries the replaced file's attributes`() throws {
             try File.Directory.temporary { dir in
                 let path = dir.path / "kept.txt"
@@ -361,7 +362,7 @@ extension `File.System.Write.Atomic Tests`.Test.Integration {
             }
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `Without extendedAttributes preservation the replaced file's attributes are dropped`() throws {
             try File.Directory.temporary { dir in
                 let path = dir.path / "dropped.txt"
@@ -378,7 +379,7 @@ extension `File.System.Write.Atomic Tests`.Test.Integration {
         }
     #endif
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `Racing noClobber writers never overwrite the destination`() async throws {
         let temporary = File.temporary(extension: "bin", prefix: "noclobber-race")
         try await temporary { path in
@@ -413,7 +414,7 @@ extension `File.System.Write.Atomic Tests`.Test.Integration {
         }
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `createIntermediates creates directories with execute bit`() throws {
         try File.Directory.temporary { dir in
             let nested = dir.path / "subdir" / "file.txt"
@@ -438,7 +439,7 @@ extension `File.System.Write.Atomic Tests`.Test.Integration {
         }
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `createIntermediates allows subsequent file creation in same directory`() throws {
         try File.Directory.temporary { dir in
             let first = dir.path / "newdir" / "first.txt"
@@ -458,7 +459,7 @@ extension `File.System.Write.Atomic Tests`.Test.Integration {
         }
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `createIntermediates creates multiple levels of directories`() throws {
         try File.Directory.temporary { dir in
             let nested = dir.path / "a" / "b" / "c" / "file.txt"
@@ -472,7 +473,7 @@ extension `File.System.Write.Atomic Tests`.Test.Integration {
         }
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `default createIntermediates false throws for missing parent`() throws {
         try File.Directory.temporary { dir in
             let nested = dir.path / "nonexistent" / "file.txt"
@@ -483,7 +484,7 @@ extension `File.System.Write.Atomic Tests`.Test.Integration {
         }
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `createIntermediates preserves existing directories`() throws {
         try File.Directory.temporary { dir in
             let subdir = dir.path / "existing"
@@ -505,7 +506,7 @@ extension `File.System.Write.Atomic Tests`.Test.Integration {
         }
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `createIntermediates works with noClobber strategy`() throws {
         try File.Directory.temporary { dir in
             let nested = dir.path / "a" / "b" / "file.txt"
@@ -520,7 +521,7 @@ extension `File.System.Write.Atomic Tests`.Test.Integration {
         }
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `createIntermediates is independent of Options`() throws {
         try File.Directory.temporary { dir in
 
@@ -546,7 +547,7 @@ extension `File.System.Write.Atomic Tests`.Test.Integration {
 #if os(Linux)
     extension `File.System.Write.Atomic Tests`.Test.Unit {
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `an atomic write writes to the path's own bytes`() throws {
             try File.Directory.temporary { directory in
                 let name: [UInt8] = [0x66, 0xFF]
@@ -562,7 +563,7 @@ extension `File.System.Write.Atomic Tests`.Test.Integration {
 #endif
 
 extension `File.System.Write.Atomic Tests`.Test.`Edge Case` {
-    @Test(.timeLimit(.minutes(1)), arguments: [230, 255])
+    @Test(.hang, arguments: [230, 255])
     func `Write a file whose name fills the file system's limit`(length: Int) throws {
         try File.Directory.temporary { dir in
             let name = Swift.String(repeating: "é", count: length / 2) + Swift.String(repeating: "a", count: length % 2)
@@ -579,7 +580,7 @@ extension `File.System.Write.Atomic Tests`.Test.`Edge Case` {
 
 #if os(Linux) || os(macOS)
     extension `File.System.Write.Atomic Tests`.Test.Integration {
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `an atomic write over a link does not take the link's permissions`() async {
             await #expect(processExitsWith: .success) {
                 _ = umask(0o022)
@@ -596,7 +597,7 @@ extension `File.System.Write.Atomic Tests`.Test.`Edge Case` {
             }
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `an atomic write creates a file with the default permissions less the umask`() async {
             await #expect(processExitsWith: .success) {
                 _ = umask(0o022)
@@ -613,7 +614,7 @@ extension `File.System.Write.Atomic Tests`.Test.`Edge Case` {
             }
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `an atomic write creates a file with the permissions the caller states less the umask`() async {
             await #expect(processExitsWith: .success) {
                 _ = umask(0o022)
@@ -637,7 +638,7 @@ extension `File.System.Write.Atomic Tests`.Test.`Edge Case` {
             }
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `a replaced file keeps its permissions only while they are preserved`() async {
             await #expect(processExitsWith: .success) {
                 _ = umask(0o022)
@@ -658,7 +659,7 @@ extension `File.System.Write.Atomic Tests`.Test.`Edge Case` {
 
 #if !os(Windows)
     extension `File.System.Write.Atomic Tests`.Test.Integration {
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `a directory in the way of an atomic write`() throws {
             try File.Directory.temporary { dir in
                 let path = dir.path / "taken"
@@ -676,7 +677,7 @@ extension `File.System.Write.Atomic Tests`.Test.`Edge Case` {
             }
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `a file in the place of the parent`() throws {
             try File.Directory.temporary { dir in
                 let file = dir.path / "file"
@@ -702,7 +703,7 @@ extension `File.System.Write.Atomic Tests`.Test.`Edge Case` {
             }
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `a parent that is missing`() throws {
             try File.Directory.temporary { dir in
                 let path = dir.path / "missing" / "file"
@@ -718,7 +719,7 @@ extension `File.System.Write.Atomic Tests`.Test.`Edge Case` {
             }
         }
 
-        @Test(.enabled(if: geteuid() != 0), .timeLimit(.minutes(1)))
+        @Test(.enabled(if: geteuid() != 0), .hang)
         func `a directory without write permission`() throws {
             try File.Directory.temporary { dir in
                 let parent = dir.path / "closed"
@@ -754,7 +755,7 @@ private func mode(at path: File.Path) throws -> UInt16 {
 }
 
 extension `File.System.Write.Atomic Tests`.Test.`Edge Case` {
-    @Test(.timeLimit(.minutes(1))) func `a destination without a name cannot be written, nor a free one found for it`() {
+    @Test(.hang) func `a destination without a name cannot be written, nor a free one found for it`() {
         let bytes = [Byte(bitPattern: 65)]
         let errors = [
             #expect(throws: File.System.Write.Atomic.Error.self) { try File.System.Write.Atomic.write(bytes.span, to: "/" as File.Path) },
@@ -771,7 +772,7 @@ extension `File.System.Write.Atomic Tests`.Test.`Edge Case` {
 
 #if !os(Windows)
     extension `File.System.Write.Atomic Tests`.Test.Integration {
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `a replaced file keeps its times and owner when asked`() throws {
             try File.Directory.temporary { dir in
                 let path = dir.path / "file"
@@ -790,7 +791,7 @@ extension `File.System.Write.Atomic Tests`.Test.`Edge Case` {
         }
 
         @Test(
-            .timeLimit(.minutes(1)),
+            .hang,
             arguments: [
                 (.extendedAttributes, [Byte(bitPattern: 7)]),
                 ([.acls, .timestamps], nil),
@@ -811,7 +812,7 @@ extension `File.System.Write.Atomic Tests`.Test.`Edge Case` {
 
 #if os(Linux) || os(macOS)
     extension `File.System.Write.Atomic Tests`.Test.`Edge Case` {
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `a bare name is written in the working directory, and not over what is there`() async {
             await #expect(processExitsWith: .success) {
                 try File.Directory.temporary { dir in
@@ -830,7 +831,7 @@ extension `File.System.Write.Atomic Tests`.Test.`Edge Case` {
 
 #if os(Linux)
     extension `File.System.Write.Atomic Tests`.Test.Integration {
-        @Test(.timeLimit(.minutes(1)), arguments: [true, false])
+        @Test(.hang, arguments: [true, false])
         func `a replaced file keeps its access list only when asked`(isAsked: Bool) throws {
             try File.Directory.temporary { dir in
                 let path = dir.path / "file"

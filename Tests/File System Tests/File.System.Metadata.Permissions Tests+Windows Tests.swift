@@ -1,5 +1,6 @@
 import File_System_Test_Support
 import Kernel
+import Standard_Library_Extensions_Test_Support
 import Testing
 
 @testable import File_System
@@ -7,7 +8,7 @@ import Testing
 #if os(Windows)
     extension `File.System.Metadata.Permissions Tests`.Test.Unit {
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `Get permissions on Windows synthesizes 0o644 for a regular writable file`() throws {
             try File.Directory.temporary { dir in
                 let filePath = dir.path / "test.txt"
@@ -18,7 +19,7 @@ import Testing
             }
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `Get permissions on Windows for a directory includes execute bits`() throws {
             try File.Directory.temporary { dir in
                 let subdirPath = dir.path / "subdir"
@@ -32,7 +33,7 @@ import Testing
             }
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `Get permissions on Windows for a readonly file clears owner-write`() throws {
             try File.Directory.temporary { dir in
                 let filePath = dir.path / "readonly.txt"
@@ -48,7 +49,7 @@ import Testing
             }
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `Set permissions on Windows is no-op`() throws {
             try File.Directory.temporary { dir in
                 let filePath = dir.path / "test.txt"
@@ -62,7 +63,7 @@ import Testing
             }
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `Permissions roundtrip on Windows preserves default`() throws {
             try File.Directory.temporary { dir in
                 let filePath = dir.path / "test.txt"
@@ -85,7 +86,7 @@ import Testing
             }
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `File is readable after creation`() throws {
             try File.Directory.temporary { dir in
                 let filePath = dir.path / "readable.txt"

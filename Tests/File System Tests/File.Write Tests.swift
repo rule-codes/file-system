@@ -1,6 +1,7 @@
 import File_System
 import File_System_Test_Support
 import Kernel
+import Standard_Library_Extensions_Test_Support
 import Testing
 
 #if !os(Windows)
@@ -10,7 +11,7 @@ import Testing
     }
 
     extension File.Write.Test {
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `a file append creates gets the permissions asked for`() throws {
             try File.Directory.temporary { dir in
                 let path = dir.path / "private.log"

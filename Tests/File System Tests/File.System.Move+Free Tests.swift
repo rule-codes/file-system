@@ -1,6 +1,7 @@
 import Either
 import File_System_Test_Support
 import Kernel
+import Standard_Library_Extensions_Test_Support
 import Testing
 
 @testable import File_System
@@ -29,7 +30,7 @@ extension `File.System.Move Tests`.Test.Unit {
         #expect(try File.Path.Component("archive.tar.gz").numbered(2).string == "archive.tar 2.gz")
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `A free move to a free name keeps that name`() throws {
         try File.Directory.temporary { dir in
             try Self.write("a", to: dir.path / "a.txt")
@@ -40,7 +41,7 @@ extension `File.System.Move Tests`.Test.Unit {
         }
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `A free move to a taken name takes the first free numbered name and replaces nothing`() throws {
         try File.Directory.temporary { dir in
             try Self.write("first", to: dir.path / "Report.txt")
@@ -55,7 +56,7 @@ extension `File.System.Move Tests`.Test.Unit {
     }
 
     #if !os(Windows)
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `A free move to a taken name that holds a line break takes the numbered name`() throws {
             try File.Directory.temporary { dir in
                 let taken = dir.path / File.Path.Component(unchecked: "a\nb.txt".utf8.span)
@@ -69,7 +70,7 @@ extension `File.System.Move Tests`.Test.Unit {
         }
     #endif
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `A free move of a file that already has the name leaves it where it is`() throws {
         try File.Directory.temporary { dir in
             try Self.write("a", to: dir.path / "Report.txt")
@@ -79,7 +80,7 @@ extension `File.System.Move Tests`.Test.Unit {
         }
     }
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `A free move of a missing file fails as not found`() throws {
         try File.Directory.temporary { dir in
             #expect(throws: File.System.Move.Error.self) {
@@ -100,7 +101,7 @@ extension `File.System.Write.Atomic Tests` {
 
 extension `File.System.Write.Atomic Tests`.`Free Test`.Unit {
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `A free write takes the first free numbered name and replaces nothing`() throws {
         try File.Directory.temporary { dir in
             let path = dir.path / "Report.txt"
@@ -132,7 +133,7 @@ extension `File.System.Read.Full Tests` {
 
 extension `File.System.Read.Full Tests`.`Bytes Test`.Unit {
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `The whole file reads as its bytes, and a missing one fails as not found`() throws {
         try File.Directory.temporary { dir in
             let bytes = Swift.Array("letter".utf8).map(Byte.init(bitPattern:))
@@ -145,7 +146,7 @@ extension `File.System.Read.Full Tests`.`Bytes Test`.Unit {
 
 #if !os(Windows)
     extension `File.System.Move Tests`.Test.Unit {
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `A free move to the root, which is always taken and has no name to number, fails`() throws {
             try File.Directory.temporary { dir in
                 let path = dir.path / "file"
@@ -155,7 +156,7 @@ extension `File.System.Read.Full Tests`.`Bytes Test`.Unit {
             }
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `A free move of a name without a folder keeps to that name`() throws {
             #expect(try File.System.Move.free(from: "file", to: "file") == "file")
         }

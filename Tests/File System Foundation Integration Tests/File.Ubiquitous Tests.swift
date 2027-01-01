@@ -3,6 +3,7 @@
     import File_System_Foundation_Integration
     import Foundation
     import Path_Foundation_Integration
+    import Standard_Library_Extensions_Test_Support
     import Testing
 
     extension File.Ubiquitous {
@@ -12,7 +13,7 @@
     }
 
     extension File.Ubiquitous.Test.Unit {
-        @Test(.timeLimit(.minutes(1))) func `a plain file outside iCloud is local, and downloading it returns at once`() async throws {
+        @Test(.hang) func `a plain file outside iCloud is local, and downloading it returns at once`() async throws {
             let url = FileManager.default.temporaryDirectory.appending(path: "file-ubiquitous-\(UUID().uuidString).txt")
             try Data("text".utf8).write(to: url)
             defer { try? FileManager.default.removeItem(at: url) }

@@ -2,6 +2,7 @@
     import File_System_Test_Support
     import Kernel
     import Kernel_File
+    import Standard_Library_Extensions_Test_Support
     import Testing
 
     #if canImport(Glibc)
@@ -24,7 +25,7 @@
             return message
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `a move to another volume takes a file, a folder and a link as they are`() throws {
             try File.Directory.temporary { dir in
                 let file = dir.path / "file"
@@ -56,7 +57,7 @@
             }
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `a move to another volume replaces a file only when it may`() throws {
             try File.Directory.temporary { dir in
                 let source = dir.path / "source"
@@ -81,7 +82,7 @@
         }
 
         @Test(
-            .timeLimit(.minutes(1)),
+            .hang,
             arguments: [
                 (.unlink, .EACCES, .permission), (.removal, .EACCES, .permission),
                 (.removal, .ENOENT, .notFound), (.removal, .EIO, .platform(Error::Error(code: .io))),
@@ -106,7 +107,7 @@
             }
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `a move to another volume of a folder with a pipe fails and leaves the folder whole`() throws {
             try File.Directory.temporary { dir in
                 let folder = dir.path / "folder"
@@ -122,7 +123,7 @@
             }
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `a move to another volume keeps its source when the copy cannot be forced to disk`() throws {
             try File.Directory.temporary { dir in
                 let folder = dir.path / "folder"
@@ -136,7 +137,7 @@
             }
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `every file the package opens for itself is closed in a child process`() throws {
             try File.Directory.temporary { dir in
                 let file = dir.path / "file"
@@ -153,7 +154,7 @@
             }
         }
 
-        @Test(.timeLimit(.minutes(1)), arguments: [Kernel.Fault.flush, .flushData])
+        @Test(.hang, arguments: [Kernel.Fault.flush, .flushData])
         func `a write without durability asks for no flush`(fault: Kernel.Fault) throws {
             try File.Directory.temporary { dir in
                 let error = try fault.error(.EIO) {
@@ -163,7 +164,7 @@
             }
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `a free move numbers a taken name that has no folder`() throws {
             let error = try Kernel.Fault.rename.error(.EEXIST) {
                 let path = try File.System.Move.free(from: "file 2", to: "file")
@@ -172,7 +173,7 @@
             #expect(error == nil)
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `a folder that cannot be listed is neither deleted nor copied`() throws {
             try File.Directory.temporary { dir in
                 let folder = dir.path / "folder"
@@ -190,7 +191,7 @@
         }
 
         @Test(
-            .timeLimit(.minutes(1)),
+            .hang,
             arguments: [
                 (.removal, "Failed to remove existing destination"), (.folder, "Failed to create destination directory"),
                 (.target, "symlink read failed"), (.link, "symlink create failed"),
@@ -212,7 +213,7 @@
             }
         }
 
-        @Test(.timeLimit(.minutes(1)), arguments: [Kernel.Fault.mode, .times])
+        @Test(.hang, arguments: [Kernel.Fault.mode, .times])
         func `a copy of a folder stands though its mode or times cannot be kept`(fault: Kernel.Fault) throws {
             try File.Directory.temporary { dir in
                 let source = dir.path / "source"
@@ -225,7 +226,7 @@
             }
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `a link that cannot be read is told apart from a file that is no link`() throws {
             try File.Directory.temporary { dir in
                 let link = dir.path / "link"
@@ -236,7 +237,7 @@
         }
 
         @Test(
-            .timeLimit(.minutes(1)),
+            .hang,
             arguments: [
                 (.EACCES, .accessDenied(path: "/")), (.ENOTDIR, .notDirectory(path: "/")), (.ENOENT, .missing(path: "/")),
                 (.EIO, .statFailed(path: "/", operation: .stat, code: .EIO)),
@@ -247,7 +248,7 @@
             #expect(error as? File.System.Parent.Check.Error == expected)
         }
 
-        @Test(.timeLimit(.minutes(1)), arguments: [Error::Error.Code.EACCES, .ENOTDIR, .EIO])
+        @Test(.hang, arguments: [Error::Error.Code.EACCES, .ENOTDIR, .EIO])
         func `a write carries the code of the look at its folder that failed`(code: Error::Error.Code) throws {
             try File.Directory.temporary { dir in
                 let error = try Kernel.Fault.status.error(code) {
@@ -261,7 +262,7 @@
             }
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `a creation time that the kernel cannot give is none`() throws {
             try File.Directory.temporary { dir in
                 let error = try Kernel.Fault.creation.error(.ENOSYS) {
@@ -273,7 +274,7 @@
             }
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `a call that a signal interrupts is made again`() throws {
             try File.Directory.temporary { dir in
                 let path = dir.path / "file"
@@ -290,7 +291,7 @@
             }
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `a write that would have to wait is made again`() throws {
             try File.Directory.temporary { dir in
                 let path = dir.path / "file"
@@ -302,7 +303,7 @@
             }
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `a read tells a folder from another path that does not open`() throws {
             try File.Directory.temporary { dir in
                 let folder = try Kernel.Fault.open.error(.EIO) { _ = try File(dir.path).read.bytes() }
@@ -312,7 +313,7 @@
             }
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `a range is read though the size of its file is not known`() throws {
             try File.Directory.temporary { dir in
                 let path = dir.path / "file"
@@ -326,7 +327,7 @@
             }
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `an account without a home has no support folder and no trash`() async {
             await #expect(processExitsWith: .success) {
                 for name in ["HOME", "XDG_DATA_HOME"] { unsafe unsetenv(name) }
@@ -342,7 +343,7 @@
             }
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `a file that cannot be moved to the trash says why, and leaves no record`() async {
             await #expect(processExitsWith: .success) {
                 try File.Directory.temporary { dir in
@@ -363,7 +364,7 @@
             }
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `a record that cannot be taken back does not stop the next name`() async {
             await #expect(processExitsWith: .success) {
                 try File.Directory.temporary { dir in
