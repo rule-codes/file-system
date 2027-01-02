@@ -138,6 +138,9 @@ let package = Package(
             name: "File System Test Support",
             dependencies: [
                 .target(name: "File System"),
+                .target(name: "File System Interface"),
+                .product(name: "Kernel", package: "kernel"),
+                .product(name: "Kernel File", package: "kernel", condition: .when(traits: ["Interface"])),
                 .product(name: "Kernel Test Support", package: "kernel"),
             ],
             path: "Tests/Support"
